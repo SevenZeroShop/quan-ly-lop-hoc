@@ -714,7 +714,7 @@ body.dark .nav-group-btn.active{background:linear-gradient(135deg,#2563eb,#1e40a
     <div class="table-wrapper"><table><thead><tr>
       <th>Ngày</th><th>Nội Dung</th><th style="text-align:center;">ĐV</th><th style="text-align:center;">SL</th>
       <th style="text-align:right;">Đơn Giá</th><th style="text-align:right;">Thành Tiền</th>
-      <th style="text-align:center;">TT</th><th style="text-align:center;">Thao tác</th>
+      <th style="text-align:center;">Thanh toán</th><th style="text-align:center;">Thao tác</th>
     </tr></thead><tbody id="tbExpense"></tbody></table></div>
   </div>
 
@@ -1222,6 +1222,52 @@ body.dark .nav-group-btn.active{background:linear-gradient(135deg,#2563eb,#1e40a
   </div>
 </div>
 
+  <!-- MODAL SỬA KHOẢN CHI -->
+<div class="modal-overlay" id="editExpenseModal" onclick="if(event.target===this)closeEditExpense()">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="modal-header"><h3>✏️ Sửa Khoản Chi</h3><button class="modal-close" onclick="closeEditExpense()">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="editExId">
+      <div class="grid-2">
+        <div class="form-group"><label>Ngày:</label><input type="date" id="editExDate"></div>
+        <div class="form-group"><label>Nội Dung:</label><input type="text" id="editExTitle"></div>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>ĐV:</label><input type="text" id="editExUnit"></div>
+        <div class="form-group"><label>SL:</label><input type="number" id="editExQty" min="1" value="1" oninput="calcEditExAmt()"></div>
+        <div class="form-group"><label>Đơn Giá:</label><input type="number" id="editExPrice" min="0" step="500" oninput="calcEditExAmt()"></div>
+      </div>
+      <div class="form-group"><label>💰 Thành Tiền:</label>
+        <input type="text" id="editExAmtDisplay" readonly style="background:#eff6ff;font-weight:bold;color:#1e40af;font-size:18px;text-align:right;padding:12px;border:2px solid #93c5fd;">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn-act btn-success" style="flex:1;padding:12px;" onclick="saveEditExpense()">💾 Cập Nhật</button>
+        <button class="btn-act btn-warning" style="flex:1;padding:12px;" onclick="closeEditExpense()">✖ Hủy</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL THANH TOÁN -->
+<div class="modal-overlay" id="paymentModal" onclick="if(event.target===this)closePaymentModal()">
+  <div class="modal-card" style="max-width:480px;">
+    <div class="modal-header"><h3>💰 Thanh Toán Khoản Chi</h3><button class="modal-close" onclick="closePaymentModal()">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="payExId">
+      <div id="payExInfo" style="padding:10px;background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;font-size:13px;line-height:1.7;margin-bottom:12px;"></div>
+      <div class="form-group"><label>Số Tiền Thanh Toán:</label>
+        <input type="number" id="payExAmount" min="0" step="1" style="font-size:18px;font-weight:bold;text-align:right;color:#1e40af;">
+        <div style="font-size:11px;color:#64748b;margin-top:4px;font-style:italic;">💡 Có thể nhập số tiền nhỏ hơn (trả một phần), lần sau mở lại để trả tiếp.</div>
+      </div>
+      <div class="form-group"><label>Ngày:</label><input type="date" id="payExDate"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn-act btn-success" style="flex:2;padding:12px;" onclick="savePayment()">💾 Lưu Thanh Toán</button>
+        <button class="btn-act btn-warning" style="flex:1;padding:12px;" onclick="closePaymentModal()">✖ Hủy</button>
+      </div>
+    </div>
+  </div>
+</div>
+  
 <div id="ownerFooter">
   <div style="font-size:12.5px;font-weight:bold;">📚 Công cụ hỗ trợ quản lý lớp học</div>
   <div style="margin-top:4px;font-size:12px;font-weight:bold;">👨‍💻 Phát triển bởi: <span class="owner-name">Bùi Sỹ Hòa</span> ❤</div>
@@ -1339,7 +1385,22 @@ function canEdit() {
 }
 function isOwner() { return isSuperAdminUser() || isClassOwner(); }
 function getStudents() { return currentClass?.students || []; }
-function getExps() { return currentClass?.exps || []; }
+function normalizeExpense(e) {
+  if (!e) return e;
+  if (e.paidAmount === undefined || e.paidAmount === null) {
+    e.paidAmount = e.paid ? (e.amt || 0) : 0;   // migrate dữ liệu cũ
+  }
+  if (typeof e.paidAmount !== 'number' || isNaN(e.paidAmount)) e.paidAmount = 0;
+  if (e.paidAmount < 0) e.paidAmount = 0;
+  if (e.paidAmount > (e.amt || 0)) e.paidAmount = e.amt || 0;
+  e.paid = (e.amt > 0) && (e.paidAmount >= e.amt);
+  return e;
+}
+function getExps() {
+  const exps = currentClass?.exps || [];
+  exps.forEach(normalizeExpense);
+  return exps;
+}
 function getLogs() { return currentClass?.logs || []; }
 function getScores() { return currentClass?.scores || []; }
 function getCollects() { return currentClass?.collects || []; }
@@ -2334,14 +2395,13 @@ function saveExpense() {
   const price=parseInt(document.getElementById('exPrice').value)||0;
   if (!date||!title||qty<=0||price<=0) { toast('⚠️ Nhập đủ!', '#ef4444'); return; }
   const exps = getExps();
-  exps.push({ id: uid(), date, title, unit, qty, price, amt: qty*price, paid: false });
+exps.push({ id: uid(), date, title, unit, qty, price, amt: qty * price, paid: false, paidAmount: 0 });
   setExps(exps);
   ['exTitle','exUnit','exPrice'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('exQty').value = 1;
   calcExpAmt();
   saveData(); toast(`✅ ${(qty*price).toLocaleString('vi-VN')}đ`);
 }
-function togglePaid(id) { if (!canEdit()) return; const e = getExps().find(i => String(i.id) === String(id)); if (e) { e.paid = !e.paid; saveData(); toast(e.paid?'✅':'↩️'); } }
 function deleteExpense(id) {
   if (!canEdit()) return;
   const e = getExps().find(x => String(x.id) === String(id)); if (!e) return;
@@ -2349,37 +2409,196 @@ function deleteExpense(id) {
   setExps(getExps().filter(x => String(x.id) !== String(id)));
   saveData(); toast('🗑️ Đã xóa!');
 }
+  /* ═══════════ CHI QUỸ — SỬA / THANH TOÁN ═══════════ */
+function editExpense(id) {
+  if (!canEdit()) return;
+  const e = getExps().find(x => String(x.id) === String(id));
+  if (!e) return;
+  document.getElementById('editExId').value = e.id;
+  document.getElementById('editExDate').value = e.date || todayStr();
+  document.getElementById('editExTitle').value = e.title || '';
+  document.getElementById('editExUnit').value = e.unit || '';
+  document.getElementById('editExQty').value = e.qty || 1;
+  document.getElementById('editExPrice').value = e.price || 0;
+  calcEditExAmt();
+  document.getElementById('editExpenseModal').classList.add('active');
+}
+function closeEditExpense() { document.getElementById('editExpenseModal').classList.remove('active'); }
+function calcEditExAmt() {
+  const q = parseInt(document.getElementById('editExQty').value) || 0;
+  const p = parseInt(document.getElementById('editExPrice').value) || 0;
+  document.getElementById('editExAmtDisplay').value = (q * p).toLocaleString('vi-VN') + 'đ';
+}
+function saveEditExpense() {
+  if (!canEdit()) return;
+  const e = getExps().find(x => String(x.id) === String(document.getElementById('editExId').value));
+  if (!e) return;
+  const title = document.getElementById('editExTitle').value.trim();
+  const date  = document.getElementById('editExDate').value;
+  const qty   = parseInt(document.getElementById('editExQty').value) || 0;
+  const price = parseInt(document.getElementById('editExPrice').value) || 0;
+  if (!date || !title || qty <= 0 || price <= 0) { toast('⚠️ Nhập đủ!', '#ef4444'); return; }
+  const newAmt = qty * price;
+
+  e.title = title;
+  e.date  = date;
+  e.unit  = document.getElementById('editExUnit').value.trim();
+  e.qty   = qty;
+  e.price = price;
+  e.amt   = newAmt;
+
+  // ✅ KHÔNG tự tăng paidAmount khi tăng giá — chỉ cap nếu vượt
+  if ((e.paidAmount || 0) > newAmt) e.paidAmount = newAmt;
+  e.paid = (e.paidAmount || 0) >= newAmt && newAmt > 0;
+
+  saveData();
+  closeEditExpense();
+  toast('✏️ Đã cập nhật khoản chi!', '#10b981');
+}
+
+function openPaymentModal(id) {
+  if (!canEdit()) return;
+  const e = getExps().find(x => String(x.id) === String(id));
+  if (!e) return;
+  const remaining = Math.max(0, (e.amt || 0) - (e.paidAmount || 0));
+  document.getElementById('payExId').value = e.id;
+  document.getElementById('payExInfo').innerHTML =
+    `<b>${esc(e.title)}</b><br>
+     Tổng: <b>${e.amt.toLocaleString('vi-VN')}đ</b> •
+     Đã trả: <b style="color:#059669;">${(e.paidAmount||0).toLocaleString('vi-VN')}đ</b> •
+     Còn: <b style="color:#ef4444;">${remaining.toLocaleString('vi-VN')}đ</b>`;
+  document.getElementById('payExAmount').value = remaining;
+  document.getElementById('payExAmount').max   = remaining;
+  document.getElementById('payExDate').value  = todayStr();
+  document.getElementById('paymentModal').classList.add('active');
+}
+function closePaymentModal() { document.getElementById('paymentModal').classList.remove('active'); }
+function savePayment() {
+  if (!canEdit()) return;
+  const e = getExps().find(x => String(x.id) === String(document.getElementById('payExId').value));
+  if (!e) return;
+  const amount = parseInt(document.getElementById('payExAmount').value) || 0;
+  if (amount <= 0) { toast('⚠️ Nhập số tiền!', '#ef4444'); return; }
+  const remaining = Math.max(0, (e.amt || 0) - (e.paidAmount || 0));
+  if (amount > remaining) { toast(`⚠️ Tối đa ${remaining.toLocaleString('vi-VN')}đ!`, '#ef4444'); return; }
+  e.paidAmount   = (e.paidAmount || 0) + amount;
+  e.paid         = e.paidAmount >= e.amt && e.amt > 0;
+  e.lastPaidDate = document.getElementById('payExDate').value || todayStr();
+  saveData();
+  closePaymentModal();
+  toast(`💰 Đã thanh toán ${amount.toLocaleString('vi-VN')}đ!`, '#10b981');
+}
 function renderExpenseTable() {
-  let pending=0, paid=0;
   const keyword = (document.getElementById('searchExpList')?.value || '').toLowerCase().trim();
   let sorted = getExps().slice().sort((a,b) => (b.date||'').localeCompare(a.date||''));
-  if (keyword) sorted = sorted.filter(e => (e.title||'').toLowerCase().includes(keyword) || (e.date||'').includes(keyword) || String(e.amt).includes(keyword));
-    const tb = document.getElementById('tbExpense');
+  if (keyword) sorted = sorted.filter(e =>
+    (e.title||'').toLowerCase().includes(keyword) ||
+    (e.date||'').includes(keyword) ||
+    String(e.amt).includes(keyword)
+  );
+
+  // ✅ Tính tổng TRÊN TOÀN BỘ danh sách đã lọc — TRƯỚC khi _limit
+  let paidAmt = 0, pendingAmt = 0;
+  sorted.forEach(e => {
+    const p = e.paidAmount || 0;
+    paidAmt += p;
+    pendingAmt += (e.amt - p);
+  });
+
+  const tb = document.getElementById('tbExpense');
   if (!tb) return;
   const _totalExp = sorted.length;
   sorted = _limit('chi', sorted);
+
   tb.innerHTML = sorted.map(e => {
-    e.paid ? (paid += e.amt) : (pending += e.amt);
-    const qty = e.qty!=null ? e.qty : 1;
-    const price = e.price!=null ? e.price : (e.amt||0);
-    return `<tr><td>${esc(e.date)}</td><td><b>${esc(e.title)}</b></td><td style="text-align:center;">${e.unit?esc(e.unit):'—'}</td><td style="text-align:center;"><b>${qty}</b></td><td style="text-align:right;">${price.toLocaleString('vi-VN')}đ</td><td style="text-align:right;"><b style="color:#1e40af;">${e.amt.toLocaleString('vi-VN')}đ</b></td><td style="text-align:center;"><span class="badge ${e.paid?'badge-paid':'badge-pending'}">${e.paid?'Đã trả':'Chưa'}</span></td><td style="text-align:center;white-space:nowrap;">${canEdit()?`<button class="btn-act ${e.paid?'btn-warning':'btn-success'} btn-mini" onclick="togglePaid('${e.id}')">${e.paid?'↩️':'✓'}</button><button class="btn-act btn-danger btn-mini" onclick="deleteExpense('${e.id}')">🗑️</button>`:'—'}</td></tr>`;
+    const p = e.paidAmount || 0;
+    const qty   = e.qty   != null ? e.qty   : 1;
+    const price = e.price != null ? e.price : (e.amt || 0);
+    const isFull    = e.amt > 0 && p >= e.amt;
+    const isPartial = p > 0 && !isFull;
+
+    let statusBadge;
+    if (isFull) {
+      statusBadge = `<span class="badge badge-paid">✅ Đã trả đủ</span>`;
+    } else if (isPartial) {
+      statusBadge = `<span class="badge badge-late">⚠️ Đã trả ${p.toLocaleString('vi-VN')}đ</span>
+                     <div style="font-size:10px;color:#ef4444;margin-top:2px;">còn ${(e.amt-p).toLocaleString('vi-VN')}đ</div>`;
+    } else {
+      statusBadge = `<span class="badge badge-pending">❌ Chưa trả</span>`;
+    }
+
+    return `<tr>
+      <td>${esc(e.date)}</td>
+      <td><b>${esc(e.title)}</b></td>
+      <td style="text-align:center;">${e.unit ? esc(e.unit) : '—'}</td>
+      <td style="text-align:center;"><b>${qty}</b></td>
+      <td style="text-align:right;">${price.toLocaleString('vi-VN')}đ</td>
+      <td style="text-align:right;"><b style="color:#1e40af;">${e.amt.toLocaleString('vi-VN')}đ</b></td>
+      <td style="text-align:center;">${statusBadge}</td>
+      <td style="text-align:center;white-space:nowrap;">${canEdit() ? `
+        <button class="btn-act btn-success btn-mini" onclick="openPaymentModal('${e.id}')" title="Thanh toán">💰</button>
+        <button class="btn-act btn-warning btn-mini" onclick="editExpense('${e.id}')" title="Sửa">✏️</button>
+        <button class="btn-act btn-danger btn-mini" onclick="deleteExpense('${e.id}')" title="Xóa">🗑️</button>
+      ` : '—'}</td>
+    </tr>`;
   }).join('') || '<tr><td colspan="8" style="text-align:center;color:#94a3b8;">Không có kết quả</td></tr>';
-    const _expBtn = _limitBtn('chi', _totalExp, 'renderExpenseTable', 'khoản chi');
+
+  const _expBtn = _limitBtn('chi', _totalExp, 'renderExpenseTable', 'khoản chi');
   if (_expBtn) tb.innerHTML += `<tr><td colspan="8" style="padding:0;border:none;">${_expBtn}</td></tr>`;
-  document.getElementById('lblPendingAmt').textContent = fmt(pending);
-  document.getElementById('lblPaidAmt').textContent = fmt(paid);
+
+  document.getElementById('lblPendingAmt').textContent = fmt(pendingAmt);
+  document.getElementById('lblPaidAmt').textContent    = fmt(paidAmt);
   renderFundSummary();
 }
-function renderFundSummary() {
-  const box = document.getElementById('fundSummary'); if (!box) return;
-  const exps = getExps();
-  if (!exps.length) { box.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:14px;">Chưa có dữ liệu</p>'; return; }
-  let totalAmt=0, paidAmt=0, pendingAmt=0;
-  exps.forEach(e => { totalAmt+=e.amt; e.paid?(paidAmt+=e.amt):(pendingAmt+=e.amt); });
-  const byTitle = {};
-  exps.forEach(e => { if(!byTitle[e.title]) byTitle[e.title]={amt:0}; byTitle[e.title].amt+=e.amt; });
-  const titleKeys = Object.keys(byTitle).sort((a,b) => byTitle[b].amt - byTitle[a].amt);
-  box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px;"><div style="background:#eff6ff;padding:12px;border-radius:10px;text-align:center;border:1px solid #93c5fd;"><div style="font-size:10px;font-weight:700;color:#1e40af;">SỐ KHOẢN</div><div style="font-size:20px;font-weight:bold;color:#1e40af;">${exps.length}</div></div><div style="background:#fef3c7;padding:12px;border-radius:10px;text-align:center;border:1px solid #fbbf24;"><div style="font-size:10px;font-weight:700;color:#92400e;">CHƯA TRẢ</div><div style="font-size:16px;font-weight:bold;color:#92400e;">${fmt(pendingAmt)}</div></div><div style="background:#dcfce7;padding:12px;border-radius:10px;text-align:center;border:1px solid #4ade80;"><div style="font-size:10px;font-weight:700;color:#166534;">ĐÃ TRẢ</div><div style="font-size:16px;font-weight:bold;color:#166534;">${fmt(paidAmt)}</div></div><div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:12px;border-radius:10px;text-align:center;color:#fff;"><div style="font-size:10px;font-weight:700;">TỔNG</div><div style="font-size:18px;font-weight:bold;">${fmt(totalAmt)}</div></div></div>`;
+function renderThuchiSummary() {
+  const box     = document.getElementById('thuchiSummary');
+  const box2    = document.getElementById('collectListAll');
+  const tbExpAll = document.getElementById('tbExpenseAll');
+  if (!box) return;
+
+  const collects = getCollects(), exps = getExps(), students = getStudents();
+  let totalIn = 0, totalOut = 0;
+  collects.forEach(c => {
+    totalIn  += (c.payments||[]).reduce((a,p)=>a+(p.amount||c.amount),0);
+    totalOut += (c.handovers||[]).reduce((a,h)=>a+h.amount,0);
+  });
+  const totalExp   = exps.reduce((a,e)=>a+e.amt, 0);
+  const paidExp    = exps.reduce((a,e)=>a+(e.paidAmount||0), 0);
+  const pendingExp = totalExp - paidExp;
+  const balance    = totalIn - totalOut - totalExp;   // góc nhìn kế toán
+
+  box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
+    <div style="background:#dcfce7;padding:12px;border-radius:10px;text-align:center;border:1px solid #86efac;"><div style="font-size:10px;font-weight:700;color:#166534;">TỔNG THU</div><div style="font-size:16px;font-weight:bold;color:#166534;">${fmt(totalIn)}</div></div>
+    <div style="background:#fef3c7;padding:12px;border-radius:10px;text-align:center;border:1px solid #fbbf24;"><div style="font-size:10px;font-weight:700;color:#92400e;">BÀN GIAO</div><div style="font-size:16px;font-weight:bold;color:#92400e;">${fmt(totalOut)}</div></div>
+    <div style="background:#fee2e2;padding:12px;border-radius:10px;text-align:center;border:1px solid #fca5a5;"><div style="font-size:10px;font-weight:700;color:#991b1b;">TỔNG CHI</div><div style="font-size:16px;font-weight:bold;color:#991b1b;">${fmt(totalExp)}</div></div>
+    <div style="background:#f0fdf4;padding:12px;border-radius:10px;text-align:center;border:1px solid #4ade80;"><div style="font-size:10px;font-weight:700;color:#166534;">ĐÃ THANH TOÁN</div><div style="font-size:16px;font-weight:bold;color:#166534;">${fmt(paidExp)}</div></div>
+    <div style="background:#fff1f2;padding:12px;border-radius:10px;text-align:center;border:1px solid #fda4af;"><div style="font-size:10px;font-weight:700;color:#be123c;">CÒN PHẢI TRẢ</div><div style="font-size:16px;font-weight:bold;color:#be123c;">${fmt(pendingExp)}</div></div>
+    <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:12px;border-radius:10px;text-align:center;color:#fff;"><div style="font-size:10px;font-weight:700;">TỒN QUỸ</div><div style="font-size:18px;font-weight:bold;">${fmt(balance)}</div></div>
+  </div>`;
+
+  if (box2) {
+    if (!collects.length) box2.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:14px;">Chưa có đợt thu</p>';
+    else box2.innerHTML = collects.map(c => {
+      const paid = (c.payments||[]).length;
+      const collected = (c.payments||[]).reduce((a,p)=>a+(p.amount||c.amount),0);
+      const unpaid = students.length - paid;
+      return `<div style="padding:8px 12px;border-left:4px solid ${unpaid===0?'#10b981':'#f59e0b'};background:#f8fafc;border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span><b>${esc(c.name)}</b> <span style="font-size:11px;color:#64748b;">— ${esc(c.date)}</span></span>
+        <span style="font-size:12px;"><b style="color:#1e40af;">${collected.toLocaleString('vi-VN')}đ</b> — <span style="color:${unpaid===0?'#10b981':'#ef4444'};">${paid}/${students.length} HS</span></span>
+      </div>`;
+    }).join('');
+  }
+
+  if (tbExpAll) {
+    const sorted = exps.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    tbExpAll.innerHTML = sorted.map(e => {
+      const p = e.paidAmount || 0;
+      const status = (e.amt>0 && p>=e.amt) ? '<span class="badge badge-paid">Đủ</span>'
+                   : p>0 ? `<span class="badge badge-late">Đã trả ${p.toLocaleString('vi-VN')}đ</span>`
+                   : '<span class="badge badge-pending">Chưa</span>';
+      return `<tr><td>${esc(e.date)}</td><td>${esc(e.title)}</td><td style="text-align:right;"><b style="color:#1e40af;">${e.amt.toLocaleString('vi-VN')}đ</b></td><td style="text-align:center;">${status}</td></tr>`;
+    }).join('') || '<tr><td colspan="4" style="text-align:center;color:#94a3b8;">Không có khoản chi</td></tr>';
+  }
 }
 
 /* ═══════════ LAO ĐỘNG ═══════════ */
@@ -3790,41 +4009,6 @@ function setTCView(view, btn) {
   document.getElementById('tcAll').style.display = (view === 'all') ? 'block' : 'none';
   if (view === 'all') renderThuchiSummary();
 }
-function renderThuchiSummary() {
-  const box = document.getElementById('thuchiSummary');
-  const box2 = document.getElementById('collectListAll');
-  const tbExpAll = document.getElementById('tbExpenseAll');
-  if (!box) return;
-  const collects = getCollects(), exps = getExps(), students = getStudents();
-  let totalIn = 0, totalOut = 0;
-  collects.forEach(c => { totalIn += (c.payments||[]).reduce((a,p)=>a+(p.amount||c.amount),0); totalOut += (c.handovers||[]).reduce((a,h)=>a+h.amount,0); });
-  const totalExp = exps.reduce((a,e)=>a+e.amt,0);
-  const paidExp = exps.filter(e=>e.paid).reduce((a,e)=>a+e.amt,0);
-  const balance = totalIn - totalOut - totalExp;
-  box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
-    <div style="background:#dcfce7;padding:12px;border-radius:10px;text-align:center;border:1px solid #86efac;"><div style="font-size:10px;font-weight:700;color:#166534;">TỔNG THU</div><div style="font-size:16px;font-weight:bold;color:#166534;">${fmt(totalIn)}</div></div>
-    <div style="background:#fef3c7;padding:12px;border-radius:10px;text-align:center;border:1px solid #fbbf24;"><div style="font-size:10px;font-weight:700;color:#92400e;">BÀN GIAO</div><div style="font-size:16px;font-weight:bold;color:#92400e;">${fmt(totalOut)}</div></div>
-    <div style="background:#fee2e2;padding:12px;border-radius:10px;text-align:center;border:1px solid #fca5a5;"><div style="font-size:10px;font-weight:700;color:#991b1b;">TỔNG CHI</div><div style="font-size:16px;font-weight:bold;color:#991b1b;">${fmt(totalExp)}</div></div>
-    <div style="background:#f0fdf4;padding:12px;border-radius:10px;text-align:center;border:1px solid #4ade80;"><div style="font-size:10px;font-weight:700;color:#166534;">ĐÃ TRẢ</div><div style="font-size:16px;font-weight:bold;color:#166534;">${fmt(paidExp)}</div></div>
-    <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:12px;border-radius:10px;text-align:center;color:#fff;"><div style="font-size:10px;font-weight:700;">TỒN QUỸ</div><div style="font-size:18px;font-weight:bold;">${fmt(balance)}</div></div>
-  </div>`;
-  if (box2) {
-    if (!collects.length) box2.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:14px;">Chưa có đợt thu</p>';
-    else box2.innerHTML = collects.map(c => {
-      const paid = (c.payments||[]).length;
-      const collected = (c.payments||[]).reduce((a,p)=>a+(p.amount||c.amount),0);
-      const unpaid = students.length - paid;
-      return `<div style="padding:8px 12px;border-left:4px solid ${unpaid===0?'#10b981':'#f59e0b'};background:#f8fafc;border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <span><b>${esc(c.name)}</b> <span style="font-size:11px;color:#64748b;">— ${esc(c.date)}</span></span>
-        <span style="font-size:12px;"><b style="color:#1e40af;">${collected.toLocaleString('vi-VN')}đ</b> — <span style="color:${unpaid===0?'#10b981':'#ef4444'};">${paid}/${students.length} HS</span></span>
-      </div>`;
-    }).join('');
-  }
-  if (tbExpAll) {
-    const sorted = exps.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-    tbExpAll.innerHTML = sorted.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.title)}</td><td style="text-align:right;"><b style="color:#1e40af;">${e.amt.toLocaleString('vi-VN')}đ</b></td><td style="text-align:center;"><span class="badge ${e.paid?'badge-paid':'badge-pending'}">${e.paid?'Đã trả':'Chưa'}</span></td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:#94a3b8;">Không có khoản chi</td></tr>';
-  }
-}
   
 /* ═══════════ NAV 2 TẦNG — NHÓM + TAB CON ═══════════ */
 const NAV_GROUPS = {
@@ -4507,12 +4691,18 @@ const collects = [...getCollects()].sort((a,b) => (b.date||'').localeCompare(a.d
 function buildExpenseTableHTML() {
   const exps = getExps();
   if (!exps.length) return '<p class="rp-indent2" style="font-style:italic">Chưa có khoản chi nào.</p>';
-  const sorted = [...exps].sort((a,b) => (b.date||'').localeCompare(a.date||''));
-  const total = sorted.reduce((a,e)=>a+e.amt,0);
+  const sorted    = [...exps].sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  const total     = sorted.reduce((a,e)=>a+e.amt,0);
+  const totalPaid = sorted.reduce((a,e)=>a+(e.paidAmount||0),0);
   const rows = sorted.map((e,i) => {
-    const status = e.paid
-      ? '<span class="badge-ok" style="padding:1pt 6pt;border-radius:3px;font-weight:bold">Đã trả</span>'
-      : '<span class="badge-info" style="padding:1pt 6pt;border-radius:3px;font-weight:bold">Chưa trả</span>';
+    let status;
+    if (e.amt > 0 && e.paidAmount >= e.amt) {
+      status = '<span class="badge-ok" style="padding:1pt 6pt;border-radius:3px;font-weight:bold">Đã trả đủ</span>';
+    } else if (e.paidAmount > 0) {
+      status = `<span class="badge-warn" style="padding:1pt 6pt;border-radius:3px;font-weight:bold">Đã trả ${e.paidAmount.toLocaleString('vi-VN')}đ</span>`;
+    } else {
+      status = '<span class="badge-info" style="padding:1pt 6pt;border-radius:3px;font-weight:bold">Chưa trả</span>';
+    }
     return `<tr>
       <td class="center">${i+1}</td>
       <td class="center">${esc(e.date)}</td>
@@ -4520,6 +4710,7 @@ function buildExpenseTableHTML() {
       <td class="center">${e.qty||1}</td>
       <td class="right">${(e.price||e.amt||0).toLocaleString('vi-VN')} đ</td>
       <td class="right"><b>${e.amt.toLocaleString('vi-VN')} đ</b></td>
+      <td class="right">${(e.paidAmount||0).toLocaleString('vi-VN')} đ</td>
       <td class="center">${status}</td>
     </tr>`;
   }).join('');
@@ -4528,12 +4719,13 @@ function buildExpenseTableHTML() {
     <thead>
       <tr>
         <th style="width:5%">STT</th>
-        <th style="width:12%">Ngày</th>
+        <th style="width:11%">Ngày</th>
         <th style="text-align:left">Nội dung chi</th>
-        <th style="width:7%">SL</th>
-        <th style="width:14%">Đơn giá</th>
-        <th style="width:16%">Thành tiền</th>
-        <th style="width:13%">Trạng thái</th>
+        <th style="width:6%">SL</th>
+        <th style="width:11%">Đơn giá</th>
+        <th style="width:13%">Thành tiền</th>
+        <th style="width:12%">Đã trả</th>
+        <th style="width:11%">Trạng thái</th>
       </tr>
     </thead>
     <tbody>
@@ -4541,6 +4733,7 @@ function buildExpenseTableHTML() {
       <tr class="totals-row">
         <td colspan="5" class="right">TỔNG CHI</td>
         <td class="right">${total.toLocaleString('vi-VN')} đ</td>
+        <td class="right">${totalPaid.toLocaleString('vi-VN')} đ</td>
         <td></td>
       </tr>
     </tbody>
@@ -4571,8 +4764,9 @@ function rpSummary() {
     totalCollected += (c.payments||[]).reduce((a,p)=>a+(p.amount||c.amount),0);
     totalHandover  += (c.handovers||[]).reduce((a,h)=>a+h.amount,0);
   });
-  const totalExpense = exps.reduce((a,e)=>a+e.amt, 0);
-  const pendingExpense = exps.filter(e=>!e.paid).reduce((a,e)=>a+e.amt, 0);
+  const totalExpense   = exps.reduce((a,e)=>a+e.amt, 0);
+const paidExpense    = exps.reduce((a,e)=>a+(e.paidAmount||0), 0);
+const pendingExpense = totalExpense - paidExpense;
 
   return rpHeader('Báo cáo kết quả hoạt động') + `
   <p class="rp-subhead">I. ĐẶC ĐIỂM TÌNH HÌNH</p>
@@ -4621,10 +4815,10 @@ function rpSummary() {
   <p class="rp-indent2" style="margin-top:8pt">
     <b>Tổng kết quỹ:</b>
     Đã thu <b>${totalCollected.toLocaleString('vi-VN')} đ</b> —
-    Đã chi <b>${totalExpense.toLocaleString('vi-VN')} đ</b> —
-    Đã bàn giao <b>${totalHandover.toLocaleString('vi-VN')} đ</b> —
-    <b>Tồn quỹ: ${(totalCollected - totalExpense - totalHandover).toLocaleString('vi-VN')} đ</b>${pendingExpense ? ` (còn ${pendingExpense.toLocaleString('vi-VN')} đ chưa thanh toán)` : ''}.
-  </p>
+    Tổng chi <b>${totalExpense.toLocaleString('vi-VN')} đ</b>
+    (đã thanh toán <b>${paidExpense.toLocaleString('vi-VN')} đ</b>${pendingExpense ? `, còn <b>${pendingExpense.toLocaleString('vi-VN')} đ</b> chưa trả` : ''}) —
+Đã bàn giao <b>${totalHandover.toLocaleString('vi-VN')} đ</b> —
+<b>Tồn quỹ: ${(totalCollected - totalExpense - totalHandover).toLocaleString('vi-VN')} đ</b>. </p>
   ` + rpSignature();
 }
 
@@ -4701,16 +4895,17 @@ function rpFunds() {
     totalHandover  += (c.handovers||[]).reduce((a,h)=>a+h.amount,0);
   });
   const totalExpense   = exps.reduce((a,e)=>a+e.amt, 0);
-  const pendingExpense = exps.filter(e=>!e.paid).reduce((a,e)=>a+e.amt, 0);
-  const balance        = totalCollected - totalHandover - totalExpense;
+const paidExpense    = exps.reduce((a,e)=>a+(e.paidAmount||0), 0);
+const pendingExpense = totalExpense - paidExpense;
+const balance        = totalCollected - totalHandover - totalExpense;
 
   return rpHeader('Báo cáo thu chi quỹ lớp') + `
   <p style="font-size:12pt;margin:6pt 0 10pt;text-align:justify">
     Tình hình thu chi quỹ lớp <b>${esc(rpMeta().className)}</b> — Năm học ${esc(rpMeta().year)}.
     Tổng thu: <b>${totalCollected.toLocaleString('vi-VN')} đ</b> —
     Đã bàn giao: <b>${totalHandover.toLocaleString('vi-VN')} đ</b> —
-    Tổng chi: <b>${totalExpense.toLocaleString('vi-VN')} đ</b> —
-    Tồn quỹ hiện tại: <b>${balance.toLocaleString('vi-VN')} đ</b>${pendingExpense ? ` (trong đó còn ${pendingExpense.toLocaleString('vi-VN')} đ chưa thanh toán)` : ''}.
+    Tổng chi: <b>${totalExpense.toLocaleString('vi-VN')} đ</b> (đã thanh toán <b>${paidExpense.toLocaleString('vi-VN')} đ</b>${pendingExpense ? `, còn <b>${pendingExpense.toLocaleString('vi-VN')} đ</b> chưa trả` : ''}) —
+Tồn quỹ hiện tại: <b>${balance.toLocaleString('vi-VN')} đ</b>.
   </p>
 
   <p class="rp-subhead">I. CÁC ĐỢT THU</p>
@@ -4730,8 +4925,9 @@ function rpFunds() {
     <tbody>
       <tr><td>Tổng thu quỹ</td><td class="right"><b>${totalCollected.toLocaleString('vi-VN')} đ</b></td></tr>
       <tr><td>Đã bàn giao</td><td class="right">${totalHandover.toLocaleString('vi-VN')} đ</td></tr>
-      <tr><td>Tổng chi</td><td class="right">${totalExpense.toLocaleString('vi-VN')} đ</td></tr>
-      ${pendingExpense ? `<tr><td style="padding-left:22pt"><i>Trong đó chưa thanh toán</i></td><td class="right"><i>${pendingExpense.toLocaleString('vi-VN')} đ</i></td></tr>` : ''}
+      <tr><td>Tổng chi (theo chứng từ)</td><td class="right">${totalExpense.toLocaleString('vi-VN')} đ</td></tr>
+<tr><td style="padding-left:22pt"><i>— Đã thanh toán</i></td><td class="right"><i>${paidExpense.toLocaleString('vi-VN')} đ</i></td></tr>
+<tr><td style="padding-left:22pt"><i>— Còn phải trả</i></td><td class="right"><i>${pendingExpense.toLocaleString('vi-VN')} đ</i></td></tr>
       <tr class="totals-row"><td>TỒN QUỸ HIỆN TẠI</td><td class="right">${balance.toLocaleString('vi-VN')} đ</td></tr>
     </tbody>
   </table>
@@ -5385,17 +5581,24 @@ function buildExcelSheet(kind) {
     });
     aoa.push([]);
     aoa.push(['PHẦN II: CÁC KHOẢN CHI']);
-    aoa.push(['STT','Ngày','Nội dung','SL','Đơn giá','Thành tiền','TT']);
-    let totalExpense = 0;
-    exps.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach((e,i) => {
-      totalExpense += e.amt;
-      aoa.push([i+1, e.date, e.title, e.qty||1, e.price||e.amt, e.amt, e.paid?'Đã trả':'Chưa']);
-    });
+aoa.push(['STT','Ngày','Nội dung','SL','Đơn giá','Thành tiền','Đã thanh toán','Trạng thái']);
+let totalExpense = 0, paidExpense = 0;
+exps.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach((e,i) => {
+  totalExpense += e.amt;
+  const p = e.paidAmount || 0;
+  paidExpense += p;
+  const status = (e.amt>0 && p>=e.amt) ? 'Đã trả đủ'
+               : p>0 ? `Đã trả ${p.toLocaleString('vi-VN')}đ`
+               : 'Chưa trả';
+  aoa.push([i+1, e.date, e.title, e.qty||1, e.price||e.amt, e.amt, p, status]);
+});
     aoa.push([]);
     aoa.push(['PHẦN III: TỔNG KẾT QUỸ']);
-    aoa.push(['Tổng thu quỹ', totalCollected]);
-    aoa.push(['Tổng chi', totalExpense]);
-    aoa.push(['Tồn quỹ (chưa trừ bàn giao)', totalCollected - totalExpense]);
+aoa.push(['Tổng thu quỹ', totalCollected]);
+aoa.push(['Tổng chi (theo chứng từ)', totalExpense]);
+aoa.push(['  — Đã thanh toán', paidExpense]);
+aoa.push(['  — Còn phải trả', totalExpense - paidExpense]);
+aoa.push(['Tồn quỹ (chưa trừ bàn giao)', totalCollected - totalExpense]);
     return { name: 'Thu Chi', ws: XLSX.utils.aoa_to_sheet(aoa) };
   }
   if (kind === 'summary') {
