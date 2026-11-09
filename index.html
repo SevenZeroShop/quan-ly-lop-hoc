@@ -1259,7 +1259,12 @@ body.dark .nav-group-btn.active{background:linear-gradient(135deg,#2563eb,#1e40a
         <input type="number" id="payExAmount" min="0" step="1" style="font-size:18px;font-weight:bold;text-align:right;color:#1e40af;">
         <div style="font-size:11px;color:#64748b;margin-top:4px;font-style:italic;">💡 Có thể nhập số tiền nhỏ hơn (trả một phần), lần sau mở lại để trả tiếp.</div>
       </div>
-      <div class="form-group"><label>Ngày:</label><input type="date" id="payExDate"></div>
+      <div class="grid-2">
+        <div class="form-group"><label>Ngày:</label><input type="date" id="payExDate"></div>
+        <div class="form-group"><label>Ghi chú:</label>
+          <input type="text" id="payExNote" placeholder="VD: Trả đợt 2..." maxlength="100">
+        </div>
+      </div>
       <div style="display:flex;gap:8px;margin-top:8px;">
         <button class="btn-act btn-success" style="flex:2;padding:12px;" onclick="savePayment()">💾 Lưu Thanh Toán</button>
         <button class="btn-act btn-warning" style="flex:1;padding:12px;" onclick="closePaymentModal()">✖ Hủy</button>
@@ -1387,20 +1392,28 @@ function isOwner() { return isSuperAdminUser() || isClassOwner(); }
 function getStudents() { return currentClass?.students || []; }
 function normalizeExpense(e) {
   if (!e) return e;
-  if (e.paidAmount === undefined || e.paidAmount === null) {
-    e.paidAmount = e.paid ? (e.amt || 0) : 0;   // migrate dữ liệu cũ
-  }
+  if (e.paidAmount === undefined || e.paidAmount === null) e.paidAmount = e.paid ? (e.amt || 0) : 0;
   if (typeof e.paidAmount !== 'number' || isNaN(e.paidAmount)) e.paidAmount = 0;
   if (e.paidAmount < 0) e.paidAmount = 0;
   if (e.paidAmount > (e.amt || 0)) e.paidAmount = e.amt || 0;
+
+  if (!Array.isArray(e.payments)) e.payments = [];
+  if (e.paidAmount > 0 && e.payments.length === 0) {
+    e.payments.push({ id: 'migrate_' + (e.id || Date.now()), date: e.lastPaidDate || e.date || todayStr(), amount: e.paidAmount, note: '(Migrate từ dữ liệu cũ)', createdAt: new Date().toISOString() });
+  }
+  const sumP = e.payments.reduce((a, p) => a + (p.amount || 0), 0);
+  if (Math.abs(sumP - e.paidAmount) > 0.01) e.paidAmount = sumP;
+
   e.paid = (e.amt > 0) && (e.paidAmount >= e.amt);
   return e;
 }
+
 function getExps() {
   const exps = currentClass?.exps || [];
   exps.forEach(normalizeExpense);
   return exps;
 }
+  
 function getLogs() { return currentClass?.logs || []; }
 function getScores() { return currentClass?.scores || []; }
 function getCollects() { return currentClass?.collects || []; }
@@ -2395,7 +2408,7 @@ function saveExpense() {
   const price=parseInt(document.getElementById('exPrice').value)||0;
   if (!date||!title||qty<=0||price<=0) { toast('⚠️ Nhập đủ!', '#ef4444'); return; }
   const exps = getExps();
-exps.push({ id: uid(), date, title, unit, qty, price, amt: qty * price, paid: false, paidAmount: 0 });
+exps.push({ id: uid(), date, title, unit, qty, price, amt: qty * price, paid: false, paidAmount: 0, payments: [] });
   setExps(exps);
   ['exTitle','exUnit','exPrice'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('exQty').value = 1;
@@ -2429,7 +2442,8 @@ function calcEditExAmt() {
   const p = parseInt(document.getElementById('editExPrice').value) || 0;
   document.getElementById('editExAmtDisplay').value = (q * p).toLocaleString('vi-VN') + 'đ';
 }
-function saveEditExpense() {
+
+  function saveEditExpense() {
   if (!canEdit()) return;
   const e = getExps().find(x => String(x.id) === String(document.getElementById('editExId').value));
   if (!e) return;
@@ -2447,8 +2461,24 @@ function saveEditExpense() {
   e.price = price;
   e.amt   = newAmt;
 
-  // ✅ KHÔNG tự tăng paidAmount khi tăng giá — chỉ cap nếu vượt
-  if ((e.paidAmount || 0) > newAmt) e.paidAmount = newAmt;
+  // ✅ Trim payments nếu tổng đã trả > giá mới
+  const sumP = (e.payments || []).reduce((a, p) => a + (p.amount || 0), 0);
+  if (sumP > newAmt && (e.payments || []).length) {
+    const sorted = e.payments.slice().sort((a, b) =>
+      (a.date || '').localeCompare(b.date || '') || (a.createdAt || '').localeCompare(b.createdAt || ''));
+    let remaining = newAmt;
+    const kept = [];
+    for (const p of sorted) {
+      if (remaining <= 0) break;
+      const keep = Math.min(p.amount || 0, remaining);
+      kept.push({ ...p, amount: keep });
+      remaining -= keep;
+    }
+    e.payments = kept;
+    e.paidAmount = kept.reduce((a, p) => a + p.amount, 0);
+  } else if ((e.paidAmount || 0) > newAmt) {
+    e.paidAmount = newAmt;
+  }
   e.paid = (e.paidAmount || 0) >= newAmt && newAmt > 0;
 
   saveData();
@@ -2461,33 +2491,80 @@ function openPaymentModal(id) {
   const e = getExps().find(x => String(x.id) === String(id));
   if (!e) return;
   const remaining = Math.max(0, (e.amt || 0) - (e.paidAmount || 0));
+  const history = (e.payments || []).slice().sort((a,b) => (a.date||'').localeCompare(b.date||''));
+  const historyHTML = history.length ? `
+    <div style="margin-top:12px;">
+      <h4 style="font-size:12px;color:#1e3a8a;margin-bottom:6px;text-transform:uppercase;">📜 Lịch sử thanh toán (${history.length} lần)</h4>
+      <div style="max-height:220px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;background:#fff;">
+        ${history.map((p, i) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #f1f5f9;font-size:13px;">
+          <div style="flex:1;min-width:0;">
+            <b style="color:#1e40af;">${i+1}. ${(p.amount||0).toLocaleString('vi-VN')}đ</b>
+            ${p.note ? `<div style="font-size:11px;color:#64748b;margin-top:2px;font-style:italic;">📝 ${esc(p.note)}</div>` : ''}
+          </div>
+          <span style="font-size:11px;color:#475569;background:#f1f5f9;padding:2px 8px;border-radius:10px;font-weight:600;">📅 ${esc(p.date)}</span>
+          <button onclick="deletePaymentItem('${e.id}','${p.id}')" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:14px;line-height:1;" title="Xoá lần này">×</button>
+        </div>`).join('')}
+      </div>
+    </div>` : '<div style="margin-top:10px;padding:10px;background:#fef3c7;border:1px dashed #fbbf24;border-radius:8px;font-size:12px;color:#92400e;text-align:center;">📭 Chưa có lần thanh toán nào</div>';
+
   document.getElementById('payExId').value = e.id;
-  document.getElementById('payExInfo').innerHTML =
-    `<b>${esc(e.title)}</b><br>
-     Tổng: <b>${e.amt.toLocaleString('vi-VN')}đ</b> •
-     Đã trả: <b style="color:#059669;">${(e.paidAmount||0).toLocaleString('vi-VN')}đ</b> •
-     Còn: <b style="color:#ef4444;">${remaining.toLocaleString('vi-VN')}đ</b>`;
+  document.getElementById('payExInfo').innerHTML = `
+    <div style="padding:8px 10px;background:#fff;border-radius:6px;margin-bottom:8px;"><b style="font-size:14px;">${esc(e.title)}</b></div>
+    <div style="font-size:12px;line-height:1.8;">
+      💰 Tổng: <b>${e.amt.toLocaleString('vi-VN')}đ</b><br>
+      ✅ Đã trả: <b style="color:#059669;">${(e.paidAmount||0).toLocaleString('vi-VN')}đ</b><br>
+      🔴 Còn: <b style="color:#ef4444;">${remaining.toLocaleString('vi-VN')}đ</b>
+    </div>${historyHTML}`;
   document.getElementById('payExAmount').value = remaining;
-  document.getElementById('payExAmount').max   = remaining;
-  document.getElementById('payExDate').value  = todayStr();
+  document.getElementById('payExAmount').max = remaining;
+  document.getElementById('payExDate').value = todayStr();
+  if (document.getElementById('payExNote')) document.getElementById('payExNote').value = '';
   document.getElementById('paymentModal').classList.add('active');
 }
+  
 function closePaymentModal() { document.getElementById('paymentModal').classList.remove('active'); }
 function savePayment() {
   if (!canEdit()) return;
   const e = getExps().find(x => String(x.id) === String(document.getElementById('payExId').value));
   if (!e) return;
   const amount = parseInt(document.getElementById('payExAmount').value) || 0;
+  const date = document.getElementById('payExDate').value || todayStr();
+  const note = (document.getElementById('payExNote')?.value || '').trim();
   if (amount <= 0) { toast('⚠️ Nhập số tiền!', '#ef4444'); return; }
   const remaining = Math.max(0, (e.amt || 0) - (e.paidAmount || 0));
   if (amount > remaining) { toast(`⚠️ Tối đa ${remaining.toLocaleString('vi-VN')}đ!`, '#ef4444'); return; }
-  e.paidAmount   = (e.paidAmount || 0) + amount;
-  e.paid         = e.paidAmount >= e.amt && e.amt > 0;
-  e.lastPaidDate = document.getElementById('payExDate').value || todayStr();
+
+  if (!Array.isArray(e.payments)) e.payments = [];
+  e.payments.push({ id: uid(), date, amount, note, createdAt: new Date().toISOString() });
+  e.paidAmount = (e.paidAmount || 0) + amount;
+  e.paid = e.paidAmount >= e.amt && e.amt > 0;
+  e.lastPaidDate = date;
+
   saveData();
-  closePaymentModal();
-  toast(`💰 Đã thanh toán ${amount.toLocaleString('vi-VN')}đ!`, '#10b981');
+  if (e.paid) {
+    closePaymentModal();
+    toast(`✅ Đã thanh toán đủ (${e.payments.length} lần)!`, '#10b981');
+  } else {
+    openPaymentModal(e.id);   // ← giữ modal mở để trả tiếp
+    toast(`💰 Đã trả ${amount.toLocaleString('vi-VN')}đ — còn ${(e.amt - e.paidAmount).toLocaleString('vi-VN')}đ`, '#f59e0b');
+  }
 }
+
+function deletePaymentItem(exId, payId) {
+  if (!canEdit()) return;
+  const e = getExps().find(x => String(x.id) === String(exId));
+  if (!e || !Array.isArray(e.payments)) return;
+  const p = e.payments.find(x => String(x.id) === String(payId));
+  if (!p) return;
+  if (!confirm(`Xoá lần thanh toán ${(p.amount||0).toLocaleString('vi-VN')}đ ngày ${p.date}?`)) return;
+  e.payments = e.payments.filter(x => String(x.id) !== String(payId));
+  e.paidAmount = e.payments.reduce((a, x) => a + (x.amount || 0), 0);
+  e.paid = e.paidAmount >= e.amt && e.amt > 0;
+  saveData();
+  openPaymentModal(exId);
+  toast('🗑️ Đã xoá lần thanh toán!', '#ef4444');
+}
+
 function renderExpenseTable() {
   const keyword = (document.getElementById('searchExpList')?.value || '').toLowerCase().trim();
   let sorted = getExps().slice().sort((a,b) => (b.date||'').localeCompare(a.date||''));
@@ -2496,13 +2573,14 @@ function renderExpenseTable() {
     (e.date||'').includes(keyword) ||
     String(e.amt).includes(keyword)
   );
-
+  
   // ✅ Tính tổng TRÊN TOÀN BỘ danh sách đã lọc — TRƯỚC khi _limit
   let paidAmt = 0, pendingAmt = 0;
   sorted.forEach(e => {
-    const p = e.paidAmount || 0;
+    const amt = e.amt || 0;
+    const p   = e.paidAmount || 0;
     paidAmt += p;
-    pendingAmt += (e.amt - p);
+    pendingAmt += (amt - p);
   });
 
   const tb = document.getElementById('tbExpense');
@@ -2511,18 +2589,34 @@ function renderExpenseTable() {
   sorted = _limit('chi', sorted);
 
   tb.innerHTML = sorted.map(e => {
-    const p = e.paidAmount || 0;
-    const qty   = e.qty   != null ? e.qty   : 1;
-    const price = e.price != null ? e.price : (e.amt || 0);
-    const isFull    = e.amt > 0 && p >= e.amt;
+    const amt   = e.amt || 0;
+    const p     = e.paidAmount || 0;
+    const qty   = e.qty != null && e.qty > 0 ? e.qty : 1;
+    const price = e.price > 0 ? e.price
+                : (qty > 0 ? Math.round(amt / qty) : amt);
+    const isFull    = amt > 0 && p >= amt;
     const isPartial = p > 0 && !isFull;
+
+    // ✅ Badge số lần TT + ngày gần nhất
+    const payList = Array.isArray(e.payments) ? e.payments : [];
+    const lastPay = payList.length
+      ? payList.slice().sort((a,b) => (b.date||'').localeCompare(a.date||''))[0]
+      : null;
+    let payTag = '';
+    if (payList.length > 1) {
+      payTag = `<div style="font-size:10px;color:#92400e;margin-top:2px;font-weight:600;">📜 ${payList.length} lần TT</div>`;
+    } else if (payList.length === 1) {
+      payTag = `<div style="font-size:10px;color:#64748b;margin-top:2px;">📅 ${esc(payList[0].date)}</div>`;
+    } else if (lastPay) {
+      payTag = `<div style="font-size:10px;color:#64748b;margin-top:2px;">📅 ${esc(lastPay.date)}</div>`;
+    }
 
     let statusBadge;
     if (isFull) {
-      statusBadge = `<span class="badge badge-paid">✅ Đã trả đủ</span>`;
+      statusBadge = `<span class="badge badge-paid">✅ Đã trả đủ</span>${payTag}`;
     } else if (isPartial) {
       statusBadge = `<span class="badge badge-late">⚠️ Đã trả ${p.toLocaleString('vi-VN')}đ</span>
-                     <div style="font-size:10px;color:#ef4444;margin-top:2px;">còn ${(e.amt-p).toLocaleString('vi-VN')}đ</div>`;
+                     <div style="font-size:10px;color:#ef4444;margin-top:2px;">còn ${(amt-p).toLocaleString('vi-VN')}đ</div>${payTag}`;
     } else {
       statusBadge = `<span class="badge badge-pending">❌ Chưa trả</span>`;
     }
@@ -2533,7 +2627,7 @@ function renderExpenseTable() {
       <td style="text-align:center;">${e.unit ? esc(e.unit) : '—'}</td>
       <td style="text-align:center;"><b>${qty}</b></td>
       <td style="text-align:right;">${price.toLocaleString('vi-VN')}đ</td>
-      <td style="text-align:right;"><b style="color:#1e40af;">${e.amt.toLocaleString('vi-VN')}đ</b></td>
+      <td style="text-align:right;"><b style="color:#1e40af;">${amt.toLocaleString('vi-VN')}đ</b></td>
       <td style="text-align:center;">${statusBadge}</td>
       <td style="text-align:center;white-space:nowrap;">${canEdit() ? `
         <button class="btn-act btn-success btn-mini" onclick="openPaymentModal('${e.id}')" title="Thanh toán">💰</button>
@@ -2550,6 +2644,27 @@ function renderExpenseTable() {
   document.getElementById('lblPaidAmt').textContent    = fmt(paidAmt);
   renderFundSummary();
 }
+
+  function renderFundSummary() {
+  const box = document.getElementById('fundSummary'); if (!box) return;
+  const exps = getExps();
+  if (!exps.length) { box.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:14px;">Chưa có dữ liệu</p>'; return; }
+  let totalAmt = 0, paidAmt = 0, pendingAmt = 0;
+  exps.forEach(e => {
+    totalAmt += e.amt || 0;
+    const p = e.paidAmount || 0;
+    paidAmt += p;
+    pendingAmt += ((e.amt || 0) - p);
+  });
+  box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px;">
+    <div style="background:#eff6ff;padding:12px;border-radius:10px;text-align:center;border:1px solid #93c5fd;"><div style="font-size:10px;font-weight:700;color:#1e40af;">SỐ KHOẢN</div><div style="font-size:20px;font-weight:bold;color:#1e40af;">${exps.length}</div></div>
+    <div style="background:#fef3c7;padding:12px;border-radius:10px;text-align:center;border:1px solid #fbbf24;"><div style="font-size:10px;font-weight:700;color:#92400e;">CÒN PHẢI TRẢ</div><div style="font-size:16px;font-weight:bold;color:#92400e;">${fmt(pendingAmt)}</div></div>
+    <div style="background:#dcfce7;padding:12px;border-radius:10px;text-align:center;border:1px solid #4ade80;"><div style="font-size:10px;font-weight:700;color:#166534;">ĐÃ THANH TOÁN</div><div style="font-size:16px;font-weight:bold;color:#166534;">${fmt(paidAmt)}</div></div>
+    <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:12px;border-radius:10px;text-align:center;color:#fff;"><div style="font-size:10px;font-weight:700;">TỔNG CHI</div><div style="font-size:18px;font-weight:bold;">${fmt(totalAmt)}</div></div>
+  </div>`;
+}
+
+  // ✅ Định nghĩa global
 function renderThuchiSummary() {
   const box     = document.getElementById('thuchiSummary');
   const box2    = document.getElementById('collectListAll');
@@ -4141,13 +4256,61 @@ function saveConfig() {
   currentClass.name = newClass;
   saveData(); toast('✅ Đã lưu!');
 }
+let _syncDebounceTimer = null;
+let _syncRetries = 0;
+
 function saveData(sync = true) {
+  // 1) Validate bad words
   if (currentClass) {
     const checkFields = [...getStudents().map(s => s.name||''), ...getExps().map(e => e.title||''), ...getLogs().map(l => l.note||'')];
     for (const text of checkFields) { const bad = containsBadWord(text); if (bad) { toast(`⛔ Từ khóa cấm: "${bad}"`, '#ef4444'); return; } }
   }
-  renderAllUI();
-  if (sync && currentUser && currentClass && canEdit()) syncToCloud();
+
+  // 2) SAVE FIRST — TRƯỚC render, không phụ thuộc render
+  if (sync && currentUser && currentClass && canEdit()) {
+    if (_syncDebounceTimer) clearTimeout(_syncDebounceTimer);
+    _syncDebounceTimer = setTimeout(() => { _syncDebounceTimer = null; syncToCloud(); }, 300);
+  }
+
+  // 3) Render SAU — wrap try/catch để 1 render lỗi không chặn UI khác
+  try { renderAllUI(); } catch (err) { console.error('[save] render error:', err); }
+}
+
+async function syncToCloud() {
+  if (!currentUser || !currentClass) return;
+  if (!canEdit()) return;
+  if (isSyncing) { pendingSync = true; return; }
+
+  isSyncing = true; setSyncStatus('syncing');
+  try {
+    const { id, ...data } = currentClass;
+    if (!data.ownerId) data.ownerId = currentUser.uid;
+    if (!data.members || typeof data.members !== 'object') data.members = {};
+    data.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+
+    console.log('[sync] → Writing classes/' + id);
+    await db.collection('classes').doc(id).set(data, { merge: false });
+    console.log('[sync] ✓ Saved OK');
+
+    setSyncStatus('ok');
+    _syncRetries = 0;
+    toast('☁️ Đã lưu lên cloud', '#10b981');
+  } catch (err) {
+    console.error('[sync] ✗ Error:', err);
+    setSyncStatus('error');
+    if (err.code === 'unavailable' || err.code === 'deadline-exceeded') {
+      _syncRetries++;
+      if (_syncRetries <= 3) {
+        toast(`⚠️ Mạng yếu, thử lại ${_syncRetries}/3...`, '#f59e0b');
+        setTimeout(() => { isSyncing = false; syncToCloud(); }, 1500 * _syncRetries);
+        return;
+      }
+    }
+    if (err.code === 'permission-denied') toast('⛔ Firestore rules chặn ghi!', '#ef4444');
+    else toast('❌ Lỗi lưu: ' + (err.message || err.code), '#ef4444');
+  } finally { isSyncing = false; }
+
+  if (pendingSync) { pendingSync = false; syncToCloud(); }
 }
 
 /* ═══════════ BACKUP ═══════════ */
@@ -4740,6 +4903,44 @@ function buildExpenseTableHTML() {
   </table>`;
 }
 
+  function buildExpensePaymentHistoryHTML() {
+  const exps = getExps();
+  const allPayments = [];
+  exps.forEach(e => {
+    (e.payments || []).forEach(p => {
+      allPayments.push({ expTitle: e.title, expDate: e.date, date: p.date, amount: p.amount || 0, note: p.note || '' });
+    });
+  });
+  if (!allPayments.length) return '';
+  allPayments.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const totalPaid = allPayments.reduce((a, p) => a + p.amount, 0);
+  return `
+  <p class="rp-indent2" style="font-weight:bold;margin-top:10pt;margin-bottom:4pt"><i>c) Chi tiết lịch sử thanh toán (${allPayments.length} lần)</i></p>
+  <table class="rp-summary-tbl" style="margin-left:14pt;width:calc(100% - 14pt)">
+    <thead>
+      <tr>
+        <th style="width:5%">STT</th><th style="width:12%">Ngày TT</th>
+        <th style="text-align:left">Khoản chi</th><th style="width:14%">Số tiền</th>
+        <th style="text-align:left;width:25%">Ghi chú</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${allPayments.map((p, i) => `<tr>
+        <td class="center">${i+1}</td>
+        <td class="center">${esc(p.date)}</td>
+        <td>${esc(p.expTitle)} <span style="font-size:9pt;color:#666">(${esc(p.expDate)})</span></td>
+        <td class="right"><b>${p.amount.toLocaleString('vi-VN')} đ</b></td>
+        <td>${esc(p.note || '—')}</td>
+      </tr>`).join('')}
+      <tr class="totals-row">
+        <td colspan="3" class="right">TỔNG ĐÃ THANH TOÁN</td>
+        <td class="right">${totalPaid.toLocaleString('vi-VN')} đ</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>`;
+}
+  
 /* ---------- BÁO CÁO TỔNG HỢP ---------- */
 function rpSummary() {
   const students = getStudents(), logs = getLogs(), scores = getScores();
@@ -4811,6 +5012,7 @@ const pendingExpense = totalExpense - paidExpense;
 
   <p class="rp-indent2" style="font-weight:bold;margin-top:10pt;margin-bottom:4pt"><i>b) Các khoản chi</i></p>
   ${buildExpenseTableHTML()}
+  ${buildExpensePaymentHistoryHTML()}
 
   <p class="rp-indent2" style="margin-top:8pt">
     <b>Tổng kết quỹ:</b>
@@ -4913,7 +5115,8 @@ Tồn quỹ hiện tại: <b>${balance.toLocaleString('vi-VN')} đ</b>.
 
   <p class="rp-subhead" style="margin-top:12pt">II. CÁC KHOẢN CHI</p>
   ${buildExpenseTableHTML()}
-
+  ${buildExpensePaymentHistoryHTML()}
+  
   <p class="rp-subhead" style="margin-top:12pt">III. TỔNG KẾT QUỸ</p>
   <table class="rp-summary-tbl" style="width:60%;margin-left:28pt">
     <thead>
@@ -5599,7 +5802,20 @@ aoa.push(['Tổng chi (theo chứng từ)', totalExpense]);
 aoa.push(['  — Đã thanh toán', paidExpense]);
 aoa.push(['  — Còn phải trả', totalExpense - paidExpense]);
 aoa.push(['Tồn quỹ (chưa trừ bàn giao)', totalCollected - totalExpense]);
-    return { name: 'Thu Chi', ws: XLSX.utils.aoa_to_sheet(aoa) };
+// ✅ PHẦN IV: LỊCH SỬ THANH TOÁN
+aoa.push([]);
+aoa.push(['PHẦN IV: LỊCH SỬ THANH TOÁN']);
+aoa.push(['STT','Ngày TT','Khoản chi','Ngày phát sinh','Số tiền','Ghi chú']);
+const allPayments = [];
+exps.forEach(e => (e.payments || []).forEach(p => allPayments.push({ ...p, expTitle: e.title, expDate: e.date })));
+allPayments.sort((a, b) => (b.date||'').localeCompare(a.date||''));
+let totalPaidHistory = 0;
+allPayments.forEach((p, i) => {
+  totalPaidHistory += p.amount || 0;
+  aoa.push([i+1, p.date, p.expTitle, p.expDate, p.amount || 0, p.note || '']);
+});
+aoa.push(['', '', '', 'TỔNG ĐÃ THANH TOÁN', totalPaidHistory, '']);
+return { name: 'Thu Chi', ws: XLSX.utils.aoa_to_sheet(aoa) };
   }
   if (kind === 'summary') {
     const totalCollected = collects.reduce((s,c)=>s+(c.payments||[]).reduce((a,p)=>a+(p.amount||c.amount),0),0);
