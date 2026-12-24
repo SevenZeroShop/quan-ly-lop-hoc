@@ -6615,6 +6615,276 @@ window.addEventListener('DOMContentLoaded',()=>{
     }catch(e){ console.warn('[v10.x init]',e); }
   },800);
 });
+  /* ══════════════════════════════════════════════════════════
+   🎲 CHỌN TỪ VI PHẠM — dữ liệu từ CHUYÊN CẦN
+   ══════════════════════════════════════════════════════════ */
+let wwViolData = [];
+
+// ── Helpers ──────────────────────────────────────────────
+function _fmtDateYYYYMMDD(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${dd}`;
+}
+
+// Lấy dữ liệu chuyên cần từ nhiều nguồn có thể (an toàn)
+function _getCCData() {
+  const candidates = [];
+  if (typeof state !== 'undefined' && state) {
+    candidates.push(state.diemDanh, state.cc, state.chuyenCan, state.attendance, state.dd);
+  }
+  if (typeof DB !== 'undefined' && DB) {
+    candidates.push(DB.diemDanh, DB.cc, DB.chuyenCan, DB.attendance, DB.dd);
+  }
+  candidates.push(window.diemDanh, window.cc, window.ccLogs, window.chuyenCan);
+  for (const c of candidates) {
+    if (Array.isArray(c) && c.length >= 0) return c;
+  }
+  return [];
+}
+
+// Tìm tên HS từ log (fallback sang lookup nếu chỉ có studentId)
+function _extractStudentName(log) {
+  let name = (log.studentName || log.name || log.tenHS || log.student || log.ten || '').trim();
+  if (name) return name;
+  const sid = log.studentId || log.sid;
+  if (sid != null) {
+    const lists = [];
+    if (typeof state !== 'undefined' && state) lists.push(state.students);
+    if (typeof DB !== 'undefined' && DB) lists.push(DB.students);
+    for (const arr of lists) {
+      if (Array.isArray(arr)) {
+        const st = arr.find(s => s.id === sid || s.sid === sid);
+        if (st) return (st.name || st.ten || '').trim();
+      }
+    }
+  }
+  return '';
+}
+
+// Lấy tên HS từ checkbox trong #wwChk (dù value hay label)
+function _getWwCbName(cb) {
+  let n = (cb.value || '').trim();
+  if (n) return n;
+  const lbl = cb.closest('.checkbox-item') || cb.parentElement;
+  if (!lbl) return '';
+  const clone = lbl.cloneNode(true);
+  const inp = clone.querySelector('input');
+  if (inp) inp.remove();
+  return clone.textContent.trim();
+}
+
+function _findWwCheckbox(name) {
+  const target = name.trim().toLowerCase();
+  const cbs = document.querySelectorAll('#wwChk input[type="checkbox"]');
+  for (const cb of cbs) {
+    const n = _getWwCbName(cb).toLowerCase();
+    if (n === target) return cb;
+  }
+  return null;
+}
+
+function _refreshWwCount() {
+  if (typeof updateWwCount === 'function') {
+    try { updateWwCount(); return; } catch (e) {}
+  }
+  const n = document.querySelectorAll('#wwChk input[type="checkbox"]:checked').length;
+  const el = document.getElementById('wwCount');
+  if (el) el.textContent = n ? `✅ Đã chọn ${n} HS` : 'Chưa chọn ai';
+}
+
+// ── Mở / Đóng Modal ──────────────────────────────────────
+function openViolationPicker() {
+  const today = new Date();
+  const d30 = new Date(today.getTime() - 30 * 86400000);
+  const fromEl = document.getElementById('wwViolFrom');
+  const toEl = document.getElementById('wwViolTo');
+  if (fromEl && !fromEl.value) fromEl.value = _fmtDateYYYYMMDD(d30);
+  if (toEl && !toEl.value) toEl.value = _fmtDateYYYYMMDD(today);
+  const s = document.getElementById('wwViolSearch');
+  if (s) s.value = '';
+  document.getElementById('violPickerModal').classList.add('active');
+  loadViolationStudentsForRandom();
+}
+
+function closeViolationPicker() {
+  document.getElementById('violPickerModal').classList.remove('active');
+}
+
+// ── Load dữ liệu vi phạm theo khoảng thời gian ───────────
+function loadViolationStudentsForRandom() {
+  const from = (document.getElementById('wwViolFrom').value || '').trim();
+  const to = (document.getElementById('wwViolTo').value || '').trim();
+  const data = _getCCData();
+
+  // Lọc theo ngày
+  const filtered = data.filter(log => {
+    const d = String(log.date || log.ngay || log.day || '').slice(0, 10);
+    if (!d) return false;
+    if (from && d < from) return false;
+    if (to && d > to) return false;
+    return true;
+  });
+
+  // Gom nhóm theo HS
+  const map = new Map();
+  filtered.forEach(log => {
+    const name = _extractStudentName(log);
+    if (!name) return;
+    const key = name.toLowerCase();
+    if (!map.has(key)) {
+      map.set(key, { name, count: 0, items: [] });
+    }
+    const e = map.get(key);
+    e.count++;
+    e.items.push({
+      type: (log.type || log.loai || log.violationType || log.loaiVP || '').trim(),
+      date: String(log.date || log.ngay || '').slice(0, 10),
+      note: (log.note || log.ghichu || log.reason || '').trim()
+    });
+  });
+
+  // Sắp xếp: nhiều vi phạm nhất lên đầu
+  wwViolData = Array.from(map.values()).sort((a, b) => b.count - a.count);
+  renderViolationStudentsForRandom();
+}
+
+// ── Render danh sách ─────────────────────────────────────
+function renderViolationStudentsForRandom() {
+  const listEl = document.getElementById('wwViolList');
+  const sumEl  = document.getElementById('wwViolSummary');
+  const search = (document.getElementById('wwViolSearch').value || '').toLowerCase().trim();
+
+  if (!wwViolData.length) {
+    if (sumEl) sumEl.textContent = '';
+    if (listEl) {
+      listEl.innerHTML = `<div style="text-align:center;padding:28px;color:#94a3b8;font-style:italic;">
+        📭 Không có vi phạm nào trong khoảng thời gian này
+      </div>`;
+    }
+    return;
+  }
+
+  let filtered = wwViolData;
+  if (search) filtered = wwViolData.filter(v => v.name.toLowerCase().includes(search));
+
+  // Đếm số đã chọn
+  let checkedCount = 0;
+  wwViolData.forEach(v => {
+    const cb = _findWwCheckbox(v.name);
+    if (cb && cb.checked) checkedCount++;
+  });
+
+  const totalViol = wwViolData.reduce((s, v) => s + v.count, 0);
+  if (sumEl) {
+    sumEl.innerHTML = `📊 <b>${wwViolData.length}</b> HS có vi phạm — tổng <b>${totalViol}</b> lần — ` +
+      `đã chọn <b style="color:#10b981;">${checkedCount}</b>/${wwViolData.length}`;
+  }
+
+  if (!filtered.length) {
+    if (listEl) listEl.innerHTML = `<div style="text-align:center;padding:20px;color:#94a3b8;">
+      🔍 Không tìm thấy HS nào
+    </div>`;
+    return;
+  }
+
+  if (listEl) {
+    listEl.innerHTML = filtered.map(v => {
+      const cb = _findWwCheckbox(v.name);
+      const checked = cb ? cb.checked : false;
+      const types = [...new Set(v.items.map(i => i.type).filter(Boolean))];
+      const typeText = types.slice(0, 3).join(', ') +
+        (types.length > 3 ? ` (+${types.length - 3})` : '');
+      const safeName = v.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      return `
+        <div class="ww-viol-row ${checked ? 'selected' : ''}" onclick="toggleViolationStudent('${safeName}')">
+          <input type="checkbox" ${checked ? 'checked' : ''}
+                 onclick="event.stopPropagation(); toggleViolationStudent('${safeName}')">
+          <div class="wvr-main">
+            <div class="wvr-name">${v.name}</div>
+            <div class="wvr-viols">${typeText || 'Vi phạm'}</div>
+          </div>
+          <div class="wvr-count">${v.count} lần</div>
+        </div>`;
+    }).join('');
+  }
+}
+
+// ── Toggle 1 HS ──────────────────────────────────────────
+function toggleViolationStudent(name) {
+  let cb = _findWwCheckbox(name);
+  if (cb) {
+    cb.checked = !cb.checked;
+    cb.dispatchEvent(new Event('change', { bubbles: true }));
+  } else {
+    // HS chưa có trong checklist → thêm vào
+    const chk = document.getElementById('wwChk');
+    if (chk) {
+      const lbl = document.createElement('label');
+      lbl.className = 'checkbox-item';
+      const inp = document.createElement('input');
+      inp.type = 'checkbox';
+      inp.value = name;
+      inp.checked = true;
+      lbl.appendChild(inp);
+      lbl.appendChild(document.createTextNode(' ' + name));
+      chk.appendChild(lbl);
+    }
+  }
+  _refreshWwCount();
+  renderViolationStudentsForRandom();
+}
+
+// ── Chọn tất cả HS có vi phạm ────────────────────────────
+function selectAllViolationStudents() {
+  wwViolData.forEach(v => {
+    let cb = _findWwCheckbox(v.name);
+    if (cb) {
+      cb.checked = true;
+    } else {
+      const chk = document.getElementById('wwChk');
+      if (chk) {
+        const lbl = document.createElement('label');
+        lbl.className = 'checkbox-item';
+        const inp = document.createElement('input');
+        inp.type = 'checkbox';
+        inp.value = v.name;
+        inp.checked = true;
+        lbl.appendChild(inp);
+        lbl.appendChild(document.createTextNode(' ' + v.name));
+        chk.appendChild(lbl);
+      }
+    }
+  });
+  _refreshWwCount();
+  renderViolationStudentsForRandom();
+}
+
+// ── Bỏ chọn tất cả HS có vi phạm ─────────────────────────
+function clearViolationStudents() {
+  wwViolData.forEach(v => {
+    const cb = _findWwCheckbox(v.name);
+    if (cb) cb.checked = false;
+  });
+  _refreshWwCount();
+  renderViolationStudentsForRandom();
+}
+
+// ── Tự reload khi đổi ngày ───────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  ['wwViolFrom', 'wwViolTo'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el._wwBound) {
+      el.addEventListener('change', () => {
+        if (document.getElementById('violPickerModal').classList.contains('active')) {
+          loadViolationStudentsForRandom();
+        }
+      });
+      el._wwBound = true;
+    }
+  });
+});
 </script>
 </body>
 </html>
