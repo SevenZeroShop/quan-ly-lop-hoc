@@ -1036,6 +1036,7 @@ body.dark .ww-legend-item{color:#cbd5e1}
       <button class="btn-act btn-mini btn-success" onclick="randomPickParticipants(3)">🎲 Chọn 3</button>
       <button class="btn-act btn-mini btn-success" onclick="randomPickParticipants(5)">🎲 Chọn 5</button>
       <button class="btn-act btn-mini btn-teal" onclick="randomPickParticipants(10)">🎲 Chọn 10</button>
+      <button class="btn-act btn-mini btn-danger" onclick="openViolationPicker()">⚠️ Từ VP</button>
     </div>
     <div class="checkbox-group" id="wwChk"></div>
     <div style="margin-top:8px;font-size:12px;color:#64748b;text-align:center" id="wwCount">Chưa chọn ai</div>
@@ -1048,24 +1049,7 @@ body.dark .ww-legend-item{color:#cbd5e1}
       ⚖️ Chọn có trọng số (HS vi phạm nhiều dễ trúng hơn)
     </label>
   </div>
-    <!-- Card 1: Chọn Từ Vi Phạm -->
-  <div class="card" style="border:2px solid #f97316;background:linear-gradient(135deg,#fff7ed,#ffedd5);">
-    <h3 style="color:#9a3412;">⚠️ Chọn Từ Danh Sách Vi Phạm</h3>
-    <p style="font-size:12px;color:#9a3412;margin-bottom:10px;font-style:italic;">💡 Chọn nhanh HS có vi phạm trong khoảng thời gian — tự tick vào DS tham gia. Bỏ tick bất cứ lúc nào.</p>
-    <div class="grid-2">
-      <div class="form-group"><label>Từ ngày:</label><input type="date" id="wwViolFrom" onchange="renderViolationStudentsForRandom()"></div>
-      <div class="form-group"><label>Đến ngày:</label><input type="date" id="wwViolTo" onchange="renderViolationStudentsForRandom()"></div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-      <button class="btn-act btn-warning" style="flex:1;min-width:140px;" onclick="loadViolationStudentsForRandom()">🔍 Tải DS Vi Phạm</button>
-      <button class="btn-act btn-success" style="flex:1;min-width:120px;" onclick="selectAllViolationStudents()">✔ Chọn Tất Cả</button>
-      <button class="btn-act btn-danger" style="flex:1;min-width:120px;" onclick="clearViolationStudents()">✖ Bỏ Chọn Hết</button>
-    </div>
-    <div id="wwViolSummary" style="font-size:12px;color:#9a3412;font-weight:600;margin-bottom:8px;"></div>
-    <input type="text" class="search-input" id="wwViolSearch" oninput="renderViolationStudentsForRandom()" placeholder="🔍 Tìm tên HS..." style="margin-bottom:8px;">
-    <div id="wwViolList"></div>
-  </div>
-
+    
   <!-- Card 2: Grid Spin -->
   <div class="card" style="border:2px solid #8b5cf6;background:linear-gradient(135deg,#faf5ff,#ede9fe);">
     <h3 style="color:#6d28d9;border-bottom-color:#c4b5fd;">🎰 Bốc Thăm May Mắn</h3>
@@ -1095,6 +1079,31 @@ body.dark .ww-legend-item{color:#cbd5e1}
   <div class="card">
     <h3>📜 Lịch Sử <button class="btn-act btn-danger btn-mini" onclick="clearRandomHistory()">🗑️ Xóa</button></h3>
     <div id="wwHistory"></div>
+  </div>
+</div>
+
+  <!-- MODAL CHỌN TỪ VI PHẠM -->
+<div class="modal-overlay" id="violPickerModal" onclick="if(event.target===this)closeViolationPicker()">
+  <div class="modal-card" style="max-width:640px;">
+    <div class="modal-header" style="background:linear-gradient(135deg,#f97316,#ea580c);">
+      <h3>⚠️ Chọn HS Từ Vi Phạm</h3>
+      <button class="modal-close" onclick="closeViolationPicker()">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:#9a3412;margin-bottom:10px;font-style:italic;">💡 Chọn HS có vi phạm trong khoảng thời gian — tự tick vào DS tham gia. Bỏ tick bất cứ lúc nào.</p>
+      <div class="grid-2">
+        <div class="form-group"><label>Từ ngày:</label><input type="date" id="wwViolFrom"></div>
+        <div class="form-group"><label>Đến ngày:</label><input type="date" id="wwViolTo"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn-act btn-warning" style="flex:1;min-width:120px;" onclick="loadViolationStudentsForRandom()">🔍 Tải DS Vi Phạm</button>
+        <button class="btn-act btn-success" style="flex:1;min-width:120px;" onclick="selectAllViolationStudents()">✔ Chọn Hết</button>
+        <button class="btn-act btn-danger" style="flex:1;min-width:120px;" onclick="clearViolationStudents()">✖ Bỏ Hết</button>
+      </div>
+      <div id="wwViolSummary" style="font-size:12px;color:#9a3412;font-weight:600;margin-bottom:8px;"></div>
+      <input type="text" class="search-input" id="wwViolSearch" oninput="renderViolationStudentsForRandom()" placeholder="🔍 Tìm tên HS..." style="margin-bottom:8px;">
+      <div id="wwViolList" style="max-height:400px;overflow-y:auto;"></div>
+    </div>
   </div>
 </div>
 
@@ -6606,14 +6615,6 @@ window.addEventListener('DOMContentLoaded',()=>{
     }catch(e){ console.warn('[v10.x init]',e); }
   },800);
 });
-
-/* Re-render grid khi vào tab random */
-setInterval(()=>{
-  const sec=document.getElementById('sec-random');
-  if(sec&&sec.classList.contains('active')&&!document.querySelector('#wwGrid .ww-cell')&&document.querySelectorAll('#wwChk input:checked').length){
-    _ww3RenderGrid();
-  }
-},2000);
 </script>
 </body>
 </html>
