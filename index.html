@@ -3404,7 +3404,7 @@ function spinRandom() {
       // Xóa tên nếu được tick
       if (document.getElementById('wwRemoveWinner').checked) {
         const cb = [...document.querySelectorAll('input[name="wwChk"]')].find(c => String(c.value) === String(winner.id));
-        if (cb) { cb.checked = false; updateWWCount(); }
+        if (cb) { cb.checked = false; updateWWCount(); } 
       }
       saveData();
       wwSpinning = false;
