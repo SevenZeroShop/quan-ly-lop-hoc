@@ -6166,16 +6166,6 @@ function _vSave(){ try{ if(typeof saveData==='function') saveData(); }catch(_){}
 function _vEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function _vFmt(n){ n=Number(n)||0; try{ return n.toLocaleString('vi-VN')+'đ'; }catch(_){ return n+'đ'; } }
 function _vParseVnd(s){ const d=String(s==null?'':s).replace(/[^\d]/g,''); return d?parseFloat(d):0; }
-function _vState(){ try{ if(typeof state!=='undefined'&&state) return state; }catch(_){}
-  if(window.state&&typeof window.state==='object') return window.state; return {}; }
-function _vFindArr(keys, shapeFn){
-  const s=_vState(); if(!s) return [];
-  for(const k of keys) if(Array.isArray(s[k])&&s[k].length) return s[k];
-  for(const v of Object.values(s)){
-    if(Array.isArray(v)&&v.length&&v[0]&&typeof v[0]==='object'&&shapeFn(v[0])) return v;
-  }
-  return [];
-}
 
 /* ═══════════════════════════════════════════════════════════════════════
    1) THU KHÁC
@@ -6694,6 +6684,10 @@ function _refreshWwCount() {
   if (el) el.textContent = n ? `✅ Đã chọn ${n} HS` : 'Chưa chọn ai';
 }
 
+/* ════════════════════════════════════════════════════════════════
+   CHỌN TỪ VI PHẠM — v10.5 (fix double-toggle + cache + escape đủ)
+   ════════════════════════════════════════════════════════════════ */
+
 // ── Mở / Đóng Modal ──────────────────────────────────────
 function openViolationPicker() {
   const today = new Date();
@@ -6718,35 +6712,34 @@ function loadViolationStudentsForRandom() {
   const to = (document.getElementById('wwViolTo').value || '').trim();
   const data = _getCCData();
 
-  // Lọc theo ngày
-  const filtered = data.filter(log => {
-    const d = String(log.date || log.ngay || log.day || '').slice(0, 10);
-    if (!d) return false;
-    if (from && d < from) return false;
-    if (to && d > to) return false;
-    return true;
-  });
-
-  // Gom nhóm theo HS
+  // Gom theo tên — CHỈ lưu count + Set types (bỏ date/note không dùng)
   const map = new Map();
-  filtered.forEach(log => {
-    const name = _extractStudentName(log);
-    if (!name) return;
-    const key = name.toLowerCase();
-    if (!map.has(key)) {
-      map.set(key, { name, count: 0, items: [] });
-    }
-    const e = map.get(key);
-    e.count++;
-    e.items.push({
-      type: (log.type || log.loai || log.violationType || log.loaiVP || '').trim(),
-      date: String(log.date || log.ngay || '').slice(0, 10),
-      note: (log.note || log.ghichu || log.reason || '').trim()
-    });
-  });
+  for (const log of data) {
+    const d = String(log.date || log.ngay || log.day || '').slice(0, 10);
+    if (!d) continue;
+    if (from && d < from) continue;
+    if (to && d > to) continue;
 
-  // Sắp xếp: nhiều vi phạm nhất lên đầu
-  wwViolData = Array.from(map.values()).sort((a, b) => b.count - a.count);
+    const name = _extractStudentName(log);
+    if (!name) continue;
+
+    const key = name.toLowerCase();
+    let e = map.get(key);
+    if (!e) { e = { name, count: 0, types: new Set() }; map.set(key, e); }
+    e.count++;
+    const t = (log.type || log.loai || log.violationType || log.loaiVP || '').trim();
+    if (t) e.types.add(t);
+  }
+
+  // Pre-compute typeText — không tính lại mỗi render
+  wwViolData = Array.from(map.values()).map(v => {
+    const arr = [...v.types];
+    const typeText = arr.length > 3
+      ? arr.slice(0, 3).join(', ') + ` (+${arr.length - 3})`
+      : arr.join(', ');
+    return { name: v.name, count: v.count, typeText };
+  }).sort((a, b) => b.count - a.count);
+
   renderViolationStudentsForRandom();
 }
 
@@ -6758,80 +6751,64 @@ function renderViolationStudentsForRandom() {
 
   if (!wwViolData.length) {
     if (sumEl) sumEl.textContent = '';
-    if (listEl) {
-      listEl.innerHTML = `<div style="text-align:center;padding:28px;color:#94a3b8;font-style:italic;">
-        📭 Không có vi phạm nào trong khoảng thời gian này
-      </div>`;
-    }
+    if (listEl) listEl.innerHTML = `<div style="text-align:center;padding:28px;color:#94a3b8;font-style:italic;">📭 Không có vi phạm nào trong khoảng thời gian này</div>`;
     return;
   }
 
-  let filtered = wwViolData;
-  if (search) filtered = wwViolData.filter(v => v.name.toLowerCase().includes(search));
-
-  // Đếm số đã chọn
-  let checkedCount = 0;
-  wwViolData.forEach(v => {
+  // 1 pass: cache checkbox state + đếm checked + tổng vi phạm
+  const cbMap = new Map();
+  let checkedCount = 0, totalViol = 0;
+  for (const v of wwViolData) {
     const cb = _findWwCheckbox(v.name);
-    if (cb && cb.checked) checkedCount++;
-  });
-
-  const totalViol = wwViolData.reduce((s, v) => s + v.count, 0);
-  if (sumEl) {
-    sumEl.innerHTML = `📊 <b>${wwViolData.length}</b> HS có vi phạm — tổng <b>${totalViol}</b> lần — ` +
-      `đã chọn <b style="color:#10b981;">${checkedCount}</b>/${wwViolData.length}`;
+    const ck = cb ? cb.checked : false;
+    cbMap.set(v.name, ck);
+    if (ck) checkedCount++;
+    totalViol += v.count;
   }
 
+  if (sumEl) {
+    sumEl.innerHTML = `📊 <b>${wwViolData.length}</b> HS có vi phạm — tổng <b>${totalViol}</b> lần — đã chọn <b style="color:#10b981;">${checkedCount}</b>/${wwViolData.length}`;
+  }
+
+  const filtered = search ? wwViolData.filter(v => v.name.toLowerCase().includes(search)) : wwViolData;
   if (!filtered.length) {
-    if (listEl) listEl.innerHTML = `<div style="text-align:center;padding:20px;color:#94a3b8;">
-      🔍 Không tìm thấy HS nào
-    </div>`;
+    if (listEl) listEl.innerHTML = `<div style="text-align:center;padding:20px;color:#94a3b8;">🔍 Không tìm thấy HS nào</div>`;
     return;
   }
 
   if (listEl) {
     listEl.innerHTML = filtered.map(v => {
-      const cb = _findWwCheckbox(v.name);
-      const checked = cb ? cb.checked : false;
-      const types = [...new Set(v.items.map(i => i.type).filter(Boolean))];
-      const typeText = types.slice(0, 3).join(', ') +
-        (types.length > 3 ? ` (+${types.length - 3})` : '');
-      const safeName = v.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;');
-      return `
-        <div class="ww-viol-row ${checked ? 'selected' : ''}" onclick="toggleViolationStudent('${safeName}')">
-          <input type="checkbox" ${checked ? 'checked' : ''}
-                 onclick="event.stopPropagation(); toggleViolationStudent('${safeName}')">
-          <div class="wvr-main">
-            <div class="wvr-name">${v.name}</div>
-            <div class="wvr-viols">${typeText || 'Vi phạm'}</div>
-          </div>
-          <div class="wvr-count">${v.count} lần</div>
-        </div>`;
+      const checked = cbMap.get(v.name);
+      const safeName = _wwEscAttr(v.name);
+      // Click checkbox: onclick stopPropagation (không bubble lên row) + onchange truyền this.checked
+      // Click row (vùng trống): onclick gọi không arg → tự đảo
+      return `<div class="ww-viol-row ${checked ? 'selected' : ''}" onclick="toggleViolationStudent('${safeName}')">
+        <input type="checkbox" ${checked ? 'checked' : ''}
+               onclick="event.stopPropagation()"
+               onchange="toggleViolationStudent('${safeName}', this.checked)">
+        <div class="wvr-main">
+          <div class="wvr-name">${_wwEscHtml(v.name)}</div>
+          <div class="wvr-viols">${_wwEscHtml(v.typeText || 'Vi phạm')}</div>
+        </div>
+        <div class="wvr-count">${v.count} lần</div>
+      </div>`;
     }).join('');
   }
 }
 
-// ── Toggle 1 HS ──────────────────────────────────────────
-function toggleViolationStudent(name) {
-  let cb = _findWwCheckbox(name);
+// ── Toggle 1 HS (nhận forceChecked nếu đến từ checkbox) ──
+function toggleViolationStudent(name, forceChecked) {
+  const cb = _findWwCheckbox(name);
+  const newState = (typeof forceChecked === 'boolean') ? forceChecked : (cb ? !cb.checked : true);
+
   if (cb) {
-    cb.checked = !cb.checked;
+    cb.checked = newState;
     cb.dispatchEvent(new Event('change', { bubbles: true }));
-  } else {
+  } else if (newState) {
     // HS chưa có trong checklist → thêm vào
-    const chk = document.getElementById('wwChk');
-    if (chk) {
-      const lbl = document.createElement('label');
-      lbl.className = 'checkbox-item';
-      const inp = document.createElement('input');
-      inp.type = 'checkbox';
-      inp.value = name;
-      inp.checked = true;
-      lbl.appendChild(inp);
-      lbl.appendChild(document.createTextNode(' ' + name));
-      chk.appendChild(lbl);
-    }
+    _wwAddCheckbox(name);
   }
+
   _refreshWwCount();
   renderViolationStudentsForRandom();
 }
@@ -6839,23 +6816,9 @@ function toggleViolationStudent(name) {
 // ── Chọn tất cả HS có vi phạm ────────────────────────────
 function selectAllViolationStudents() {
   wwViolData.forEach(v => {
-    let cb = _findWwCheckbox(v.name);
-    if (cb) {
-      cb.checked = true;
-    } else {
-      const chk = document.getElementById('wwChk');
-      if (chk) {
-        const lbl = document.createElement('label');
-        lbl.className = 'checkbox-item';
-        const inp = document.createElement('input');
-        inp.type = 'checkbox';
-        inp.value = v.name;
-        inp.checked = true;
-        lbl.appendChild(inp);
-        lbl.appendChild(document.createTextNode(' ' + v.name));
-        chk.appendChild(lbl);
-      }
-    }
+    const cb = _findWwCheckbox(v.name);
+    if (cb) cb.checked = true;
+    else _wwAddCheckbox(v.name);
   });
   _refreshWwCount();
   renderViolationStudentsForRandom();
@@ -6871,20 +6834,84 @@ function clearViolationStudents() {
   renderViolationStudentsForRandom();
 }
 
-// ── Tự reload khi đổi ngày ───────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-  ['wwViolFrom', 'wwViolTo'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el && !el._wwBound) {
-      el.addEventListener('change', () => {
-        if (document.getElementById('violPickerModal').classList.contains('active')) {
-          loadViolationStudentsForRandom();
-        }
-      });
-      el._wwBound = true;
-    }
-  });
-});
+// ── Helper: thêm checkbox mới vào #wwChk ─────────────────
+function _wwAddCheckbox(name) {
+  const chk = document.getElementById('wwChk');
+  if (!chk) return;
+  const lbl = document.createElement('label');
+  lbl.className = 'checkbox-item';
+  const inp = document.createElement('input');
+  inp.type = 'checkbox';
+  inp.value = name;
+  inp.checked = true;
+  lbl.appendChild(inp);
+  lbl.appendChild(document.createTextNode(' ' + name));
+  chk.appendChild(lbl);
+}
+
+// ── Helper escape ────────────────────────────────────────
+// An toàn cho nội dung HTML
+function _wwEscHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// An toàn cho onclick="...('${name}')" — escape cả JS string lẫn HTML
+function _wwEscAttr(s) {
+  return String(s == null ? '' : s)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/\n/g, '\\n')
+    .replace(/\r/g, '\\r')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ── Tự reload khi đổi ngày (an toàn khi script ở cuối body) ─
+(function _wwBindDateReload() {
+  const bind = () => {
+    ['wwViolFrom', 'wwViolTo'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el._wwBound) {
+        el.addEventListener('change', () => {
+          if (document.getElementById('violPickerModal').classList.contains('active')) {
+            loadViolationStudentsForRandom();
+          }
+        });
+        el._wwBound = true;
+      }
+    });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bind);
+  } else {
+    bind();
+  }
+})();
+
+/* ════════════════════════════════════════════════════════════════
+   FIX v10.4 — Data accessors (giữ nguyên)
+   ════════════════════════════════════════════════════════════════ */
+
+function _vViolations(){ try{ const a=getLogs(); return Array.isArray(a)?a:[]; }catch(_){ return []; } }
+function _vStudents(){   try{ const a=getStudents(); return Array.isArray(a)?a:[]; }catch(_){ return []; } }
+
+function _vLogSid(l){ return l.studentId||l.student||l.sid||l.student_id||l.studentID||l.stId||''; }
+
+function _vLogDate(l){
+  const d=String(l.date||l.day||l.ngay||l.ngayViPham||l.createdAt||'');
+  if(!d) return '';
+  if(d.includes('T')) return d.slice(0,10);
+  const m=d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : d.slice(0,10);
+}
+
+function _vToast(m,c){ try{ if(typeof toast==='function') return toast(m,c||'#10b981'); }catch(_){} console.log('[v10]',m); }
 </script>
 </body>
 </html>
