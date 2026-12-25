@@ -6175,6 +6175,19 @@ function rndGetMusicUrl() {
   try { return new URL(RND_DEFAULT_MUSIC, location.href).href; } catch (e) { return null; }
 }
 
+  function rndCheckDefaultMusic() {
+  const label = document.getElementById('rndMusicName');
+  if (!label || rndMusicFileUrl) return;
+  const a = new Audio(rndGetMusicUrl());
+  a.addEventListener('canplaythrough', () => {
+    label.textContent = '🎵 ' + RND_DEFAULT_MUSIC + ' (mặc định) ✅';
+  }, { once: true });
+  a.addEventListener('error', () => {
+    label.textContent = '⚠️ Không đọc được ' + RND_DEFAULT_MUSIC + ' — hãy mở bằng server (Cách 1) hoặc chọn file ở ô bên dưới';
+  }, { once: true });
+  a.load();
+}
+  
 function rndPickMusic(e) {
   const f = e.target.files[0];
   const label = document.getElementById('rndMusicName');
@@ -6197,6 +6210,7 @@ function rndStartGame() {
   _rndSelectedIds = ids;
   const game = document.getElementById('rndGameCard');
   if (game) game.style.display = 'block';
+  rndCheckDefaultMusic();
   renderRandomFrame();
   game?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
