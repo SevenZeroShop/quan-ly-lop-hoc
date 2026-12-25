@@ -6749,6 +6749,32 @@ let players = withIds(START_PLAYERS);
   const shuffleSound = () => [0,1,2,3].forEach(i => tone(280 + i * 110, i * 0.04, 0.09, 'sine', 0.05));
   const winSound = () => [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.085, 0.55, i === 4 ? 'triangle' : 'sine', 0.11));
 
+    /* ============ NHẠC NỀN ============ */
+  const musicUrl = (window.MATRIX_CONFIG && window.MATRIX_CONFIG.musicUrl) || null;
+  const musicToggle = $('musicToggle');
+  let MUSIC = null;
+  if (musicUrl) {
+    MUSIC = new Audio(musicUrl);
+    MUSIC.preload = 'auto';
+    MUSIC.addEventListener('error', () => setStatus('🎵 Không tải được file nhạc. Hãy chọn lại file ở trang chính.'));
+  }
+  if (musicToggle) {
+    if (!MUSIC) { musicToggle.checked = false; musicToggle.disabled = true; }
+    musicToggle.addEventListener('change', () => { if (MUSIC && !musicToggle.checked) MUSIC.pause(); });
+  }
+  const musicOn = () => !!(MUSIC && musicToggle && musicToggle.checked);
+  function musicStart() {
+    if (!musicOn()) return;
+    MUSIC.currentTime = 0;
+    MUSIC.playbackRate = 1.35;
+    const p = MUSIC.play();
+    if (p && p.catch) p.catch(err => setStatus('🎵 Không phát được nhạc: ' + err.message));
+  }
+  function musicSetRate(progress) {
+    if (!musicOn()) return;
+    MUSIC.playbackRate = 1 + 0.35 * (1 - progress);
+  }
+  
   /* ============ 3. XÂY MA TRẬN ============ */
   function shuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
@@ -6910,6 +6936,7 @@ let players = withIds(START_PLAYERS);
     document.querySelector('.matrix-frame')?.classList.add('spinning');
     clearHighlights();
     setStatus('ĐANG QUAY TỐC ĐỘ CAO...');
+    musicStart();
     $('equalizer').classList.add('active');
     t0 = performance.now();
     $('timerDisplay').textContent = '00.0s';
@@ -6950,6 +6977,7 @@ let players = withIds(START_PLAYERS);
     const step = () => {
       const idx = path[s];
       const progress = s / (path.length - 1);
+      musicSetRate(progress);
 
       cellEls.forEach(el => {
         el.classList.remove('active', 'trail-1', 'trail-2');
