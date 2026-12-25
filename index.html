@@ -1050,27 +1050,35 @@ body.dark .ww-legend-item{color:#cbd5e1}
     </label>
   </div>
     
-  <!-- Card 2: Grid Spin -->
-  <div class="card" style="border:2px solid #8b5cf6;background:linear-gradient(135deg,#faf5ff,#ede9fe);">
-    <h3 style="color:#6d28d9;border-bottom-color:#c4b5fd;">🎰 Bốc Thăm May Mắn</h3>
-    <p style="font-size:12px;color:#6d28d9;margin-bottom:10px;font-style:italic;">💡 Nhìn thấy toàn bộ DS — đèn chạy qua từng bạn, chậm dần, rồi dừng ở người trúng</p>
-    <div id="wwLegend" class="ww-legend" style="display:none;"></div>
-    <div id="wwGrid" class="ww-grid"></div>
-    <div id="wwWinnerBox" style="display:none;">
-      <div class="ww-winner-showcase">
-        <div class="lbl">🏆 NGƯỜI TRÚNG</div>
-        <div class="name" id="wwWinnerName">?</div>
-        <div class="pct" id="wwWinnerPct"></div>
-      </div>
-    </div>
-    <div id="wwLastProb" style="font-size:12px;color:#6d28d9;margin-top:10px;font-weight:700;min-height:18px;text-align:center;"></div>
-    <div style="text-align:center;margin-top:14px;">
-      <button id="wwStart" class="btn-act" style="background:linear-gradient(135deg,#6C5CE7,#E84353,#FFD700);padding:18px 48px;font-size:16px;letter-spacing:2px;border-radius:50px;box-shadow:0 8px 24px rgba(232,67,147,.5);font-weight:900" onclick="spinRandom()">🎯 BẮT ĐẦU CHỌN!</button>
-    </div>
-    <div style="text-align:center;margin-top:10px;">
-      <button id="wwUndoBtn" class="btn-act btn-warning" style="display:none;" onclick="undoLastPick()">↩️ Hoàn tác lần chọn trước</button>
+ <!-- Card 2: Bốc thăm với thẻ ảnh lớn -->
+<div class="card" style="border:2px solid #8b5cf6;background:linear-gradient(135deg,#faf5ff,#ede9fe);">
+  <h3 style="color:#6d28d9;border-bottom-color:#c4b5fd;">🎰 Bốc Thăm May Mắn</h3>
+  <p style="font-size:12px;color:#6d28d9;margin-bottom:10px;font-style:italic;">💡 Thẻ ảnh lớn đổi liên tục, chậm dần rồi dừng ở người trúng. HS vi phạm có tỉ lệ trúng cao hơn.</p>
+
+  <div class="ww-stage">
+    <div id="wwBigCard" class="ww-big-card">
+      <div id="wwBigAvatar" class="ww-big-avatar">?</div>
+      <div id="wwBigName" class="ww-big-name">Chưa chọn</div>
+      <div id="wwBigMeta" class="ww-big-meta"></div>
     </div>
   </div>
+
+  <div id="wwWinnerBox" style="display:none;">
+    <div class="ww-winner-showcase">
+      <div class="lbl">🏆 NGƯỜI TRÚNG</div>
+      <div class="name" id="wwWinnerName">?</div>
+      <div class="pct" id="wwWinnerPct"></div>
+    </div>
+  </div>
+  <div id="wwLastProb" style="font-size:12px;color:#6d28d9;margin-top:10px;font-weight:700;min-height:18px;text-align:center;"></div>
+
+  <div style="text-align:center;margin-top:14px;">
+    <button id="wwStart" class="btn-act" style="background:linear-gradient(135deg,#6C5CE7,#E84353,#FFD700);padding:18px 48px;font-size:16px;letter-spacing:2px;border-radius:50px;box-shadow:0 8px 24px rgba(232,67,147,.5);font-weight:900" onclick="spinRandom()">🎯 BẮT ĐẦU CHỌN!</button>
+  </div>
+  <div style="text-align:center;margin-top:10px;">
+    <button id="wwUndoBtn" class="btn-act btn-warning" style="display:none;" onclick="undoLastPick()">↩️ Hoàn tác lần chọn trước</button>
+  </div>
+</div>
 
   <!-- Card 3: Ẩn để giữ ID #wwDisplay cho các hàm gốc không lỗi -->
   <div id="wwDisplay" style="display:none;"></div>
