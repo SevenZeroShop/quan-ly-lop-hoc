@@ -2354,10 +2354,20 @@ function createCollect() {
   saveData(); toast(`✅ Đã tạo "${name}"!`);
 }
 function renderCollectStats() {
-  let inSum=0, outSum=0, unpaidTotal=0;
-  getCollects().forEach(c => { const s = calcCollectStats(c); inSum += s.collected; outSum += s.handovered; unpaidTotal += s.unpaidCount; });
-  ['colTotalBal','colTotalIn','colTotalOut'].forEach((id, i) => { const el = document.getElementById(id); if (el) el.textContent = (i===0?(inSum+getOtherIncomeTotal()-outSum):i===1?inSum:outSum).toLocaleString('vi-VN')+'đ'; });
-  const unEl = document.getElementById('colUnpaidCount'); if (unEl) unEl.textContent = unpaidTotal;
+  let inSum = 0, outSum = 0, unpaidTotal = 0;
+  getCollects().forEach(c => {
+    const s = calcCollectStats(c);
+    inSum += s.collected; outSum += s.handovered; unpaidTotal += s.unpaidCount;
+  });
+  const otherIn = getOtherIncomeTotal();
+  const otherOut = getOtherIncomes().reduce(
+    (s, x) => s + (x.handovers || []).reduce((a, h) => a + (Number(h.amount) || 0), 0), 0);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = Number(v).toLocaleString('vi-VN') + 'đ'; };
+  set('colTotalIn', inSum);
+  set('colTotalOut', outSum + otherOut);
+  set('colTotalBal', inSum + otherIn - outSum - otherOut);
+  const unEl = document.getElementById('colUnpaidCount');
+  if (unEl) unEl.textContent = unpaidTotal;
 }
 function renderCollectList() {
   const box = document.getElementById('collectList'); if (!box) return;
