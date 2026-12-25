@@ -1199,6 +1199,7 @@ body.dark .oi-grand{background:linear-gradient(135deg,#1e293b,#0f172a);border-co
     <div class="modal-header"><h3>💸 Bàn Giao</h3><button class="modal-close" onclick="closeHandoverModal()">×</button></div>
     <div class="modal-body">
       <input type="hidden" id="hoCollectId">
+      <input type="hidden" id="hoTargetType" value="collect">
       <div class="form-group"><label>Số Tiền:</label><input type="number" id="hoAmount" min="0" step="1000" style="font-size:18px;font-weight:bold;text-align:right;color:#1e40af;"></div>
       <div class="form-group"><label>Người Nhận:</label><input type="text" id="hoTo" list="hoToSuggest">
         <datalist id="hoToSuggest"><option value="Cô giáo chủ nhiệm"><option value="Ban cán sự"></datalist>
@@ -1263,6 +1264,35 @@ body.dark .oi-grand{background:linear-gradient(135deg,#1e293b,#0f172a);border-co
   </div>
 </div>
 
+  <!-- MODAL SỬA THU KHÁC -->
+<div class="modal-overlay" id="editOtherIncomeModal" onclick="if(event.target===this)closeEditOtherIncome()">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="modal-header"><h3>✏️ Sửa Thu Khác</h3><button class="modal-close" onclick="closeEditOtherIncome()">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="editOiId">
+      <div class="form-group"><label>Nội dung:</label><input type="text" id="editOiName"></div>
+      <div class="form-group"><label>Số tiền (VNĐ):</label><input type="number" id="editOiAmount" min="0" step="1000"></div>
+      <div class="grid-2">
+        <div class="form-group"><label>Ngày:</label><input type="date" id="editOiDate"></div>
+        <div class="form-group"><label>Nguồn:</label>
+          <select id="editOiSource">
+            <option value="gvcn">👩‍🏫 GVCN hoàn trả</option>
+            <option value="thidua">🏆 Thưởng thi đua</option>
+            <option value="ungho">🤝 Ủng hộ</option>
+            <option value="hoan">↩️ Hoàn tiền</option>
+            <option value="khac">📌 Khác</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Ghi chú:</label><input type="text" id="editOiNote"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn-act btn-success" style="flex:2;padding:12px;" onclick="saveEditOtherIncome()">💾 Cập Nhật</button>
+        <button class="btn-act btn-warning" style="flex:1;padding:12px;" onclick="closeEditOtherIncome()">✖ Hủy</button>
+      </div>
+    </div>
+  </div>
+</div>
+  
   <!-- MODAL SỬA KHOẢN CHI -->
 <div class="modal-overlay" id="editExpenseModal" onclick="if(event.target===this)closeEditExpense()">
   <div class="modal-card" style="max-width:520px;">
@@ -2411,26 +2441,45 @@ function openHandoverModal(collectId) {
   const c = getCollects().find(x => String(x.id) === String(collectId)); if (!c) return;
   const s = calcCollectStats(c);
   document.getElementById('hoCollectId').value = c.id;
+  const tt = document.getElementById('hoTargetType'); if (tt) tt.value = 'collect';
   document.getElementById('hoAmount').value = s.balance > 0 ? s.balance : 0;
   document.getElementById('hoTo').value = ''; document.getElementById('hoDate').value = todayStr();
   document.getElementById('hoNote').value = '';
   document.getElementById('handoverModal').classList.add('active');
 }
 function closeHandoverModal() { document.getElementById('handoverModal').classList.remove('active'); }
-function saveHandover() {
+
+  function saveHandover() {
   if (!canEdit()) return;
-  const c = getCollects().find(x => String(x.id) === String(document.getElementById('hoCollectId').value)); if (!c) return;
+  const targetType = document.getElementById('hoTargetType')?.value || 'collect';
+  const targetId   = document.getElementById('hoCollectId').value;
   const amount = parseInt(document.getElementById('hoAmount').value) || 0;
   const to = document.getElementById('hoTo').value.trim();
   const date = document.getElementById('hoDate').value || todayStr();
   const note = document.getElementById('hoNote').value.trim();
   if (amount <= 0 || !to) { toast('⚠️ Nhập đủ!', '#ef4444'); return; }
+
+  /* Nhánh 1: Thu khác */
+  if (targetType === 'other') {
+    const item = getOtherIncomes().find(x => String(x.id) === String(targetId));
+    if (!item) return;
+    if (!Array.isArray(item.handovers)) item.handovers = [];
+    item.handovers.push({ id: uid(), amount, to, date, note });
+    saveData(); closeHandoverModal(); renderOtherIncomeList();
+    toast('✅ Bàn giao thu khác!', '#10b981');
+    return;
+  }
+
+  /* Nhánh 2: Thu quỹ (hành vi cũ) */
+  const c = getCollects().find(x => String(x.id) === String(targetId));
+  if (!c) return;
   if (!c.handovers) c.handovers = [];
   c.handovers.push({ id: uid(), amount, to, date, note });
-  saveData(); closeHandoverModal(); toast(`✅ Bàn giao!`);
+  saveData(); closeHandoverModal();
+  toast('✅ Bàn giao!', '#10b981');
   if (document.getElementById('collectModal').classList.contains('active')) openCollectDetail(c.id);
 }
-
+  
 /* ═══════════ CHI QUỸ ═══════════ */
 function calcExpAmt(){ const q=parseInt(document.getElementById('exQty').value)||0; const p=parseInt(document.getElementById('exPrice').value)||0; document.getElementById('exAmtDisplay').value = (q*p).toLocaleString('vi-VN')+'đ'; }
 function saveExpense() {
@@ -5853,29 +5902,96 @@ function deleteOtherIncome(id){
   toast('🗑️ Đã xóa','#f59e0b');
 }
 
-function renderOtherIncomeList(){
-  const dateEl=document.getElementById('oiDate');
-  if(dateEl && !dateEl.value) dateEl.value=todayStr();
-  const box=document.getElementById('otherIncomeList');
-  const total=getOtherIncomeTotal();
-  const line=document.getElementById('oiGrandLine');
-  if(line){ line.style.display= total>0 ? '' : 'none'; }
-  const tot=document.getElementById('oiGrandTotal');
-  if(tot) tot.textContent=_vFmt(total);
-  if(!box) return;
-  const arr=getOtherIncomes();
-  if(!arr.length){ box.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:12px;padding:8px;font-style:italic;">Chưa có khoản thu khác nào</div>'; return; }
-  box.innerHTML=[...arr].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(it=>{
-    const src=OI_SRC[it.source]||it.source;
+  /* ═══ SỬA THU KHÁC ═══ */
+function openEditOtherIncome(id) {
+  if (!canEdit()) { toast('🔒 Không có quyền','#ef4444'); return; }
+  const item = getOtherIncomes().find(x => String(x.id) === String(id));
+  if (!item) return;
+  document.getElementById('editOiId').value = item.id;
+  document.getElementById('editOiName').value = item.name || '';
+  document.getElementById('editOiAmount').value = item.amount || 0;
+  document.getElementById('editOiDate').value = item.date || todayStr();
+  document.getElementById('editOiSource').value = item.source || 'khac';
+  document.getElementById('editOiNote').value = item.note || '';
+  document.getElementById('editOtherIncomeModal').classList.add('active');
+}
+function closeEditOtherIncome() {
+  document.getElementById('editOtherIncomeModal').classList.remove('active');
+}
+function saveEditOtherIncome() {
+  if (!canEdit()) return;
+  const item = getOtherIncomes().find(x => String(x.id) === String(document.getElementById('editOiId').value));
+  if (!item) return;
+  const name = (document.getElementById('editOiName').value || '').trim();
+  const amount = parseFloat(document.getElementById('editOiAmount').value || '0');
+  const date = document.getElementById('editOiDate').value || '';
+  const source = document.getElementById('editOiSource').value || 'khac';
+  const note = (document.getElementById('editOiNote').value || '').trim();
+  if (!name) return toast('⚠️ Nhập nội dung','#ef4444');
+  if (!(amount > 0)) return toast('⚠️ Số tiền > 0','#ef4444');
+  if (!date) return toast('⚠️ Chọn ngày','#ef4444');
+  item.name = name; item.amount = amount; item.date = date;
+  item.source = source; item.note = note;
+  item.updatedAt = new Date().toISOString();
+  saveData(); closeEditOtherIncome(); renderOtherIncomeList();
+  toast('✏️ Đã cập nhật thu khác!','#10b981');
+}
+
+/* ═══ BÀN GIAO THU KHÁC (dùng chung handoverModal) ═══ */
+function openHandoverOther(otherId) {
+  if (!canEdit()) return;
+  const item = getOtherIncomes().find(x => String(x.id) === String(otherId));
+  if (!item) return;
+  const totalH = (item.handovers || []).reduce((a,h)=>a + (Number(h.amount)||0), 0);
+  const balance = (Number(item.amount)||0) - totalH;
+  document.getElementById('hoCollectId').value = item.id;
+  const tt = document.getElementById('hoTargetType'); if (tt) tt.value = 'other';
+  document.getElementById('hoAmount').value = balance > 0 ? balance : 0;
+  document.getElementById('hoTo').value = '';
+  document.getElementById('hoDate').value = todayStr();
+  document.getElementById('hoNote').value = '';
+  document.getElementById('handoverModal').classList.add('active');
+}
+
+  function renderOtherIncomeList(){
+  const dateEl = document.getElementById('oiDate');
+  if (dateEl && !dateEl.value) dateEl.value = todayStr();
+  const box = document.getElementById('otherIncomeList');
+  const total = getOtherIncomeTotal();
+  const line = document.getElementById('oiGrandLine');
+  if (line) line.style.display = total > 0 ? '' : 'none';
+  const tot = document.getElementById('oiGrandTotal');
+  if (tot) tot.textContent = _vFmt(total);
+  if (!box) return;
+  const arr = getOtherIncomes();
+  if (!arr.length) {
+    box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:8px;font-style:italic;">Chưa có khoản thu khác nào</div>';
+    return;
+  }
+  box.innerHTML = [...arr].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(it => {
+    const src = OI_SRC[it.source] || it.source;
+    const handovers = it.handovers || [];
+    const hoTotal   = handovers.reduce((a,h)=>a+(Number(h.amount)||0), 0);
+    const balance   = (Number(it.amount)||0) - hoTotal;
+    const hoBadge = hoTotal > 0
+      ? `<div style="margin-top:4px;font-size:11px;"><span style="background:#fef3c7;color:#92400e;border:1px solid #fbbf24;border-radius:5px;padding:1px 6px;font-weight:700;">💸 Đã BG: ${_vFmt(hoTotal)}${balance > 0 ? ` • còn ${_vFmt(balance)}` : ' • đủ'}</span></div>`
+      : '';
     return `<div class="oi-item">
-      <div class="oi-main"><div class="oi-name">${_vEsc(it.name)}</div>
-        <div class="oi-meta">📅 ${_vEsc(it.date||'—')} • ${_vEsc(src)}${it.note?' • '+_vEsc(it.note):''}</div></div>
+      <div class="oi-main">
+        <div class="oi-name">${_vEsc(it.name)}</div>
+        <div class="oi-meta">📅 ${_vEsc(it.date||'—')} • ${_vEsc(src)}${it.note?' • '+_vEsc(it.note):''}</div>
+        ${hoBadge}
+      </div>
       <div class="oi-amt">+${_vFmt(it.amount)}</div>
-      <button class="btn-act btn-danger btn-mini" onclick="deleteOtherIncome('${_vEsc(it.id)}')">🗑️</button>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
+        <button class="btn-act btn-warning btn-mini" onclick="openEditOtherIncome('${_vEsc(it.id)}')" title="Sửa">✏️</button>
+        <button class="btn-act btn-success btn-mini" onclick="openHandoverOther('${_vEsc(it.id)}')" title="Bàn giao">💸</button>
+        <button class="btn-act btn-danger btn-mini" onclick="deleteOtherIncome('${_vEsc(it.id)}')" title="Xóa">🗑️</button>
+      </div>
     </div>`;
   }).join('');
 }
-
+  
 
 /* ═══════════ NGƯỜI ĐƯỢC CHỌN — CHỌN HS, LỌC CHUYÊN CẦN, TỶ LỆ ═══════════ */
 const RND_BOOST = 4;
@@ -6328,27 +6444,92 @@ function clearRandomHistory(){
     background: #040914;
     overflow: auto;
   }
-  #matrixStage:fullscreen .matrix-frame {
-    width: min(86vmin, 1100px);
-    max-width: none;
-    flex: 0 0 auto;
-    transform: rotateX(0deg);
-  }
-  #matrixStage:fullscreen .matrix-grid { gap: clamp(2px, .5vmin, 6px); }
-  #matrixStage:fullscreen .stage-toolbar {
-    position: fixed;
-    top: 10px;
-    right: 12px;
-    z-index: 999;
-    margin: 0;
-  }
+/* === FULLSCREEN TOÀN TRANG (ẩn lịch sử trúng thưởng vì bên ngoài đã có) === */
+body.is-fullscreen { padding: 12px 20px 16px; }
+body.is-fullscreen .history-box { display: none !important; }
+body.is-fullscreen .app-shell { max-width: none; }
+body.is-fullscreen .main-grid {
+  grid-template-columns: 300px minmax(0,1fr) 280px;
+  gap: 16px;
+}
+body.is-fullscreen .matrix-frame { max-width: min(82vh, 100%); }
+body.is-fullscreen .control-panel { gap: 12px; }
+  /* === VIP: matrix pulse + scanner khi quay === */
+.matrix-frame.spinning {
+  animation: matrixPulse 0.85s ease-in-out infinite alternate;
+  border-color: #ffd447;
+}
+@keyframes matrixPulse {
+  from { border-color: #00f0ff; box-shadow: 0 0 40px rgba(0,240,255,.55), 0 28px 65px rgba(0,0,0,.75), inset 0 0 28px rgba(0,240,255,.10); }
+  to   { border-color: #ffd447; box-shadow: 0 0 90px rgba(255,212,71,1), 0 28px 65px rgba(0,0,0,.75), inset 0 0 48px rgba(255,212,71,.28); }
+}
+.matrix-frame.spinning::after {
+  content: '';
+  position: absolute; left: 8px; right: 8px; height: 3px; border-radius: 99px;
+  background: linear-gradient(90deg, transparent, #00f0ff, #fff, #ffd447, #fff, #00f0ff, transparent);
+  box-shadow: 0 0 22px #ffd447, 0 0 45px rgba(255,212,71,.85), 0 0 80px rgba(0,240,255,.65);
+  animation: scannerSweep 1.3s linear infinite;
+  z-index: 25; pointer-events: none;
+}
+@keyframes scannerSweep {
+  0%   { top: 14px; opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { top: calc(100% - 17px); opacity: 0; }
+}
 
+/* === VIP: flash + shake khi trúng === */
+#flashOverlay { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 200; }
+#flashOverlay.fire { animation: flashAnim 0.62s ease-out; }
+@keyframes flashAnim { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+
+.app-shell.shaking { animation: shakeAnim 0.55s cubic-bezier(.36,.07,.19,.97); }
+@keyframes shakeAnim {
+  0%,100% { transform: translate(0,0); }
+  10% { transform: translate(-8px,4px); } 20% { transform: translate(8px,-4px); }
+  30% { transform: translate(-6px,-3px); } 40% { transform: translate(6px,3px); }
+  50% { transform: translate(-4px,2px); } 60% { transform: translate(4px,-2px); }
+  70% { transform: translate(-2px,1px); } 80% { transform: translate(2px,-1px); }
+  90% { transform: translate(-1px,0); }
+}
+
+/* === VIP: nhiều vòng ring lan tỏa trên ô trúng === */
+.m-cell.winner::before {
+  content: ''; position: absolute; inset: -8px; border-radius: 12px;
+  border: 3px solid #fff; pointer-events: none; z-index: 22;
+  animation: ringExpand 1.1s ease-out infinite;
+}
+.m-cell.winner::after {
+  content: ''; position: absolute; inset: -8px; border-radius: 12px;
+  border: 2px solid #00f0ff; pointer-events: none; z-index: 21;
+  animation: ringExpand 1.1s ease-out 0.35s infinite;
+}
+@keyframes ringExpand {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+/* === VIP: vương miện nhún nhảy + badge pop === */
+.modal-eyebrow .crown {
+  display: inline-block; font-size: 1.15em;
+  animation: crownBob 0.55s ease-in-out infinite alternate;
+}
+@keyframes crownBob {
+  from { transform: translateY(0) scale(1); }
+  to   { transform: translateY(-6px) scale(1.15); }
+}
+.winner-badge-circle { animation: badgePop 0.6s cubic-bezier(.18,.9,.32,1.28); }
+@keyframes badgePop {
+  0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
 </style>
 </head>
 <body>
 <div class="bg-grid-layer"></div>
 <div class="bg-scanline"></div>
 <canvas id="fxCanvas"></canvas>
+<div id="flashOverlay"></div>
 
 <div class="app-shell">
   <header class="header">
@@ -6424,7 +6605,7 @@ function clearRandomHistory(){
 
 <div id="winnerModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-card">
-    <div class="modal-eyebrow">★ CHÚC MỪNG NGƯỜI CHIẾN THẮNG ★</div>
+    <div class="modal-eyebrow"><span class="crown">👑</span> ★ CHÚC MỪNG NGƯỜI CHIẾN THẮNG ★ <span class="crown">👑</span></div>
     <div id="winnerBadge" class="winner-badge-circle">A</div>
     <div id="winnerName" class="winner-name"></div>
     <div id="winnerStats" class="winner-stats"></div>
@@ -6673,6 +6854,7 @@ let players = withIds(START_PLAYERS);
 
     spinning = true;
     setBusy(true);
+    document.querySelector('.matrix-frame')?.classList.add('spinning');
     clearHighlights();
     setStatus('ĐANG QUAY TỐC ĐỘ CAO...');
     $('equalizer').classList.add('active');
@@ -6734,10 +6916,10 @@ let players = withIds(START_PLAYERS);
       drawTrail(trail);
       tickSound(progress);
 
-      if (progress < 0.25) setStatus('ĐANG QUAY CỰC NHANH...');
-      else if (progress < 0.55) setStatus('ĐANG GIẢM TỐC...');
-      else if (progress < 0.78) setStatus('MỤC TIÊU ĐANG ĐƯỢC KHÓA...');
-      else setStatus('SẮP CÓ KẾT QUẢ...');
+     if (progress < 0.25) setStatus('⚡ ĐANG QUAY CỰC NHANH ⚡');
+     else if (progress < 0.55) setStatus('🌀 ĐANG GIẢM TỐC 🌀');
+     else if (progress < 0.78) setStatus('🔒 ĐANG KHÓA MỤC TIÊU 🔒');
+     else setStatus('🎯 SẮP CÓ KẾT QUẢ 🎯');
 
       s++;
       if (s < path.length) {
@@ -6750,29 +6932,50 @@ let players = withIds(START_PLAYERS);
   }
 
   function finish(i) {
-    clearInterval(timer);
-    $('equalizer').classList.remove('active');
-    spinning = false;
-    setBusy(false);
+  clearInterval(timer);
+  $('equalizer').classList.remove('active');
+  spinning = false;
+  setBusy(false);
+  document.querySelector('.matrix-frame')?.classList.remove('spinning');
 
-    const p = cells[i], el = cellEls[i];
-    el.classList.remove('active', 'trail-1', 'trail-2');
-    el.querySelector('.crosshair-overlay').classList.remove('show');
-    el.classList.add('winner');
-    setStatus(`Đã chọn: ${p.name}`);
-    winSound();
-    const r = el.getBoundingClientRect();
-    launchParticles(r.left + r.width / 2, r.top + r.height / 2, p.color);
+  const p = cells[i], el = cellEls[i];
+  el.classList.remove('active', 'trail-1', 'trail-2');
+  el.querySelector('.crosshair-overlay').classList.remove('show');
+  el.classList.add('winner');
+  setStatus(`🏆 Đã chọn: ${p.name}`);
+  winSound();
 
-    history.unshift({ name: p.name, letter: p.letter, color: p.color, share: shares.get(p.id) || 0, cell: i + 1,
-      time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) });
-    history = history.slice(0, 8);
-    renderHistory();
+  // 1) Screen flash trắng-vàng
+  const flash = $('flashOverlay');
+  if (flash) { flash.classList.remove('fire'); void flash.offsetWidth; flash.classList.add('fire'); }
 
-    if (window.parent !== window) window.parent.postMessage({ type: 'lucky-winner', stId: p.stId ?? null, name: p.name, pct: shares.get(p.id) || 0, cell: i + 1 }, '*');
-    setTimeout(() => showWinner(p, i), 620);
+  // 2) Screen shake
+  const shell = document.querySelector('.app-shell');
+  if (shell) {
+    shell.classList.remove('shaking'); void shell.offsetWidth;
+    shell.classList.add('shaking');
+    setTimeout(() => shell.classList.remove('shaking'), 650);
   }
 
+  // 3) Multi-burst pháo hoa (4 đợt)
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  launchParticles(cx, cy, p.color);
+  setTimeout(() => launchParticles(cx, cy, p.color), 130);
+  setTimeout(() => launchParticles(innerWidth * 0.15, innerHeight * 0.35, '#ffd447'), 240);
+  setTimeout(() => launchParticles(innerWidth * 0.85, innerHeight * 0.35, '#00f0ff'), 360);
+  setTimeout(() => launchParticles(innerWidth * 0.5, innerHeight * 0.12, '#ff4d94'), 480);
+  setTimeout(() => winSound(), 500);
+
+  history.unshift({ name: p.name, letter: p.letter, color: p.color, share: shares.get(p.id) || 0, cell: i + 1,
+    time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) });
+  history = history.slice(0, 8);
+  renderHistory();
+
+  if (window.parent !== window) window.parent.postMessage({ type: 'lucky-winner', stId: p.stId ?? null, name: p.name, pct: shares.get(p.id) || 0, cell: i + 1 }, '*');
+  setTimeout(() => showWinner(p, i), 620);
+}
+  
   function showWinner(p, i) {
     const share = shares.get(p.id) || 0;
     $('winnerBadge').textContent = p.letter;
@@ -6950,22 +7153,22 @@ let players = withIds(START_PLAYERS);
   $('btnToggle3D').addEventListener('click', () => $('matrixStage').classList.toggle('flat'));
 
   $('btnFullScreen').addEventListener('click', async () => {
-    const stage = $('matrixStage');
-    try {
-      if (document.fullscreenElement === stage) {
-        await document.exitFullscreen();
-      } else if (!document.fullscreenElement) {
-        await stage.requestFullscreen();
-      }
-    } catch (err) {
-      setStatus('Trình duyệt không cho phép bật toàn màn hình.');
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await document.documentElement.requestFullscreen();
     }
-  });
+  } catch (err) {
+    setStatus('Trình duyệt không cho phép bật toàn màn hình.');
+  }
+});
 
-  document.addEventListener('fullscreenchange', () => {
-    $('btnFullScreen').textContent = document.fullscreenElement === $('matrixStage')
-      ? '↙ THU NHỎ' : '⛶ TOÀN MÀN HÌNH';
-  });
+document.addEventListener('fullscreenchange', () => {
+  const isFs = !!document.fullscreenElement;
+  document.body.classList.toggle('is-fullscreen', isFs);
+  $('btnFullScreen').textContent = isFs ? '↙ THU NHỎ' : '⛶ TOÀN MÀN HÌNH';
+});
 
   $('btnResetDefault').addEventListener('click', () => {
     if (spinning) return;
