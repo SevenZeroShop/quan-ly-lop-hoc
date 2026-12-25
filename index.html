@@ -963,6 +963,12 @@ body.dark .oi-grand{background:linear-gradient(135deg,#1e293b,#0f172a);border-co
       </div>
     </div>
 
+    <div class="form-group" style="margin-top:12px;">
+      <label>🎵 Nhạc nền khi quay (để trống = dùng Overturn_128k.mp3)</label>
+      <input type="file" id="rndMusicFile" accept="audio/*" onchange="rndPickMusic(event)" class="search-input">
+      <div id="rndMusicName" style="font-size:12px;color:#6d28d9;margin-top:4px;">🎵 Overturn_128k.mp3 (mặc định)</div>
+    </div>
+
     <div style="margin-top:12px;">
       <label style="font-size:12px;font-weight:700;">🔍 Tìm học sinh</label>
       <input type="text" class="search-input" id="rndPickSearch"
@@ -987,7 +993,7 @@ body.dark .oi-grand{background:linear-gradient(135deg,#1e293b,#0f172a);border-co
   <div class="card" id="rndGameCard" style="display:none;">
     <h3>🎯 MA TRẬN QUAY SỐ – 100 Ô</h3>
     <div id="rndSummary" style="font-size:12px;color:#6d28d9;margin:10px 0;font-weight:600;"></div>
-    <iframe id="rndFrame" title="Ma trận quay số" allow="fullscreen" allowfullscreen
+    <iframe id="rndFrame" title="Ma trận quay số" allow="fullscreen; autoplay" allowfullscreen
       style="width:100%;height:1000px;border:0;border-radius:12px;background:#040914;"></iframe>
   </div>
 
@@ -6002,13 +6008,14 @@ function openHandoverOther(otherId) {
   }).join('');
 }
   
-
-/* ═══════════ NGƯỜI ĐƯỢC CHỌN — CHỌN HS, LỌC CHUYÊN CẦN, TỶ LỆ ═══════════ */
+/* ═══════════ NGƯỜI ĐƯỢC CHỌN ═══════════ */
 const RND_BOOST = 4;
 const RND_COLORS = ['#f5b800','#00b4ff','#ff3366','#1ed760','#a855f7','#ff7b00','#00f0ff','#ff4d94','#7ce600','#8b5cf6'];
+const RND_DEFAULT_MUSIC = 'Overturn_128k.mp3'; // file đặt cạnh index.html; đổi tên ở đây để đổi bài
 let _rndWired = false;
 let _rndPickerClassId = null;
 let _rndSelectedIds = null;
+let rndMusicFileUrl = null;
 
 function rndLocalISO(d) {
   const y = d.getFullYear();
@@ -6053,9 +6060,7 @@ function rndViolationCounts() {
 function rndPickerSelectedIds() {
   const list = document.getElementById('rndPickerList');
   if (list) {
-    const checked = [...list.querySelectorAll('input[name="rndPlayer"]:checked')]
-      .map(cb => String(cb.value));
-    _rndSelectedIds = checked;
+    _rndSelectedIds = [...list.querySelectorAll('input[name="rndPlayer"]:checked')].map(cb => String(cb.value));
   }
   return Array.isArray(_rndSelectedIds) ? _rndSelectedIds.map(String) : [];
 }
@@ -6079,10 +6084,8 @@ function renderRandomPicker() {
   if (!box) return;
   const students = getStudents();
   const classId = currentClass?.id || null;
-  if (_rndPickerClassId !== classId) {
+  if (_rndPickerClassId !== classId || !Array.isArray(_rndSelectedIds)) {
     _rndPickerClassId = classId;
-    _rndSelectedIds = students.map(st => String(st.id));
-  } else if (!Array.isArray(_rndSelectedIds)) {
     _rndSelectedIds = students.map(st => String(st.id));
   }
   const validIds = new Set(students.map(st => String(st.id)));
@@ -6095,8 +6098,7 @@ function renderRandomPicker() {
   box.innerHTML = rows.map((item, i) => `
     <label class="checkbox-item">
       <input type="checkbox" name="rndPlayer" value="${esc(item.st.id)}"
-        ${selected.has(String(item.st.id)) ? 'checked' : ''}
-        onchange="rndPickerChanged()">
+        ${selected.has(String(item.st.id)) ? 'checked' : ''} onchange="rndPickerChanged()">
       <span style="flex:1;">${i + 1}. ${esc(item.st.name)}
         <small style="color:${item.viol ? '#dc2626' : '#64748b'};margin-left:5px;">⚠️ ${item.viol} lần</small>
       </span>
@@ -6128,19 +6130,18 @@ function rndSelectViolators() {
   });
   rndPickerChanged();
 }
-
 function rndSelectAll() {
   document.querySelectorAll('#rndPickerList input[name="rndPlayer"]').forEach(cb => cb.checked = true);
   rndPickerChanged();
 }
-
 function rndSelectNone() {
   document.querySelectorAll('#rndPickerList input[name="rndPlayer"]').forEach(cb => cb.checked = false);
   rndPickerChanged();
 }
 
-/* Chia 100 ô: mỗi người có ít nhất 1 ô, phần còn lại theo trọng số. */
-function rndBuildPlayers(ids = rndPickerSelectedIds()) {
+/* Chia 100 ô: mỗi người ít nhất 1 ô, phần còn lại theo trọng số */
+function rndBuildPlayers(ids) {
+  ids = ids || rndPickerSelectedIds();
   const selected = new Set(ids.map(String));
   const weighted = (document.getElementById('rndMode')?.value || 'weighted') === 'weighted';
   const counts = rndViolationCounts();
@@ -6154,31 +6155,45 @@ function rndBuildPlayers(ids = rndPickerSelectedIds()) {
   const exact = raw.map(p => p.w / totalWeight * remaining);
   const extra = exact.map(Math.floor);
   let left = remaining - extra.reduce((a, b) => a + b, 0);
-  exact.map((value, i) => ({ i, remainder: value - Math.floor(value) }))
-    .sort((a, b) => b.remainder - a.remainder)
+  exact.map((value, i) => ({ i, r: value - Math.floor(value) }))
+    .sort((a, b) => b.r - a.r)
     .slice(0, left)
     .forEach(item => extra[item.i]++);
   return raw.map((p, i) => ({
-    id: 's' + p.st.id,
-    stId: p.st.id,
     name: p.st.name,
     letter: (String(p.st.name).trim().split(/\s+/).pop() || '?').charAt(0).toUpperCase(),
     pct: 1 + extra[i],
     viol: p.viol,
+    stId: p.st.id,
     color: RND_COLORS[i % RND_COLORS.length]
   }));
 }
 
+/* ─── Nhạc nền ─── */
+function rndGetMusicUrl() {
+  if (rndMusicFileUrl) return rndMusicFileUrl;
+  try { return new URL(RND_DEFAULT_MUSIC, location.href).href; } catch (e) { return null; }
+}
+
+function rndPickMusic(e) {
+  const f = e.target.files[0];
+  const label = document.getElementById('rndMusicName');
+  if (rndMusicFileUrl) { URL.revokeObjectURL(rndMusicFileUrl); rndMusicFileUrl = null; }
+  if (f) {
+    rndMusicFileUrl = URL.createObjectURL(f);
+    label.textContent = '🎵 ' + f.name;
+  } else {
+    label.textContent = '🎵 ' + RND_DEFAULT_MUSIC + ' (mặc định)';
+  }
+  const game = document.getElementById('rndGameCard');
+  if (game && game.style.display !== 'none') renderRandomFrame();
+}
+
+/* ─── Ma trận ─── */
 function rndStartGame() {
   const ids = rndPickerSelectedIds();
-  if (ids.length < 2) {
-    toast('⚠️ Cần chọn ít nhất 2 học sinh!', '#ef4444');
-    return;
-  }
-  if (ids.length > 100) {
-    toast('⚠️ Ma trận chỉ hỗ trợ tối đa 100 người!', '#ef4444');
-    return;
-  }
+  if (ids.length < 2) { toast('⚠️ Cần chọn ít nhất 2 học sinh!', '#ef4444'); return; }
+  if (ids.length > 100) { toast('⚠️ Ma trận chỉ hỗ trợ tối đa 100 người!', '#ef4444'); return; }
   _rndSelectedIds = ids;
   const game = document.getElementById('rndGameCard');
   if (game) game.style.display = 'block';
@@ -6188,29 +6203,38 @@ function rndStartGame() {
 
 function renderRandomFrame() {
   const frame = document.getElementById('rndFrame');
-  if (!frame || !currentClass) return;
   const summary = document.getElementById('rndSummary');
-  const ids = rndPickerSelectedIds();
-  const players = rndBuildPlayers(ids);
+  if (!frame || !currentClass) return;
+
+  const players = rndBuildPlayers();
   if (players.length < 2) {
     summary.textContent = '⚠️ Hãy chọn từ 2 đến 100 học sinh để bắt đầu.';
     return;
   }
-  const totalViol = players.reduce((sum, p) => sum + p.viol, 0);
+  const totalViol = players.reduce((s, p) => s + p.viol, 0);
   summary.textContent = `👥 ${players.length} HS tham gia • ⚠️ ${totalViol} lượt vi phạm • Tổng tỷ lệ 100%`;
-  const cfgJson = JSON.stringify({ players }).replace(/</g, '\\u003c');
-  const src = document.getElementById('matrixSrc').textContent.replace(/<\\\/script/g, '</script');
-  frame.srcdoc = src.replace('<body>', '<body><script>window.MATRIX_CONFIG=' + cfgJson + ';<\/script>');
+
+  const srcEl = document.getElementById('matrixSrc');
+  const src = srcEl ? srcEl.textContent.replace(/<\\\/script/g, '</script') : '';
+  if (src.length < 1000) { toast('⚠️ Không đọc được mã ma trận', '#ef4444'); return; }
+
+  const cfg = JSON.stringify({ players, musicUrl: rndGetMusicUrl() }).replace(/</g, '\\u003c');
+  const html = src.replace('<body>', () => '<body><script>window.MATRIX_CONFIG=' + cfg + ';<\/script>');
+
+  if (frame._blobUrl) URL.revokeObjectURL(frame._blobUrl);
+  frame._blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  frame.src = frame._blobUrl;
   renderRandomHistory();
 }
 
-/* Nhận kết quả từ ma trận → lưu vào lịch sử của lớp (đồng bộ cloud) */
-function rndWire(){
+/* Nhận kết quả từ ma trận → lưu lịch sử của lớp */
+function rndWire() {
   if (_rndWired) return;
   _rndWired = true;
   window.addEventListener('message', e => {
     const frame = document.getElementById('rndFrame');
-    if (!frame || e.source !== frame.contentWindow || !e.data || e.data.type !== 'lucky-winner' || !currentClass) return;
+    if (!frame || !frame.contentWindow || e.source !== frame.contentWindow) return;
+    if (!e.data || e.data.type !== 'lucky-winner' || !currentClass) return;
     if (!canEdit()) { toast('🔒 Không có quyền lưu lịch sử', '#ef4444'); return; }
     const st = getStudents().find(x => String(x.id) === String(e.data.stId));
     if (!st) return;
@@ -6222,7 +6246,7 @@ function rndWire(){
   });
 }
 
-function renderRandomHistory(){
+function renderRandomHistory() {
   const box = document.getElementById('rndHistory');
   if (!box) return;
   const hist = getRandomHistory();
@@ -6238,12 +6262,13 @@ function renderRandomHistory(){
   }).join('');
 }
 
-function clearRandomHistory(){
+function clearRandomHistory() {
   if (!canEdit()) { toast('🔒 Không có quyền', '#ef4444'); return; }
   if (!confirm('Xóa toàn bộ lịch sử chọn?')) return;
   currentClass.randomHistory = [];
   saveData();
 }
+  
 </script>
 <script type="text/plain" id="matrixSrc"><!DOCTYPE html>
 <html lang="vi">
@@ -6603,6 +6628,10 @@ body.is-fullscreen .control-panel { gap: 12px; }
           <span>Âm thanh</span>
           <label class="switch"><input type="checkbox" id="soundToggle" checked /><span class="slider"></span></label>
         </div>
+  <div class="toggle-row">
+  <span>🎵 Nhạc nền</span>
+  <label class="switch"><input type="checkbox" id="musicToggle" checked /><span class="slider"></span></label>
+</div>
       </div>
 
       <div class="history-box">
@@ -7198,6 +7227,5 @@ document.addEventListener('fullscreenchange', () => {
 </body>
 </html>
 </script>
-
 </body>
 </html>
