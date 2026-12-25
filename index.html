@@ -191,38 +191,6 @@ body.dark .view-toggle button.active{background:#0f172a;color:#93c5fd}
 .match-item .mi-score.low{background:#fee2e2;color:#991b1b}
 .voice-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .voice-actions button{flex:1;min-width:120px;padding:12px}
-
-/* NGƯỜI ĐƯỢC CHỌN */
-.ww-card-hero{background:linear-gradient(135deg,#6C5CE7 0%,#E84393 50%,#FFD700 100%);color:#fff;border:none;text-align:center;padding:24px 20px;position:relative;overflow:hidden;border-radius:14px;box-shadow:0 12px 40px rgba(232,67,147,.35)}
-.ww-card-hero::before{content:'';position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 30%,rgba(255,255,255,.85),transparent),radial-gradient(1px 1px at 60% 70%,rgba(255,255,255,.7),transparent),radial-gradient(2px 2px at 80% 20%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 40% 90%,rgba(255,255,255,.6),transparent);animation:wwTwinkle 3s ease-in-out infinite alternate;pointer-events:none}
-@keyframes wwTwinkle{0%{opacity:.35}100%{opacity:1}}
-.ww-card-hero .icon{font-size:56px;margin-bottom:6px;filter:drop-shadow(0 0 20px rgba(255,215,0,.9));animation:wwIconFloat 3s ease-in-out infinite;position:relative}
-@keyframes wwIconFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-3deg)}}
-.ww-card-hero h2{font-size:24px;letter-spacing:4px;font-weight:900;text-shadow:0 2px 14px rgba(0,0,0,.4);position:relative;margin:0}
-.ww-card-hero p{font-size:13px;margin-top:8px;opacity:.97;font-style:italic;position:relative}
-.ww-fs-btn{margin-top:14px;background:rgba(255,255,255,.25);color:#fff;border:2px solid rgba(255,255,255,.6);padding:10px 24px;font-size:13px;font-weight:800;letter-spacing:1.5px;border-radius:50px;cursor:pointer;position:relative;transition:.2s}
-.ww-fs-btn:hover{background:rgba(255,255,255,.4);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.ww-display-box{font-size:44px;font-weight:900;padding:40px 20px;background:linear-gradient(135deg,#f5f3ff 0%,#ede9fe 50%,#fce7f3 100%);border-radius:16px;color:#6d28d9;min-height:180px;display:flex;align-items:center;justify-content:center;transition:all .4s cubic-bezier(.34,1.56,.64,1);word-break:break-word;position:relative;overflow:hidden;border:3px solid #c4b5fd;box-shadow:inset 0 0 40px rgba(139,92,246,.1);cursor:pointer}
-.ww-display-box:hover{border-color:#8b5cf6}
-.ww-display-box.spinning{animation:wwShake .1s infinite;color:#E84393}
-@keyframes wwShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
-.ww-display-box.winner{background:linear-gradient(135deg,#fef3c7,#fde68a,#fbbf24);color:#78350f;animation:wwWinnerPop .6s cubic-bezier(.34,1.56,.64,1)}
-@keyframes wwWinnerPop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
-.ww-edit-badge{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.85);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-#wwFullscreen{position:fixed;inset:0;background:linear-gradient(135deg,#1e1b4b 0%,#312e81 50%,#4c1d95 100%);z-index:99997;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:hidden}
-#wwFullscreen.active{display:flex}
-#wwFullscreen::before{content:'';position:absolute;inset:0;background-image:radial-gradient(2px 2px at 15% 25%,#fff,transparent),radial-gradient(1px 1px at 40% 60%,rgba(255,255,255,.7),transparent),radial-gradient(2px 2px at 70% 20%,#fff,transparent),radial-gradient(1px 1px at 85% 75%,rgba(255,255,255,.8),transparent);animation:wwTwinkle 3s ease-in-out infinite alternate;pointer-events:none}
-#wwFullscreen .ww-fs-close{position:absolute;top:20px;right:20px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:24px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10}
-#wwFullscreen .ww-fs-title{font-size:clamp(28px,5vw,48px);font-weight:900;letter-spacing:6px;text-transform:uppercase;color:#FFD700;text-shadow:0 0 30px #FFD700,0 0 60px #E84393;margin-bottom:30px;position:relative;text-align:center}
-#wwFullscreen .ww-fs-name{font-size:clamp(40px,10vw,120px);font-weight:900;color:#fff;text-align:center;padding:40px 30px;background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.05));backdrop-filter:blur(10px);border-radius:24px;border:3px solid rgba(255,215,0,.5);box-shadow:0 0 60px rgba(255,215,0,.4);margin-bottom:30px;min-width:60%;word-break:break-word;transition:.3s;position:relative}
-#wwFullscreen .ww-fs-name.spinning{animation:wwFsSpin .08s infinite}
-@keyframes wwFsSpin{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.05) rotate(.5deg)}}
-#wwFullscreen .ww-fs-name.winner{background:linear-gradient(135deg,#FFD700,#E84393);color:#1a1a3e;border-color:#FFD700;animation:wwFsWinner 1s cubic-bezier(.34,1.56,.64,1)}
-@keyframes wwFsWinner{0%{transform:scale(.5) rotate(-10deg)}60%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
-#wwFullscreen .ww-fs-btn{background:linear-gradient(135deg,#FFD700,#E84393);color:#1a1a3e;border:none;padding:22px 60px;font-size:clamp(18px,2.5vw,24px);font-weight:900;letter-spacing:3px;border-radius:60px;cursor:pointer;box-shadow:0 12px 40px rgba(255,215,0,.6),0 0 0 4px rgba(255,215,0,.3);transition:.2s;position:relative}
-#wwFullscreen .ww-fs-btn:hover{transform:translateY(-3px) scale(1.05)}
-#wwFullscreen .ww-fs-btn:disabled{opacity:.5;cursor:not-allowed}
-#wwFullscreen .ww-fs-history{margin-top:30px;color:#fff;font-size:14px;opacity:.7;text-align:center;position:relative}
 .confetti-piece{position:absolute;width:10px;height:10px;pointer-events:none;z-index:5;animation:confettiFall 2.5s linear forwards}
 @keyframes confettiFall{to{top:110vh;transform:rotate(720deg)}}
 /* === BÁO CÁO CHUẨN VĂN BẢN HÀNH CHÍNH === */
@@ -361,66 +329,9 @@ body.dark .nav-group-btn.active{background:linear-gradient(135deg,#2563eb,#1e40a
 .oi-item .oi-amt{font-weight:900;color:#059669;font-size:15px;white-space:nowrap}
 .oi-grand{text-align:center;padding:10px;background:linear-gradient(135deg,#f0fdfa,#ccfbf1);border:1px dashed #5eead4;border-radius:10px;margin-bottom:12px;font-size:13px;color:#115e59;font-weight:700}
 .oi-grand small{font-weight:400;font-size:11px;opacity:.75}
-
-/* ══════════ v10.2 — CHỌN TỪ VI PHẠM ══════════ */
-.ww-viol-row{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #e2e8f0;border-radius:8px;padding:8px 12px;margin-bottom:6px;transition:.15s;cursor:pointer}
-.ww-viol-row:hover{border-color:#fb923c;background:#fffaf5}
-.ww-viol-row.selected{border-color:#10b981;background:#f0fdf4;box-shadow:0 0 0 2px rgba(16,185,129,.15)}
-.ww-viol-row input[type="checkbox"]{width:18px;height:18px;accent-color:#10b981;cursor:pointer;flex-shrink:0}
-.ww-viol-row .wvr-main{flex:1;min-width:0}
-.ww-viol-row .wvr-name{font-weight:700;font-size:14px;color:#1e3a8a}
-.ww-viol-row .wvr-viols{font-size:11px;color:#64748b;margin-top:3px;line-height:1.5}
-.ww-viol-row .wvr-count{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:800;white-space:nowrap;flex-shrink:0}
-
-/* ══════════ v10.3 — GRID SPIN ══════════ */
-.ww-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;padding:14px;background:linear-gradient(135deg,#faf5ff,#f5f3ff);border:2px solid #c4b5fd;border-radius:12px;min-height:120px}
-.ww-cell{background:#fff;border:2px solid #e2e8f0;border-radius:10px;padding:8px 4px 6px;text-align:center;transition:all .12s cubic-bezier(.34,1.56,.64,1);position:relative;user-select:none;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:visible}
-.ww-cell .ww-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:4px}
-.ww-cell .ww-name{font-size:11px;font-weight:700;color:#1e3a8a;line-height:1.25;word-break:break-word;max-width:100%;margin-bottom:3px}
-.ww-cell .ww-pct{font-size:10px;font-weight:900;line-height:1;padding:2px 6px;border-radius:6px;margin-bottom:2px}
-.ww-cell .ww-bar{width:80%;height:4px;background:#e2e8f0;border-radius:2px;overflow:hidden;margin-top:2px}
-.ww-cell .ww-bar-fill{height:100%;border-radius:2px;transition:width .4s}
-.ww-cell .ww-viol-badge{position:absolute;top:-7px;right:-7px;background:#dc2626;color:#fff;border:2px solid #fff;border-radius:10px;padding:1px 6px;font-size:9px;font-weight:900;z-index:5}
-.ww-cell .ww-fire{position:absolute;top:-8px;left:-8px;font-size:16px;animation:wwFire 1.2s ease-in-out infinite;z-index:5}
-@keyframes wwFire{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.2) rotate(4deg)}}
-.ww-cell.tier-hot{border:2.5px solid #dc2626;background:linear-gradient(135deg,#fee2e2,#fecaca 60%,#fca5a5);box-shadow:0 6px 18px rgba(220,38,38,.35);transform:scale(1.15);animation:wwHotPulse 1.8s ease-in-out infinite;z-index:2}
-.ww-cell.tier-hot .ww-avatar{background:linear-gradient(135deg,#dc2626,#991b1b)}
-.ww-cell.tier-hot .ww-name{color:#7f1d1d}
-.ww-cell.tier-hot .ww-pct{background:#dc2626;color:#fff;font-size:11px}
-.ww-cell.tier-hot .ww-bar-fill{background:linear-gradient(90deg,#dc2626,#991b1b)}
-@keyframes wwHotPulse{0%,100%{box-shadow:0 6px 18px rgba(220,38,38,.35)}50%{box-shadow:0 8px 24px rgba(220,38,38,.55)}}
-.ww-cell.tier-warm{border:2px solid #f59e0b;background:linear-gradient(135deg,#fef3c7,#fde68a)}
-.ww-cell.tier-warm .ww-avatar{background:linear-gradient(135deg,#f59e0b,#d97706)}
-.ww-cell.tier-warm .ww-name{color:#78350f}
-.ww-cell.tier-warm .ww-pct{background:#f59e0b;color:#fff}
-.ww-cell.tier-warm .ww-bar-fill{background:linear-gradient(90deg,#f59e0b,#d97706)}
-.ww-cell.tier-normal .ww-pct{background:#f1f5f9;color:#64748b}
-.ww-cell.tier-normal .ww-bar-fill{background:#94a3b8}
-.ww-cell.tier-normal .ww-avatar{background:linear-gradient(135deg,#94a3b8,#64748b)}
-.ww-cell.hl{border-color:#8b5cf6!important;background:linear-gradient(135deg,#ede9fe,#ddd6fe)!important;transform:scale(1.15)!important;box-shadow:0 6px 16px rgba(139,92,246,.55)!important;z-index:3!important;animation:none!important}
-.ww-cell.hl .ww-avatar{background:linear-gradient(135deg,#7c3aed,#5b21b6)!important}
-.ww-cell.winner{border:3px solid #10b981!important;background:linear-gradient(135deg,#dcfce7,#86efac,#10b981)!important;transform:scale(1.35)!important;box-shadow:0 12px 32px rgba(16,185,129,.7)!important;animation:wwCellWin .6s cubic-bezier(.34,1.56,.64,1)!important;z-index:4!important}
-.ww-cell.winner .ww-avatar{background:linear-gradient(135deg,#10b981,#059669)!important}
-.ww-cell.winner .ww-name{color:#064e3b!important}
-@keyframes wwCellWin{0%{transform:scale(1.15) rotate(0)}40%{transform:scale(1.55) rotate(-6deg)}70%{transform:scale(1.25) rotate(4deg)}100%{transform:scale(1.35) rotate(0)}}
-.ww-winner-showcase{background:linear-gradient(135deg,#dcfce7,#86efac,#10b981);border:3px solid #059669;border-radius:16px;padding:20px;text-align:center;margin-top:12px;animation:wwShowcaseIn .6s cubic-bezier(.34,1.56,.64,1)}
-@keyframes wwShowcaseIn{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
-.ww-winner-showcase .lbl{font-size:11px;font-weight:800;color:#064e3b;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
-.ww-winner-showcase .name{font-size:clamp(24px,6vw,42px);font-weight:900;color:#064e3b;word-break:break-word;line-height:1.2}
-.ww-winner-showcase .pct{font-size:12px;font-weight:700;color:#065f46;margin-top:8px;font-style:italic}
-.ww-legend{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0;padding:8px 12px;background:#fff;border:1px dashed #c4b5fd;border-radius:10px;font-size:11px}
-.ww-legend-item{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:#475569}
-.ww-legend-dot{width:10px;height:10px;border-radius:3px}
 body.dark .oi-item{background:#1e293b;border-color:#0f766e}
 body.dark .oi-item .oi-name{color:#5eead4}
 body.dark .oi-grand{background:linear-gradient(135deg,#1e293b,#0f172a);border-color:#0f766e;color:#5eead4}
-body.dark .ww-viol-row{background:#1e293b;border-color:#334155}
-body.dark .ww-viol-row .wvr-name{color:#93c5fd}
-body.dark .ww-grid{background:linear-gradient(135deg,#1e293b,#0f172a);border-color:#4c1d95}
-body.dark .ww-cell.tier-normal{background:#1e293b;border-color:#334155}
-body.dark .ww-cell.tier-normal .ww-name{color:#93c5fd}
-body.dark .ww-legend{background:#1e293b;border-color:#4c1d95}
-body.dark .ww-legend-item{color:#cbd5e1}
 </style>
 </head>
 <body>
@@ -732,8 +643,7 @@ body.dark .ww-legend-item{color:#cbd5e1}
   </div>
 
     <div class="oi-grand" id="oiGrandLine" style="display:none;">
-    💰 Tổng quỹ thực tế: <span id="oiGrandTotal">0đ</span>
-    <small>(Còn Giữ + Thu Khác)</small>
+    🧾 Trong đó thu khác: <span id="oiGrandTotal">0đ</span>
   </div>
   
   <!-- Thanh chuyển 2 sub-tab -->
@@ -1021,103 +931,81 @@ body.dark .ww-legend-item{color:#cbd5e1}
 
 <!-- NGƯỜI ĐƯỢC CHỌN -->
 <div id="sec-random" class="section-pane">
-  <div class="card ww-card-hero">
-    <div class="icon">🎯</div>
-    <h2>NGƯỜI ĐƯỢC CHỌN</h2>
-    <p>Vận may gọi tên ai?</p>
-    <button class="ww-fs-btn" onclick="openFullscreenRandom()">⛶ TOÀN MÀN HÌNH</button>
-  </div>
   <div class="card">
-    <h3>👥 Chọn Người Tham Gia</h3>
-    <input type="text" class="search-input" id="searchWwParticipants" oninput="filterChecklist('searchWwParticipants','wwChk')" placeholder="🔍 Tìm tên..." style="margin-bottom:8px;">
-    <div class="checkbox-toolbar">
-      <button class="btn-act btn-mini" onclick="toggleAll('wwChk',true)">✔ Tất cả</button>
-      <button class="btn-act btn-mini btn-warning" onclick="toggleAll('wwChk',false)">✖ Bỏ</button>
-      <button class="btn-act btn-mini btn-success" onclick="randomPickParticipants(3)">🎲 Chọn 3</button>
-      <button class="btn-act btn-mini btn-success" onclick="randomPickParticipants(5)">🎲 Chọn 5</button>
-      <button class="btn-act btn-mini btn-teal" onclick="randomPickParticipants(10)">🎲 Chọn 10</button>
-      <button class="btn-act btn-mini btn-danger" onclick="openViolationPicker()">⚠️ Từ VP</button>
-    </div>
-    <div class="checkbox-group" id="wwChk"></div>
-    <div style="margin-top:8px;font-size:12px;color:#64748b;text-align:center" id="wwCount">Chưa chọn ai</div>
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#475569;margin-top:10px;cursor:pointer;">
-      <input type="checkbox" id="wwRemoveWinner" style="accent-color:#E84393;width:16px;height:16px;">
-      🗑️ Xóa tên khỏi danh sách sau khi trúng
-    </label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6d28d9;margin-top:10px;cursor:pointer;padding:8px 12px;background:#ede9fe;border:1px solid #c4b5fd;border-radius:8px;font-weight:600;">
-      <input type="checkbox" id="wwWeightedMode" style="accent-color:#8b5cf6;width:16px;height:16px;" onchange="toggleWwWeightedMode(this.checked)">
-      ⚖️ Chọn có trọng số (HS vi phạm nhiều dễ trúng hơn)
-    </label>
-  </div>
-    
-  <!-- Card 2: Grid Spin -->
-  <div class="card" style="border:2px solid #8b5cf6;background:linear-gradient(135deg,#faf5ff,#ede9fe);">
-    <h3 style="color:#6d28d9;border-bottom-color:#c4b5fd;">🎰 Bốc Thăm May Mắn</h3>
-    <p style="font-size:12px;color:#6d28d9;margin-bottom:10px;font-style:italic;">💡 Nhìn thấy toàn bộ DS — đèn chạy qua từng bạn, chậm dần, rồi dừng ở người trúng</p>
-    <div id="wwLegend" class="ww-legend" style="display:none;"></div>
-    <div id="wwGrid" class="ww-grid"></div>
-    <div id="wwWinnerBox" style="display:none;">
-      <div class="ww-winner-showcase">
-        <div class="lbl">🏆 NGƯỜI TRÚNG</div>
-        <div class="name" id="wwWinnerName">?</div>
-        <div class="pct" id="wwWinnerPct"></div>
+    <h3>👥 BẢNG CHỌN NGƯỜI THAM GIA</h3>
+    <div class="grid-2">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>📅 Tính vi phạm trong:</label>
+        <select id="rndRange" onchange="rndRangeChanged()">
+          <option value="all">Toàn bộ thời gian</option>
+          <option value="30">30 ngày qua</option>
+          <option value="7">7 ngày qua</option>
+          <option value="custom">Tự chọn khoảng ngày</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>⚖️ Cách tính tỷ lệ:</label>
+        <select id="rndMode" onchange="rndModeChanged()">
+          <option value="weighted">Theo vi phạm (nhiều VP → tỷ lệ cao hơn)</option>
+          <option value="equal">Đều nhau</option>
+        </select>
       </div>
     </div>
-    <div id="wwLastProb" style="font-size:12px;color:#6d28d9;margin-top:10px;font-weight:700;min-height:18px;text-align:center;"></div>
-    <div style="text-align:center;margin-top:14px;">
-      <button id="wwStart" class="btn-act" style="background:linear-gradient(135deg,#6C5CE7,#E84353,#FFD700);padding:18px 48px;font-size:16px;letter-spacing:2px;border-radius:50px;box-shadow:0 8px 24px rgba(232,67,147,.5);font-weight:900" onclick="spinRandom()">🎯 BẮT ĐẦU CHỌN!</button>
+
+    <div class="form-group" style="margin-top:12px;">
+  <label>🎵 Nhạc nền khi quay</label>
+  <input type="file" id="rndMusicFile" accept="audio/*" onchange="rndPickMusic(event)" class="search-input">
+  <div id="rndMusicName" style="font-size:12px;color:#6d28d9;margin-top:4px;">Chưa chọn nhạc</div>
+</div>
+
+    <div id="rndCustomRange" class="grid-2" style="display:none;margin-top:10px;">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Từ ngày:</label>
+        <input type="date" id="rndFrom" onchange="rndRangeChanged()">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Đến ngày:</label>
+        <input type="date" id="rndTo" onchange="rndRangeChanged()">
+      </div>
     </div>
-    <div style="text-align:center;margin-top:10px;">
-      <button id="wwUndoBtn" class="btn-act btn-warning" style="display:none;" onclick="undoLastPick()">↩️ Hoàn tác lần chọn trước</button>
+
+    <div style="margin-top:12px;">
+      <label style="font-size:12px;font-weight:700;">🔍 Tìm học sinh</label>
+      <input type="text" class="search-input" id="rndPickSearch"
+        oninput="filterChecklist('rndPickSearch','rndPickerList')"
+        placeholder="Nhập tên học sinh..." style="margin-top:5px;">
     </div>
+
+    <div class="checkbox-toolbar" style="margin:10px 0;">
+      <button class="btn-act btn-danger btn-mini" onclick="rndSelectViolators()">⚠️ Chọn HS có vi phạm</button>
+      <button class="btn-act btn-mini" onclick="rndSelectAll()">✔ Chọn tất cả</button>
+      <button class="btn-act btn-warning btn-mini" onclick="rndSelectNone()">✖ Bỏ chọn</button>
+    </div>
+
+    <div id="rndPickerList" class="checkbox-group" style="max-height:340px;overflow-y:auto;"></div>
+    <div id="rndPickerSummary" style="font-size:12px;font-weight:700;color:#6d28d9;margin:10px 0;"></div>
+
+    <button class="btn-act btn-success btn-full" onclick="rndStartGame()">
+      ▶ BẮT ĐẦU CHƠI VỚI DANH SÁCH ĐÃ CHỌN
+    </button>
   </div>
 
-  <!-- Card 3: Ẩn để giữ ID #wwDisplay cho các hàm gốc không lỗi -->
-  <div id="wwDisplay" style="display:none;"></div>
+  <div class="card" id="rndGameCard" style="display:none;">
+    <h3>🎯 MA TRẬN QUAY SỐ – 100 Ô</h3>
+    <div id="rndSummary" style="font-size:12px;color:#6d28d9;margin:10px 0;font-weight:600;"></div>
+    <iframe id="rndFrame" title="Ma trận quay số" allow="fullscreen; autoplay" allowfullscreen
+      style="width:100%;height:1000px;border:0;border-radius:12px;background:#040914;"></iframe>
+  </div>
 
-  <!-- Card 4: Lịch Sử (PHẢI nằm TRONG #sec-random) -->
   <div class="card">
-    <h3>📜 Lịch Sử <button class="btn-act btn-danger btn-mini" onclick="clearRandomHistory()">🗑️ Xóa</button></h3>
-    <div id="wwHistory"></div>
+    <h3>📜 Lịch Sử Người Được Chọn
+      <button class="btn-act btn-danger btn-mini" onclick="clearRandomHistory()">🗑️ Xóa</button>
+    </h3>
+    <div id="rndHistory"></div>
   </div>
 </div>
 
-  <!-- MODAL CHỌN TỪ VI PHẠM -->
-<div class="modal-overlay" id="violPickerModal" onclick="if(event.target===this)closeViolationPicker()">
-  <div class="modal-card" style="max-width:640px;">
-    <div class="modal-header" style="background:linear-gradient(135deg,#f97316,#ea580c);">
-      <h3>⚠️ Chọn HS Từ Vi Phạm</h3>
-      <button class="modal-close" onclick="closeViolationPicker()">×</button>
-    </div>
-    <div class="modal-body">
-      <p style="font-size:12px;color:#9a3412;margin-bottom:10px;font-style:italic;">💡 Chọn HS có vi phạm trong khoảng thời gian — tự tick vào DS tham gia. Bỏ tick bất cứ lúc nào.</p>
-      <div class="grid-2">
-        <div class="form-group"><label>Từ ngày:</label><input type="date" id="wwViolFrom"></div>
-        <div class="form-group"><label>Đến ngày:</label><input type="date" id="wwViolTo"></div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <button class="btn-act btn-warning" style="flex:1;min-width:120px;" onclick="loadViolationStudentsForRandom()">🔍 Tải DS Vi Phạm</button>
-        <button class="btn-act btn-success" style="flex:1;min-width:120px;" onclick="selectAllViolationStudents()">✔ Chọn Hết</button>
-        <button class="btn-act btn-danger" style="flex:1;min-width:120px;" onclick="clearViolationStudents()">✖ Bỏ Hết</button>
-      </div>
-      <div id="wwViolSummary" style="font-size:12px;color:#9a3412;font-weight:600;margin-bottom:8px;"></div>
-      <input type="text" class="search-input" id="wwViolSearch" oninput="renderViolationStudentsForRandom()" placeholder="🔍 Tìm tên HS..." style="margin-bottom:8px;">
-      <div id="wwViolList" style="max-height:400px;overflow-y:auto;"></div>
-    </div>
-  </div>
-</div>
-
-<!-- FULLSCREEN RANDOM -->
-<div id="wwFullscreen">
-  <button class="ww-fs-close" onclick="closeFullscreenRandom()">✖</button>
-  <div class="ww-fs-title">🎯 NGƯỜI ĐƯỢC CHỌN 🎯</div>
-  <div class="ww-fs-name" id="wwFsName" onclick="editWwFsName()" title="Nhấn để sửa">?</div>
-  <button class="ww-fs-btn" id="wwFsStart" onclick="spinRandomFullscreen()">▶ BẮT ĐẦU</button>
-  <div class="ww-fs-history" id="wwFsInfo">Đang chuẩn bị...</div>
-</div>
-
-<!-- BÁO CÁO -->
-<div id="sec-baocao" class="section-pane">
+  <div id="sec-baocao" class="section-pane">
   <div class="card" style="border:2px solid #8b5cf6;background:linear-gradient(135deg,#f5f3ff,#ede9fe);">
     <h3 style="color:#6d28d9;">📅 Khoảng Thời Gian Báo Cáo</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
@@ -1317,6 +1205,7 @@ body.dark .ww-legend-item{color:#cbd5e1}
     <div class="modal-header"><h3>💸 Bàn Giao</h3><button class="modal-close" onclick="closeHandoverModal()">×</button></div>
     <div class="modal-body">
       <input type="hidden" id="hoCollectId">
+      <input type="hidden" id="hoTargetType" value="collect">
       <div class="form-group"><label>Số Tiền:</label><input type="number" id="hoAmount" min="0" step="1000" style="font-size:18px;font-weight:bold;text-align:right;color:#1e40af;"></div>
       <div class="form-group"><label>Người Nhận:</label><input type="text" id="hoTo" list="hoToSuggest">
         <datalist id="hoToSuggest"><option value="Cô giáo chủ nhiệm"><option value="Ban cán sự"></datalist>
@@ -1381,6 +1270,35 @@ body.dark .ww-legend-item{color:#cbd5e1}
   </div>
 </div>
 
+  <!-- MODAL SỬA THU KHÁC -->
+<div class="modal-overlay" id="editOtherIncomeModal" onclick="if(event.target===this)closeEditOtherIncome()">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="modal-header"><h3>✏️ Sửa Thu Khác</h3><button class="modal-close" onclick="closeEditOtherIncome()">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="editOiId">
+      <div class="form-group"><label>Nội dung:</label><input type="text" id="editOiName"></div>
+      <div class="form-group"><label>Số tiền (VNĐ):</label><input type="number" id="editOiAmount" min="0" step="1000"></div>
+      <div class="grid-2">
+        <div class="form-group"><label>Ngày:</label><input type="date" id="editOiDate"></div>
+        <div class="form-group"><label>Nguồn:</label>
+          <select id="editOiSource">
+            <option value="gvcn">👩‍🏫 GVCN hoàn trả</option>
+            <option value="thidua">🏆 Thưởng thi đua</option>
+            <option value="ungho">🤝 Ủng hộ</option>
+            <option value="hoan">↩️ Hoàn tiền</option>
+            <option value="khac">📌 Khác</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Ghi chú:</label><input type="text" id="editOiNote"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn-act btn-success" style="flex:2;padding:12px;" onclick="saveEditOtherIncome()">💾 Cập Nhật</button>
+        <button class="btn-act btn-warning" style="flex:1;padding:12px;" onclick="closeEditOtherIncome()">✖ Hủy</button>
+      </div>
+    </div>
+  </div>
+</div>
+  
   <!-- MODAL SỬA KHOẢN CHI -->
 <div class="modal-overlay" id="editExpenseModal" onclick="if(event.target===this)closeEditExpense()">
   <div class="modal-card" style="max-width:520px;">
@@ -1521,7 +1439,6 @@ function containsBadWord(text) { if (!text || typeof text !== 'string') return n
 let userProfile = null, currentClass = null, currentUser = null, currentRole = 'viewer', isSyncing = false, pendingSync = false, ddViewMode = 'date';
 let ptDeadlineFilter = 'all';
 let ptGroupShowAll = {};
-let wwSpinning = false;
 let voiceParsedResult = null;
 let bigMicRecognition = null;
 let bigMicActive = false;
@@ -1549,6 +1466,14 @@ function canEdit() {
 }
 function isOwner() { return isSuperAdminUser() || isClassOwner(); }
 function getStudents() { return currentClass?.students || []; }
+/* Tra cứu học sinh để HIỂN THỊ/BÁO CÁO: tìm trong lớp, rồi trong thùng rác; không còn thì dùng tên dự phòng */
+function findStudent(id){
+  const k = String(id);
+  const live = getStudents().find(s => String(s.id) === k);
+  if (live) return live;
+  const t = getTrash().find(x => x.type === 'student' && String(x.data?.id) === k);
+  return t ? { ...t.data, inTrash: true } : { id, name: '(HS đã xóa)', inTrash: true };
+}
 function normalizeExpense(e) {
   if (!e) return e;
   if (e.paidAmount === undefined || e.paidAmount === null) e.paidAmount = e.paid ? (e.amt || 0) : 0;
@@ -1609,22 +1534,6 @@ function logout() { if (!confirm('Đăng xuất?')) return; auth.signOut(); }
 
 function setSyncStatus(status) { const dot = document.getElementById('syncDot'), txt = document.getElementById('syncText'); if (!dot || !txt) return; dot.className = 'sync-dot ' + (status === 'syncing' ? 'syncing' : status === 'error' ? 'error' : ''); txt.textContent = status === 'syncing' ? 'Đang đồng bộ...' : status === 'error' ? 'Lỗi đồng bộ' : 'Đã đồng bộ'; }
 
-async function syncToCloud() {
-  if (!currentUser || !currentClass || isSyncing) { pendingSync = true; return; }
-  if (!canEdit()) return;
-  isSyncing = true; setSyncStatus('syncing');
-  try {
-    const { id, ...data } = currentClass;
-    if (!data.ownerId) data.ownerId = currentClass.ownerId || currentUser.uid;
-    if (!data.members || typeof data.members !== 'object') data.members = {};
-    data.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
-    await db.collection('classes').doc(id).set(data, { merge: false });
-    setSyncStatus('ok');
-  }
-  catch (err) { console.error('Sync error:', err); setSyncStatus('error'); if (err.code === 'permission-denied') toast('⚠️ Không có quyền ghi!', '#ef4444'); }
-  isSyncing = false; if (pendingSync) { pendingSync = false; syncToCloud(); }
-}
-
 async function loadClassFromCloud(classId) {
   try {
     const doc = await db.collection('classes').doc(classId).get();
@@ -1633,7 +1542,7 @@ async function loadClassFromCloud(classId) {
       return false;
     }
     currentClass = { id: classId, ...doc.data() };
-    ['students','exps','logs','scores','collects','punishments','trash','teams','duties','randomHistory'].forEach(k => { currentClass[k] = currentClass[k] || []; });
+    ['students','exps','logs','scores','collects','punishments','trash','teams','duties','randomHistory','otherIncomes'].forEach(k => { currentClass[k] = currentClass[k] || []; });
     currentClass.customCCTypes = currentClass.customCCTypes || {};
     currentClass.members = currentClass.members || {};
     currentClass.config = currentClass.config || {};
@@ -1798,6 +1707,7 @@ async function joinExistingClass() {
 /* ═══════════ RENDER ALL ═══════════ */
 function renderAllUI() {
   if (!currentClass) return;
+  migrateLocalOtherIncomes();
   const _cfg = currentClass.config || {};
   const _className = _cfg.className || currentClass.name || '...';
   document.getElementById('hClassName').textContent = _className;
@@ -1830,12 +1740,13 @@ function renderAllUI() {
   renderIndivChecklist();
   renderCollectList();
   renderCollectStats();
+  renderOtherIncomeList();
+  renderRandomHistory();
   renderTrashList();
   renderAllPunish();
   renderAllLabor();
   renderReportChecklist();
   updateReportCount();
-  if (document.getElementById('sec-random')?.classList.contains('active')) initRandom();
   if (document.getElementById('sec-thongke')?.classList.contains('active')) renderCcViolationChart();
   if (document.getElementById('sec-thuchi')?.classList.contains('active')) renderThuchiSummary();
 }
@@ -1846,7 +1757,7 @@ function renderSmartBars() {
   document.getElementById('scSmartBar').innerHTML = barHtml.replace(/stCheck/g, 'scStCheck');
 }
 function invertCheck(name) { document.querySelectorAll(`input[name="${name}"]`).forEach(cb => { const lb = cb.closest('label'); if (lb && lb.style.display !== 'none') cb.checked = !cb.checked; }); }
-function selectByRole(name, role) { document.querySelectorAll(`input[name="${name}"]`).forEach(cb => { const st = getStudents().find(s => String(s.id) === String(cb.value)); cb.checked = st && (st.role === role || (role === 'Lớp trưởng' && st.role)); }); }
+function selectByRole(name, role) { document.querySelectorAll(`input[name="${name}"]`).forEach(cb => { const st = findStudent(cb.value); cb.checked = st && (st.role === role || (role === 'Lớp trưởng' && st.role)); }); }
 function selectByViolations(name) { const logs = getLogs(); const counts = {}; logs.forEach(l => { counts[l.stId] = (counts[l.stId] || 0) + 1; }); document.querySelectorAll(`input[name="${name}"]`).forEach(cb => { cb.checked = (counts[cb.value] || 0) >= 3; }); }
 function selectTopAvg(name, top) { const scores = getScores(); const arr = getStudents().map(st => { const stS = scores.filter(s => String(s.stId) === String(st.id)); const avg = stS.length ? stS.reduce((a,b) => a+b.val, 0) / stS.length : -1; return { id: st.id, avg }; }).filter(x => x.avg >= 0).sort((a,b) => top ? b.avg - a.avg : a.avg - b.avg).slice(0, 10); const topIds = new Set(arr.map(x => String(x.id))); document.querySelectorAll(`input[name="${name}"]`).forEach(cb => { cb.checked = topIds.has(String(cb.value)); }); }
 
@@ -1952,7 +1863,7 @@ function renderDDByDate() {
   logs.forEach(l => { if (!byDate[l.date]) byDate[l.date] = []; byDate[l.date].push(l); });
   let dates = Object.keys(byDate).sort((a,b) => (b||'').localeCompare(a||''));
   if (keyword) dates = dates.filter(d => d.includes(keyword) || byDate[d].some(l => {
-    const st = students.find(s => String(s.id) === String(l.stId));
+    const st = findStudent(l.stId);
     return (st?.name || '').toLowerCase().includes(keyword) || (l.note||'').toLowerCase().includes(keyword) || (getCCLabel(l.type)||'').toLowerCase().includes(keyword);
   }));
     if (!dates.length) { document.getElementById('ddViewContainer').innerHTML = '<div class="card" style="text-align:center;color:#94a3b8;padding:24px;">Không có kết quả</div>'; return; }
@@ -1975,7 +1886,7 @@ function renderDDByDate() {
         </div>
         ${note ? `<div style="font-size:12px;color:#64748b;margin-bottom:6px;font-style:italic;">📝 ${esc(note)}</div>` : ''}
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          ${items.map(l => { const st = students.find(s => String(s.id) === String(l.stId)); const idx = students.indexOf(st) + 1; const editBtn = canEdit() ? `<button onclick="event.stopPropagation();openEditLog('${l.id}')" style="background:transparent;border:none;cursor:pointer;color:${color};font-size:14px;padding:0 2px;" title="Sửa/Xóa">✏️</button>` : ''; return `<span style="background:#fff;border:1px solid ${color};color:${color};border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;">${idx}. ${esc(st?.name || '?')}${editBtn}</span>`; }).join('')}
+          ${items.map(l => { const st = findStudent(l.stId); const idx = students.indexOf(st) + 1; const editBtn = canEdit() ? `<button onclick="event.stopPropagation();openEditLog('${l.id}')" style="background:transparent;border:none;cursor:pointer;color:${color};font-size:14px;padding:0 2px;" title="Sửa/Xóa">✏️</button>` : ''; return `<span style="background:#fff;border:1px solid ${color};color:${color};border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;">${idx}. ${esc(st?.name || '?')}${editBtn}</span>`; }).join('')}
         </div>
       </div>`;
     }).join('');
@@ -2100,7 +2011,7 @@ function renderCCWarning() {
   });
 
   let ranking = Object.entries(byStudent).map(([stId, d]) => {
-    const st = students.find(s => String(s.id) === String(stId));
+    const st = findStudent(stId);
     if (!st) return null;
     return { st, idx: students.indexOf(st) + 1, total: d.total, score: Math.round(d.score * 100) / 100, types: d.types };
   }).filter(Boolean).sort((a, b) => b.score - a.score || b.total - a.total);
@@ -2283,7 +2194,7 @@ function editStudent(id) {
 function closeEditStudent() { document.getElementById('editStudentModal').classList.remove('active'); }
 function saveEditStudent() {
   if (!canEdit()) return;
-  const st = getStudents().find(s => String(s.id) === String(document.getElementById('editStudentId').value));
+  const st = findStudent(document.getElementById('editStudentId').value);
   if (!st) return;
   const name = document.getElementById('editStudentName').value.trim();
   if (!name) { toast('⚠️ Nhập tên!', '#ef4444'); return; }
@@ -2449,10 +2360,20 @@ function createCollect() {
   saveData(); toast(`✅ Đã tạo "${name}"!`);
 }
 function renderCollectStats() {
-  let inSum=0, outSum=0, unpaidTotal=0;
-  getCollects().forEach(c => { const s = calcCollectStats(c); inSum += s.collected; outSum += s.handovered; unpaidTotal += s.unpaidCount; });
-  ['colTotalBal','colTotalIn','colTotalOut'].forEach((id, i) => { const el = document.getElementById(id); if (el) el.textContent = (i===0?(inSum-outSum):i===1?inSum:outSum).toLocaleString('vi-VN')+'đ'; });
-  const unEl = document.getElementById('colUnpaidCount'); if (unEl) unEl.textContent = unpaidTotal;
+  let inSum = 0, outSum = 0, unpaidTotal = 0;
+  getCollects().forEach(c => {
+    const s = calcCollectStats(c);
+    inSum += s.collected; outSum += s.handovered; unpaidTotal += s.unpaidCount;
+  });
+  const otherIn = getOtherIncomeTotal();
+  const otherOut = getOtherIncomes().reduce(
+    (s, x) => s + (x.handovers || []).reduce((a, h) => a + (Number(h.amount) || 0), 0), 0);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = Number(v).toLocaleString('vi-VN') + 'đ'; };
+  set('colTotalIn', inSum);
+  set('colTotalOut', outSum + otherOut);
+  set('colTotalBal', inSum + otherIn - outSum - otherOut);
+  const unEl = document.getElementById('colUnpaidCount');
+  if (unEl) unEl.textContent = unpaidTotal;
 }
 function renderCollectList() {
   const box = document.getElementById('collectList'); if (!box) return;
@@ -2495,7 +2416,7 @@ function openCollectDetail(id) {
   const s = calcCollectStats(c);
   const students = getStudents();
   const paidIds = new Set((c.payments||[]).map(p => String(p.stId)));
-  const paidList = (c.payments||[]).map(p => { const st = students.find(s => String(s.id) === String(p.stId)); return st ? {st, p} : null; }).filter(Boolean);
+  const paidList = (c.payments||[]).map(p => { const st = findStudent(p.stId); return st ? {st, p} : null; }).filter(Boolean);
   const unpaidList = students.filter(st => !paidIds.has(String(st.id)));
   document.getElementById('collectModalBody').innerHTML = `<div class="collect-stats" style="margin-bottom:14px;"><div class="item"><span>Đã đóng</span><b style="color:#10b981;">${s.paidCount}/${s.totalStudents}</b></div><div class="item"><span>Chưa</span><b style="color:#ef4444;">${s.unpaidCount}</b></div><div class="item"><span>Đã thu</span><b style="color:#1e40af;">${s.collected.toLocaleString('vi-VN')}đ</b></div><div class="item"><span>Còn giữ</span><b style="color:${s.balance<0?'#ef4444':'#059669'};">${s.balance.toLocaleString('vi-VN')}đ</b></div></div>${unpaidList.length ? `<div class="unpaid-highlight" style="margin-bottom:14px;"><h5>🔴 Chưa Đóng (${unpaidList.length})</h5>${unpaidList.map((st,i) => `<span class="unpaid-item">${i+1}. ${esc(st.name)}</span>`).join('')}</div>` : '<div style="background:#dcfce7;border:2px solid #86efac;border-radius:10px;padding:12px;text-align:center;color:#166534;font-weight:bold;margin-bottom:14px;">🎉 Đã thu đủ!</div>'}${canEdit()?`<h4 style="color:#1e3a8a;margin:12px 0 8px;">✅ Đánh Dấu Đã Đóng</h4><div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:14px;"><div class="grid-2" style="margin-bottom:8px;"><div class="form-group" style="margin-bottom:0;"><label>Phương Thức:</label><select id="qkMethod"><option value="cash">💵 Tiền mặt</option><option value="transfer">🏦 CK</option></select></div><div class="form-group" style="margin-bottom:0;"><label>Ngày:</label><input type="date" id="qkDate" value="${todayStr()}"></div></div><input type="text" class="search-input" id="qkSearch" placeholder="🔍 Tìm..." style="margin-bottom:8px;" oninput="filterChecklist('qkSearch','qkChecklist')"><div class="checkbox-toolbar"><button class="btn-act btn-mini" onclick="toggleAll('qkCheck',true)">✔ Tất cả</button><button class="btn-act btn-mini btn-warning" onclick="toggleAll('qkCheck',false)">✖ Bỏ</button></div><div class="checkbox-group" id="qkChecklist" style="max-height:160px;">${unpaidList.map((st,i) => `<label class="checkbox-item"><input type="checkbox" name="qkCheck" value="${st.id}"> ${i+1}. ${esc(st.name)}</label>`).join('') || '<span style="color:#94a3b8;">Tất cả đã đóng</span>'}</div><button class="btn-act btn-success btn-full" style="margin-top:8px;" onclick="batchMarkPaid('${c.id}')">💾 Đánh Dấu</button></div>`:''}<h4 style="color:#1e3a8a;margin:12px 0 8px;">👥 Đã Đóng (${paidList.length})</h4><div style="max-height:220px;overflow-y:auto;">${paidList.length ? paidList.map(({st,p}) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #f1f5f9;gap:8px;"><div><b style="font-size:13px;">${esc(st.name)}</b><div style="font-size:11px;color:#64748b;margin-top:2px;"><span class="badge ${p.method==='transfer'?'badge-perm':'badge-late'}">${p.method==='transfer'?'🏦 CK':'💵 TM'}</span>${esc(p.date||'')} • ${(p.amount||c.amount).toLocaleString('vi-VN')}đ</div></div>${canEdit()?`<button class="btn-act btn-danger btn-mini" onclick="unmarkPaid('${c.id}','${st.id}')">↩️</button>`:''}</div>`).join('') : '<p style="color:#94a3b8;text-align:center;padding:14px;">Chưa có ai đóng</p>'}</div>`;
   document.getElementById('collectModal').classList.add('active');
@@ -2536,26 +2457,45 @@ function openHandoverModal(collectId) {
   const c = getCollects().find(x => String(x.id) === String(collectId)); if (!c) return;
   const s = calcCollectStats(c);
   document.getElementById('hoCollectId').value = c.id;
+  const tt = document.getElementById('hoTargetType'); if (tt) tt.value = 'collect';
   document.getElementById('hoAmount').value = s.balance > 0 ? s.balance : 0;
   document.getElementById('hoTo').value = ''; document.getElementById('hoDate').value = todayStr();
   document.getElementById('hoNote').value = '';
   document.getElementById('handoverModal').classList.add('active');
 }
 function closeHandoverModal() { document.getElementById('handoverModal').classList.remove('active'); }
-function saveHandover() {
+
+  function saveHandover() {
   if (!canEdit()) return;
-  const c = getCollects().find(x => String(x.id) === String(document.getElementById('hoCollectId').value)); if (!c) return;
+  const targetType = document.getElementById('hoTargetType')?.value || 'collect';
+  const targetId   = document.getElementById('hoCollectId').value;
   const amount = parseInt(document.getElementById('hoAmount').value) || 0;
   const to = document.getElementById('hoTo').value.trim();
   const date = document.getElementById('hoDate').value || todayStr();
   const note = document.getElementById('hoNote').value.trim();
   if (amount <= 0 || !to) { toast('⚠️ Nhập đủ!', '#ef4444'); return; }
+
+  /* Nhánh 1: Thu khác */
+  if (targetType === 'other') {
+    const item = getOtherIncomes().find(x => String(x.id) === String(targetId));
+    if (!item) return;
+    if (!Array.isArray(item.handovers)) item.handovers = [];
+    item.handovers.push({ id: uid(), amount, to, date, note });
+    saveData(); closeHandoverModal(); renderOtherIncomeList();
+    toast('✅ Bàn giao thu khác!', '#10b981');
+    return;
+  }
+
+  /* Nhánh 2: Thu quỹ (hành vi cũ) */
+  const c = getCollects().find(x => String(x.id) === String(targetId));
+  if (!c) return;
   if (!c.handovers) c.handovers = [];
   c.handovers.push({ id: uid(), amount, to, date, note });
-  saveData(); closeHandoverModal(); toast(`✅ Bàn giao!`);
+  saveData(); closeHandoverModal();
+  toast('✅ Bàn giao!', '#10b981');
   if (document.getElementById('collectModal').classList.contains('active')) openCollectDetail(c.id);
 }
-
+  
 /* ═══════════ CHI QUỸ ═══════════ */
 function calcExpAmt(){ const q=parseInt(document.getElementById('exQty').value)||0; const p=parseInt(document.getElementById('exPrice').value)||0; document.getElementById('exAmtDisplay').value = (q*p).toLocaleString('vi-VN')+'đ'; }
 function saveExpense() {
@@ -2941,7 +2881,7 @@ function renderLaborTeamList() {
   const students = getStudents();
   const _totalTeams = teams.length;
   const _visibleTeams = _limit('ldTeam', teams);
-  box.innerHTML = _limitInfo(_totalTeams, _visibleTeams.length, 'tổ') + `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">${_visibleTeams.map(t => {const leader = students.find(s => String(s.id) === String(t.leaderId)); const memberNames = (t.memberIds||[]).map(id => students.find(s => String(s.id) === String(id))?.name).filter(Boolean); return `<div style="background:#fff;border:1px solid #e2e8f0;border-left:5px solid ${t.color};border-radius:10px;padding:12px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;"><b style="color:${t.color};font-size:15px;">${esc(t.name)}</b><span style="font-size:11px;color:#64748b;background:#f1f5f9;padding:2px 8px;border-radius:10px;font-weight:700;">${memberNames.length} TV</span></div>${leader ? `<div style="font-size:12px;color:#475569;margin-bottom:4px;">👑 <b>${esc(leader.name)}</b></div>` : ''}<div style="font-size:11px;color:#64748b;line-height:1.5;">${memberNames.map(n => esc(n)).join(', ') || '—'}</div>${t.note ? `<div style="font-size:11px;color:#94a3b8;margin-top:6px;font-style:italic;">📝 ${esc(t.note)}</div>` : ''}${canEdit()?`<div style="display:flex;gap:6px;margin-top:8px;"><button class="btn-act btn-warning btn-mini" onclick="editLaborTeam('${t.id}')">✏️</button><button class="btn-act btn-danger btn-mini" onclick="deleteLaborTeam('${t.id}')">🗑️</button></div>`:''}</div>`; }).join('')}</div>` + _limitBtn('ldTeam', _totalTeams, 'renderLaborTeamList', 'tổ');
+  box.innerHTML = _limitInfo(_totalTeams, _visibleTeams.length, 'tổ') + `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">${_visibleTeams.map(t => {const leader = findStudent(t.leaderId); const memberNames = (t.memberIds||[]).map(id => findStudent(id)?.name).filter(Boolean); return `<div style="background:#fff;border:1px solid #e2e8f0;border-left:5px solid ${t.color};border-radius:10px;padding:12px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;"><b style="color:${t.color};font-size:15px;">${esc(t.name)}</b><span style="font-size:11px;color:#64748b;background:#f1f5f9;padding:2px 8px;border-radius:10px;font-weight:700;">${memberNames.length} TV</span></div>${leader ? `<div style="font-size:12px;color:#475569;margin-bottom:4px;">👑 <b>${esc(leader.name)}</b></div>` : ''}<div style="font-size:11px;color:#64748b;line-height:1.5;">${memberNames.map(n => esc(n)).join(', ') || '—'}</div>${t.note ? `<div style="font-size:11px;color:#94a3b8;margin-top:6px;font-style:italic;">📝 ${esc(t.note)}</div>` : ''}${canEdit()?`<div style="display:flex;gap:6px;margin-top:8px;"><button class="btn-act btn-warning btn-mini" onclick="editLaborTeam('${t.id}')">✏️</button><button class="btn-act btn-danger btn-mini" onclick="deleteLaborTeam('${t.id}')">🗑️</button></div>`:''}</div>`; }).join('')}</div>` + _limitBtn('ldTeam', _totalTeams, 'renderLaborTeamList', 'tổ');
 }
 function updateLdDutyPreview() {
   const box = document.getElementById('ldDutyTeamsPreview'); if (!box) return;
@@ -2975,7 +2915,7 @@ function renderLdPending() {
   const students = getStudents();
   const search = (document.getElementById('searchLdPending')?.value || '').toLowerCase().trim();
   let pending = getDuties().filter(d => d.status === 'pending');
-  if (search) pending = pending.filter(d => { const names = (d.memberIds||[]).map(id => students.find(s => String(s.id) === String(id))?.name || '').join(' ').toLowerCase(); return names.includes(search) || (d.task||'').toLowerCase().includes(search); });
+  if (search) pending = pending.filter(d => { const names = (d.memberIds||[]).map(id => findStudent(id)?.name || '').join(' ').toLowerCase(); return names.includes(search) || (d.task||'').toLowerCase().includes(search); });
   pending.sort((a, b) => (a.date||'').localeCompare(b.date||''));
   const countEl = document.getElementById('ldPendingCount');
   if (countEl) countEl.textContent = `(${pending.length} NV)`;
@@ -3001,7 +2941,7 @@ function renderDutyLogTable() {
   const students = getStudents();
   const keyword = (document.getElementById('searchDutyLog')?.value || '').toLowerCase().trim();
   let sorted = getDuties().filter(d => d.status !== 'pending').sort((a, b) => (b.date||'').localeCompare(a.date||''));
-    if (keyword) sorted = sorted.filter(d => { const names = (d.memberIds||[]).map(id => students.find(s => String(s.id) === String(id))?.name || '').join(' ').toLowerCase(); return names.includes(keyword) || (d.date||'').includes(keyword) || (d.task||'').toLowerCase().includes(keyword); });
+    if (keyword) sorted = sorted.filter(d => { const names = (d.memberIds||[]).map(id => findStudent(id)?.name || '').join(' ').toLowerCase(); return names.includes(keyword) || (d.date||'').includes(keyword) || (d.task||'').toLowerCase().includes(keyword); });
   const statusLabels = { done: '<span class="badge badge-paid">✅ Tốt</span>', late: '<span class="badge badge-late">⚠️ Muộn</span>', missed: '<span class="badge badge-pending">❌ Bỏ</span>', partial: '<span class="badge badge-perm">🟡 Chưa đủ</span>' };
   const _totalHis = sorted.length;
   sorted = _limit('ldHistory', sorted);
@@ -3081,7 +3021,7 @@ function renderPunishActive() {
   let all = getPunishments().slice();
 
   if (search) all = all.filter(p => {
-    const st = students.find(s => String(s.id) === String(p.stId));
+    const st = findStudent(p.stId);
     return (st && st.name.toLowerCase().includes(search)) || (p.reason || '').toLowerCase().includes(search);
   });
   if (ptDeadlineFilter !== 'all') all = all.filter(p => getPtDeadlineBucket(p) === ptDeadlineFilter);
@@ -3140,7 +3080,7 @@ function renderPunishActive() {
         <h5 style="color:#166534;font-size:12px;text-transform:uppercase;margin:0 0 8px;">✅ Đã Hoàn Thành (${doneItems.length} HS)</h5>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;">
           ${doneShown.map(p => {
-            const st = students.find(s => String(s.id) === String(p.stId));
+            const st = findStudent(p.stId);
             const idx = students.indexOf(st) + 1;
             const hasDays = p.days && p.days.length;
             const doneCnt = hasDays ? p.days.filter(d => d.done).length : 0;
@@ -3193,7 +3133,7 @@ function renderPunishActive() {
 /* ═══════════ RENDER 1 ITEM PHẠT (hỗ trợ nhiều buổi) ═══════════ */
 function renderPunishItem(p, group, groupStats) {
   const students = getStudents();
-  const st = students.find(s => String(s.id) === String(p.stId));
+  const st = findStudent(p.stId);
   const idx = students.indexOf(st) + 1;
   const isMultiDay = !!(p.days && p.days.length);
   const P_DOW_LOCAL = ['CN','T2','T3','T4','T5','T6','T7'];
@@ -3349,238 +3289,6 @@ function renderPunishStatsByStudent() {
   box.innerHTML = `<div style="overflow-x:auto;padding:10px 0;"><div style="display:flex;align-items:flex-end;gap:8px;min-height:220px;padding:20px 10px 30px;border-bottom:2px solid #e2e8f0;min-width:${displayArr.length * 70}px;">${displayArr.map(x => { const height = (x.total / maxTotal) * 180; const activeH = (x.active / maxTotal) * 180; const doneH = (x.done / maxTotal) * 180; const medal = arr.indexOf(x) === 0 ? '🥇' : arr.indexOf(x) === 1 ? '🥈' : arr.indexOf(x) === 2 ? '🥉' : ''; return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;width:60px;"><div style="font-size:12px;font-weight:bold;color:#1e3a8a;height:18px;">${x.total}</div><div style="width:36px;height:${height}px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.1);">${x.done > 0 ? `<div style="height:${doneH}px;background:linear-gradient(180deg,#10b981,#059669);"></div>` : ''}${x.active > 0 ? `<div style="height:${activeH}px;background:linear-gradient(180deg,#ef4444,#dc2626);"></div>` : ''}</div><div style="font-size:10px;font-weight:600;color:#475569;text-align:center;line-height:1.2;max-width:60px;height:28px;overflow:hidden;">${medal ? medal + ' ' : ''}${x.idx}. ${esc(x.name.length > 12 ? x.name.slice(0,12)+'…' : x.name)}</div></div>`; }).join('')}</div></div><div style="display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:12px;flex-wrap:wrap;"><div><span style="display:inline-block;width:12px;height:12px;background:#ef4444;border-radius:2px;vertical-align:middle;margin-right:4px;"></span> Đang phạt</div><div><span style="display:inline-block;width:12px;height:12px;background:#10b981;border-radius:2px;vertical-align:middle;margin-right:4px;"></span> Đã xong</div><div style="color:#64748b;">Tổng: <b>${punishments.length}</b> phiếu</div></div>`;
 }
 function renderAllPunish() { renderPunishStats(); renderPunishStudentSelector(); renderPunishActive(); renderPunishStatsByStudent(); }
-
-/* ═══════════ NGƯỜI ĐƯỢC CHỌN ═══════════ */
-function getWWParticipants() { return [...document.querySelectorAll('input[name="wwChk"]:checked')].map(c => getStudents().find(s => String(s.id) === String(c.value))).filter(Boolean); }
-function updateWWCount() { const n = getWWParticipants().length; const el = document.getElementById('wwCount'); if (el) el.textContent = n ? `✅ Đã chọn ${n} người` : '⚠️ Chưa chọn ai'; }
-function randomPickParticipants(n) {
-  document.querySelectorAll('input[name="wwChk"]').forEach(c => c.checked = false);
-  const all = [...document.querySelectorAll('input[name="wwChk"]')];
-  all.sort(() => Math.random() - 0.5).slice(0, n).forEach(c => c.checked = true);
-  updateWWCount();
-}
-function initRandom() {
-  if (!currentClass) return;
-  renderWwChecklist();
-  renderWWHistory();
-}
-function renderWwChecklist() {
-  const box = document.getElementById('wwChk'); if (!box) return;
-  const checkedIds = new Set([...document.querySelectorAll('input[name="wwChk"]:checked')].map(c => c.value));
-  box.innerHTML = getStudents().map((s, i) => `<label class="checkbox-item"><input type="checkbox" name="wwChk" value="${s.id}" ${checkedIds.has(String(s.id))?'checked':''} onchange="updateWWCount()"> ${i+1}. ${esc(s.name)}</label>`).join('') || '<span style="color:#94a3b8;">Chưa có HS</span>';
-  if (checkedIds.size === 0 && getStudents().length > 0) document.querySelectorAll('input[name="wwChk"]').forEach(cb => cb.checked = true);
-  updateWWCount();
-}
-let currentWwWinner = null;
-
-function spinRandom() {
-  if (wwSpinning) return;
-  const parts = getWWParticipants();
-  if (parts.length < 2) { toast('⚠️ Cần ít nhất 2 người!', '#ef4444'); return; }
-  wwSpinning = true;
-  const display = document.getElementById('wwDisplay');
-  const startBtn = document.getElementById('wwStart');
-  startBtn.disabled = true;
-  const winner = parts[Math.floor(Math.random() * parts.length)];
-  currentWwWinner = winner;
-  let count = 0;
-  const maxCount = 25 + Math.floor(Math.random() * 15);
-  display.classList.add('spinning');
-  const interval = setInterval(() => {
-    const rand = parts[Math.floor(Math.random() * parts.length)];
-    display.textContent = rand.name;
-    display.style.color = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
-    count++;
-    if (count >= maxCount) {
-      clearInterval(interval);
-      display.classList.remove('spinning');
-      display.classList.add('winner');
-      display.innerHTML = `<span class="ww-edit-badge">✏️</span>🎉 ${esc(winner.name)} 🎉`;
-      display.style.color = '#6d28d9';
-      // Lưu lịch sử
-      if (!currentClass.randomHistory) currentClass.randomHistory = [];
-      currentClass.randomHistory.unshift({ id: uid(), stId: winner.id, name: winner.name, at: new Date().toISOString(), total: parts.length });
-      if (currentClass.randomHistory.length > 30) currentClass.randomHistory = currentClass.randomHistory.slice(0, 30);
-      // Xóa tên nếu được tick
-      if (document.getElementById('wwRemoveWinner').checked) {
-        const cb = [...document.querySelectorAll('input[name="wwChk"]')].find(c => String(c.value) === String(winner.id));
-        if (cb) { cb.checked = false; updateWWCount(); }
-      }
-      saveData();
-      wwSpinning = false;
-      startBtn.disabled = false;
-      document.getElementById('wwUndoBtn').style.display = 'inline-flex';
-      setTimeout(() => display.classList.remove('winner'), 2500);
-      toast('🎉 ' + winner.name, '#E84393');
-      setTimeout(() => { if (display.textContent.includes(winner.name)) { display.innerHTML = `<span class="ww-edit-badge">✏️</span>${esc(winner.name)}`; } }, 2500);
-    }
-  }, 70);
-}
-
-function editWwDisplay() {
-  if (!currentWwWinner && !getRandomHistory().length) { toast('⚠️ Chưa có ai được chọn!', '#ef4444'); return; }
-  const target = currentWwWinner || (getRandomHistory().length ? { id: getRandomHistory()[0].stId, name: getRandomHistory()[0].name } : null);
-  if (!target) return;
-  const newName = prompt('Sửa tên người được chọn:', target.name);
-  if (newName === null) return;
-  if (!newName.trim()) { toast('⚠️ Tên không được trống!', '#ef4444'); return; }
-  // Cập nhật lịch sử
-  const hist = getRandomHistory();
-  if (hist.length && hist[0].stId === target.id) { hist[0].name = newName.trim(); }
-  // Nếu có HS tương ứng, cho phép sửa tên HS luôn?
-  const st = getStudents().find(s => String(s.id) === String(target.id));
-  if (st && canEdit()) {
-    const alsoStudent = confirm(`Sửa tên HS "${st.name}" thành "${newName.trim()}" luôn?`);
-    if (alsoStudent) { st.name = newName.trim(); }
-  }
-  currentWwWinner = { id: target.id, name: newName.trim() };
-  document.getElementById('wwDisplay').innerHTML = `<span class="ww-edit-badge">✏️</span>🎉 ${esc(newName.trim())} 🎉`;
-  saveData();
-  toast('✏️ Đã sửa!', '#10b981');
-}
-
-function editWwFsName() {
-  const disp = document.getElementById('wwFsName');
-  const cur = disp.textContent.replace(/🎉/g, '').trim();
-  if (!cur || cur === '?' || cur === 'ĐANG CHỌN...') { toast('⚠️ Chưa có ai!', '#ef4444'); return; }
-  const newName = prompt('Sửa tên người được chọn (toàn màn hình):', cur);
-  if (newName === null) return;
-  if (!newName.trim()) return;
-  disp.textContent = '🎉 ' + newName.trim() + ' 🎉';
-  if (currentWwWinner) currentWwWinner.name = newName.trim();
-  const hist = getRandomHistory();
-  if (hist.length && currentWwWinner && String(hist[0].stId) === String(currentWwWinner.id)) hist[0].name = newName.trim();
-  saveData();
-  toast('✏️ Đã sửa!', '#10b981');
-}
-
-function undoLastPick() {
-  if (!canEdit()) { toast('⚠️ Không có quyền!', '#ef4444'); return; }
-  const hist = getRandomHistory();
-  if (!hist.length) { toast('⚠️ Chưa có lịch sử!', '#ef4444'); return; }
-  const last = hist[0];
-  if (!confirm(`Hoàn tác lần chọn cuối "${last.name}"?`)) return;
-  hist.shift();
-  if (!currentClass.randomHistory) currentClass.randomHistory = hist;
-  else currentClass.randomHistory = hist;
-  // Xóa hiển thị
-  document.getElementById('wwDisplay').innerHTML = `<span class="ww-edit-badge">✏️</span>?`;
-  document.getElementById('wwDisplay').classList.remove('winner');
-  document.getElementById('wwUndoBtn').style.display = 'none';
-  currentWwWinner = null;
-  saveData();
-  toast('↩️ Đã hoàn tác!', '#f59e0b');
-}
-
-function renderWWHistory() {
-  const box = document.getElementById('wwHistory'); if (!box) return;
-  const history = getRandomHistory();
-  if (!history.length) { box.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:14px;font-size:12px">Chưa có lịch sử</p>'; return; }
-  box.innerHTML = history.map(h => {
-    const d = new Date(h.at);
-    return `<div style="padding:10px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;font-size:12px;gap:8px;flex-wrap:wrap;align-items:center;">
-      <span style="flex:1;min-width:120px;"><b>🏆 ${esc(h.name)}</b></span>
-      <span style="color:#94a3b8;font-size:11px;">${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} • ${h.total} người</span>
-      ${canEdit() ? `<div style="display:flex;gap:3px;">
-        <button class="btn-act btn-teal btn-mini" onclick="editHistoryName('${h.id}')" title="Sửa tên">✏️</button>
-        <button class="btn-act btn-danger btn-mini" onclick="deleteHistory('${h.id}')" title="Xóa">🗑️</button>
-      </div>` : ''}
-    </div>`;
-  }).join('');
-}
-
-function editHistoryName(histId) {
-  if (!canEdit()) return;
-  const hist = getRandomHistory();
-  const entry = hist.find(h => String(h.id) === String(histId));
-  if (!entry) return;
-  const newName = prompt('Sửa tên:', entry.name);
-  if (newName === null) return;
-  if (!newName.trim()) return;
-  entry.name = newName.trim();
-  const st = getStudents().find(s => String(s.id) === String(entry.stId));
-  if (st && confirm(`Sửa tên HS "${st.name}" thành "${newName.trim()}" luôn?`)) st.name = newName.trim();
-  if (currentWwWinner && String(currentWwWinner.id) === String(entry.stId)) currentWwWinner.name = newName.trim();
-  saveData(); toast('✏️ Đã sửa!', '#10b981');
-}
-
-function deleteHistory(histId) {
-  if (!canEdit()) return;
-  if (!confirm('Xóa mục lịch sử này?')) return;
-  currentClass.randomHistory = getRandomHistory().filter(h => String(h.id) !== String(histId));
-  saveData(); toast('🗑️ Đã xóa!');
-}
-
-function clearRandomHistory() {
-  if (!canEdit()) return;
-  if (!confirm('Xóa toàn bộ lịch sử?')) return;
-  currentClass.randomHistory = [];
-  saveData(); toast('🗑️ Đã xóa!');
-}
-
-/* FULLSCREEN RANDOM */
-function openFullscreenRandom() {
-  const fs = document.getElementById('wwFullscreen');
-  fs.classList.add('active');
-  updateFsInfo();
-  const disp = document.getElementById('wwFsName');
-  disp.textContent = '?';
-  disp.classList.remove('winner', 'spinning');
-  document.getElementById('wwFsStart').disabled = false;
-  document.getElementById('wwFsStart').textContent = '▶ BẮT ĐẦU';
-}
-function closeFullscreenRandom() { document.getElementById('wwFullscreen').classList.remove('active'); }
-function updateFsInfo() { const parts = getWWParticipants(); document.getElementById('wwFsInfo').textContent = parts.length ? `📊 ${parts.length} người tham gia` : '⚠️ Chưa chọn người tham gia'; }
-function spinRandomFullscreen() {
-  const fsBtn = document.getElementById('wwFsStart');
-  if (fsBtn.disabled) return;
-  const parts = getWWParticipants();
-  if (parts.length < 2) { toast('⚠️ Cần ít nhất 2 người!', '#ef4444'); return; }
-  fsBtn.disabled = true;
-  fsBtn.textContent = '⏳ ĐANG CHỌN...';
-  const disp = document.getElementById('wwFsName');
-  disp.classList.remove('winner');
-  disp.classList.add('spinning');
-  const winner = parts[Math.floor(Math.random() * parts.length)];
-  currentWwWinner = winner;
-  let count = 0;
-  const maxCount = 30 + Math.floor(Math.random() * 15);
-  const interval = setInterval(() => {
-    const rand = parts[Math.floor(Math.random() * parts.length)];
-    disp.textContent = rand.name;
-    count++;
-    if (count >= maxCount) {
-      clearInterval(interval);
-      disp.textContent = '🎉 ' + winner.name + ' 🎉';
-      disp.classList.remove('spinning');
-      disp.classList.add('winner');
-      // Lưu lịch sử
-      if (!currentClass.randomHistory) currentClass.randomHistory = [];
-      currentClass.randomHistory.unshift({ id: uid(), stId: winner.id, name: winner.name, at: new Date().toISOString(), total: parts.length });
-      if (currentClass.randomHistory.length > 30) currentClass.randomHistory = currentClass.randomHistory.slice(0, 30);
-      if (document.getElementById('wwRemoveWinner').checked) {
-        const cb = [...document.querySelectorAll('input[name="wwChk"]')].find(c => String(c.value) === String(winner.id));
-        if (cb) { cb.checked = false; updateWWCount(); }
-      }
-      saveData();
-      fsBtn.disabled = false;
-      fsBtn.textContent = '▶ CHỌN LẠI';
-      fireConfetti();
-      toast('🎉 ' + winner.name, '#E84393');
-    }
-  }, 70);
-}
-function fireConfetti() {
-  const colors = ['#FFD700','#E84393','#6C5CE7','#4ADEDE','#FF6B6B','#10b981'];
-  const fs = document.getElementById('wwFullscreen');
-  for (let i = 0; i < 80; i++) {
-    const c = document.createElement('div');
-    c.className = 'confetti-piece';
-    c.style.cssText = `background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}%;top:-20px;border-radius:${Math.random()>0.5?'50%':'2px'};animation-duration:${2+Math.random()*2}s`;
-    fs.appendChild(c);
-    setTimeout(() => c.remove(), 4500);
-  }
-}
 
 /* ═══════════ THÙNG RÁC ═══════════ */
 function renderTrashList() {
@@ -4378,7 +4086,7 @@ function showTab(id, btn) {
     if (id === 'thongke') renderCcViolationChart();
   if (id === 'phat') renderAllPunish();
   if (id === 'laodong') renderAllLabor();
-  if (id === 'random') initRandom();
+  if (id === 'random') { rndWire(); renderRandomPicker(); renderRandomHistory(); }
   if (id === 'thuchi') { renderCollectList(); renderCollectStats(); renderExpenseTable(); }
   if (id === 'thungrac') renderTrashList();
     if (id === 'baocao') {
@@ -4474,7 +4182,7 @@ async function syncToCloud() {
 
 /* ═══════════ BACKUP ═══════════ */
 function exportJSONData() {
-  const data = { version: 10, exportedAt: new Date().toISOString(), classId: currentClass.id, className: currentClass.config?.className, students: getStudents(), exps: getExps(), logs: getLogs(), scores: getScores(), collects: getCollects(), punishments: getPunishments(), teams: getTeams(), duties: getDuties(), randomHistory: getRandomHistory(), customCCTypes: currentClass.customCCTypes || {} };
+  const data = { version: 10, exportedAt: new Date().toISOString(), classId: currentClass.id, className: currentClass.config?.className, students: getStudents(), exps: getExps(), logs: getLogs(), scores: getScores(), collects: getCollects(), punishments: getPunishments(), teams: getTeams(), duties: getDuties(), randomHistory: getRandomHistory(), customCCTypes: currentClass.customCCTypes || {}, otherIncomes: getOtherIncomes() };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -4483,7 +4191,7 @@ function exportJSONData() {
   toast('📥 Đã tải!', '#10b981');
 }
 async function copyBackupToClipboard() {
-  const data = { version: 10, students: getStudents(), exps: getExps(), logs: getLogs(), scores: getScores(), collects: getCollects(), punishments: getPunishments(), teams: getTeams(), duties: getDuties(), randomHistory: getRandomHistory(), customCCTypes: currentClass.customCCTypes || {} };
+  const data = { version: 10, students: getStudents(), exps: getExps(), logs: getLogs(), scores: getScores(), collects: getCollects(), punishments: getPunishments(), teams: getTeams(), duties: getDuties(), randomHistory: getRandomHistory(), customCCTypes: currentClass.customCCTypes || {}, otherIncomes: getOtherIncomes() };
   try { await navigator.clipboard.writeText(JSON.stringify(data)); toast('📋 Đã copy!', '#f59e0b'); } catch (e) { alert('❌ Không copy được.'); }
 }
 function importJSONData(event) {
@@ -4494,7 +4202,7 @@ function importJSONData(event) {
     try {
       const data = JSON.parse(e.target.result);
       if (!confirm('Thay thế dữ liệu hiện tại?')) { event.target.value = ''; return; }
-      ['students','exps','logs','scores','collects','punishments','teams','duties','randomHistory'].forEach(k => { if (data[k]) currentClass[k] = data[k]; });
+      ['students','exps','logs','scores','collects','punishments','teams','duties','randomHistory','otherIncomes'].forEach(k => { if (data[k]) currentClass[k] = data[k]; });
       if (data.customCCTypes) currentClass.customCCTypes = data.customCCTypes;
       saveData(); toast('🎉 Đã khôi phục!', '#10b981');
     } catch (err) { toast('❌ File lỗi!', '#ef4444'); }
@@ -4506,7 +4214,7 @@ function resetAll() {
   if (!isOwner()) { toast('⚠️ Chỉ Super Admin!', '#ef4444'); return; }
   if (!confirm('⚠️ XÓA TOÀN BỘ? Không hoàn tác!')) return;
   if (!confirm('XÁC NHẬN LẦN CUỐI?')) return;
-  ['students','exps','logs','scores','collects','punishments','trash','teams','duties','randomHistory'].forEach(k => { currentClass[k] = []; });
+  ['students','exps','logs','scores','collects','punishments','trash','teams','duties','randomHistory','otherIncomes'].forEach(k => { currentClass[k] = []; });
   saveData(); toast('🧹 Đã reset!', '#ef4444');
 }
 
@@ -4837,7 +4545,7 @@ function buildViolationTableHTML() {
 
   // ✅ Sort theo ĐIỂM VP giảm dần — dùng CHUNG getVpWeight() với tab Thống kê
   const ranking = Object.entries(byStudent).map(([stId, data]) => {
-    const st = students.find(s => String(s.id) === String(stId));
+    const st = findStudent(stId);
     if (!st) return null;
     const vpScore = Math.round(data._logs.reduce((s, l) => s + getVpWeight(l.type), 0) * 100) / 100;
     return { st, ...data, _vpScore: vpScore };
@@ -4914,7 +4622,7 @@ function buildSpecialCasesHTML() {
     return '<p class="rp-indent2" style="font-style:italic;color:#64748b">Không có trường hợp đặc biệt nào.</p>';
   }
   const rows = specialLogs.map((l, i) => {
-    const st = students.find(s => String(s.id) === String(l.stId));
+    const st = findStudent(l.stId);
     const idx = st ? students.indexOf(st) + 1 : '';
     return `<tr>
       <td class="center">${i+1}</td>
@@ -4930,7 +4638,7 @@ function buildSpecialCasesHTML() {
     byStudent[l.stId].count++;
   });
   const summaryByStudent = Object.entries(byStudent).map(([stId, d]) => {
-    const st = students.find(s => String(s.id) === String(stId));
+    const st = findStudent(stId);
     return st ? { name: st.name, count: d.count } : null;
   }).filter(Boolean).sort((a,b) => b.count - a.count);
 
@@ -5300,7 +5008,7 @@ Tồn quỹ hiện tại: <b>${balance.toLocaleString('vi-VN')} đ</b>.
 /* ---------- BÁO CÁO RIÊNG: PHIẾU CÁ NHÂN ---------- */
 function rpIndividual(stId) {
   const students = getStudents();
-  const st = students.find(s => String(s.id) === String(stId));
+  const st = findStudent(stId);
   if (!st) return '';
   const idx = students.indexOf(st) + 1;
   const stLogs = getLogs().filter(l => String(l.stId) === String(stId)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
@@ -5922,7 +5630,7 @@ function buildExcelSheet(kind) {
     logs.filter(l => l.type === 'dac_biet')
       .sort((a,b) => (b.date||'').localeCompare(a.date||''))
       .forEach((l, i) => {
-        const st = students.find(s => String(s.id) === String(l.stId));
+        const st = findStudent(l.stId);
         aoa.push([i+1, l.date, st ? st.name : '(Đã xóa)', l.note || '']);
       });
     return { name: 'Đặc Biệt', ws: XLSX.utils.aoa_to_sheet(aoa) };
@@ -6008,7 +5716,7 @@ return { name: 'Thu Chi', ws: XLSX.utils.aoa_to_sheet(aoa) };
     if (!indiIds.length) return null;
     const rows = [];
     indiIds.forEach(stId => {
-      const st = students.find(s => String(s.id) === String(stId));
+      const st = findStudent(stId);
       if (!st) return;
       const stScores = scores.filter(s => String(s.stId) === String(stId));
       const stLogs = logs.filter(l => String(l.stId) === String(stId));
@@ -6154,7 +5862,7 @@ setTimeout(() => {
 }, 3000);
 console.log('%c✅ App v10.0 — Merged (voice + linked tabs + new random)', 'color:#10b981;font-size:16px;font-weight:bold;');
 /* ══════════════════════════════════════════════════════════════════════════
-   v10.1-10.3 — THU KHÁC + CHỌN TỪ VI PHẠM + GRID SPIN
+   THU KHÁC
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ─── Helpers ─── */
@@ -6166,455 +5874,1373 @@ function _vSave(){ try{ if(typeof saveData==='function') saveData(); }catch(_){}
 function _vEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function _vFmt(n){ n=Number(n)||0; try{ return n.toLocaleString('vi-VN')+'đ'; }catch(_){ return n+'đ'; } }
 function _vParseVnd(s){ const d=String(s==null?'':s).replace(/[^\d]/g,''); return d?parseFloat(d):0; }
-function _vState(){ try{ if(typeof state!=='undefined'&&state) return state; }catch(_){}
-  if(window.state&&typeof window.state==='object') return window.state; return {}; }
-function _vFindArr(keys, shapeFn){
-  const s=_vState(); if(!s) return [];
-  for(const k of keys) if(Array.isArray(s[k])&&s[k].length) return s[k];
-  for(const v of Object.values(s)){
-    if(Array.isArray(v)&&v.length&&v[0]&&typeof v[0]==='object'&&shapeFn(v[0])) return v;
-  }
-  return [];
-}
 
 /* ═══════════════════════════════════════════════════════════════════════
    1) THU KHÁC
    ═══════════════════════════════════════════════════════════════════════ */
-const OI_KEY='ql_v10_otherIncomes';
-const OI_SRC={gvcn:'👩‍🏫 GVCN hoàn trả',thidua:'🏆 Thưởng thi đua',ungho:'🤝 Ủng hộ',hoan:'↩️ Hoàn tiền',khac:'📌 Khác'};
-function _oiLoad(){ try{ const a=JSON.parse(localStorage.getItem(OI_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(_){ return []; } }
-function _oiSave(a){ try{ localStorage.setItem(OI_KEY,JSON.stringify(a||[])); }catch(_){} }
-function getOtherIncomeTotal(){ return _oiLoad().reduce((s,x)=>s+(Number(x.amount)||0),0); }
+/* ═══════════ THU KHÁC — lưu trong lớp (đồng bộ cloud + sao lưu) ═══════════ */
+const OI_SRC = {gvcn:'👩‍🏫 GVCN hoàn trả',thidua:'🏆 Thưởng thi đua',ungho:'🤝 Ủng hộ',hoan:'↩️ Hoàn tiền',khac:'📌 Khác'};
+function getOtherIncomes(){ return currentClass?.otherIncomes || []; }
+function getOtherIncomeTotal(){ return getOtherIncomes().reduce((s,x)=>s+(Number(x.amount)||0),0); }
+
+/* Dữ liệu thu khác bản cũ (lưu trong trình duyệt) → chuyển vào lớp một lần */
+function migrateLocalOtherIncomes(){
+  if(!currentClass) return;
+  let old=[]; try{ old=JSON.parse(localStorage.getItem('ql_v10_otherIncomes')||'[]'); }catch(_){}
+  if(!Array.isArray(old)||!old.length) return;
+  if(!canEdit()) return;               // chỉ xóa bản cũ khi đã chuyển được vào lớp
+  currentClass.otherIncomes=[...getOtherIncomes(), ...old];
+  localStorage.removeItem('ql_v10_otherIncomes');
+  syncToCloud();
+}
 
 function addOtherIncome(){
-  if(!_vCanEdit()){ _vToast('🔒 Không có quyền','#ef4444'); return; }
-  const nameEl=document.getElementById('oiName'), amtEl=document.getElementById('oiAmount');
-  const dateEl=document.getElementById('oiDate'), srcEl=document.getElementById('oiSource'), noteEl=document.getElementById('oiNote');
-  const name=(nameEl?.value||'').trim();
-  const amount=parseFloat(amtEl?.value||'0');
-  const date=dateEl?.value||'';
-  const source=srcEl?.value||'khac';
-  const note=(noteEl?.value||'').trim();
-  if(!name){ _vToast('⚠️ Nhập nội dung','#ef4444'); return; }
-  if(!amount||amount<=0){ _vToast('⚠️ Số tiền > 0','#ef4444'); return; }
-  if(!date){ _vToast('⚠️ Chọn ngày','#ef4444'); return; }
-  const arr=_oiLoad();
-  arr.push({id:'oi_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),name,amount,date,source,note,createdAt:new Date().toISOString()});
-  _oiSave(arr);
-  if(nameEl) nameEl.value=''; if(amtEl) amtEl.value=''; if(noteEl) noteEl.value='';
-  renderOtherIncomeList(); updateOtherIncomeDisplay();
-  _vToast('✅ Đã thêm thu khác','#10b981');
+  if(!canEdit()){ toast('🔒 Không có quyền','#ef4444'); return; }
+  const name=(document.getElementById('oiName')?.value||'').trim();
+  const amount=parseFloat(document.getElementById('oiAmount')?.value||'0');
+  const date=document.getElementById('oiDate')?.value||'';
+  const source=document.getElementById('oiSource')?.value||'khac';
+  const note=(document.getElementById('oiNote')?.value||'').trim();
+  if(!name) return toast('⚠️ Nhập nội dung','#ef4444');
+  if(!(amount>0)) return toast('⚠️ Số tiền > 0','#ef4444');
+  if(!date) return toast('⚠️ Chọn ngày','#ef4444');
+  currentClass.otherIncomes=[...getOtherIncomes(), {id:uid(), name, amount, date, source, note, createdAt:new Date().toISOString()}];
+  ['oiName','oiAmount','oiNote'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  saveData();
+  toast('✅ Đã thêm thu khác','#10b981');
 }
+
 function deleteOtherIncome(id){
-  if(!_vCanEdit()){ _vToast('🔒 Không có quyền','#ef4444'); return; }
+  if(!canEdit()){ toast('🔒 Không có quyền','#ef4444'); return; }
   if(!confirm('Xóa khoản thu khác này?')) return;
-  const arr=_oiLoad(); const i=arr.findIndex(x=>x.id===id);
-  if(i<0) return;
-  arr.splice(i,1); _oiSave(arr);
-  renderOtherIncomeList(); updateOtherIncomeDisplay();
-  _vToast('🗑️ Đã xóa','#f59e0b');
+  currentClass.otherIncomes=getOtherIncomes().filter(x=>String(x.id)!==String(id));
+  saveData();
+  toast('🗑️ Đã xóa','#f59e0b');
 }
-function renderOtherIncomeList(){
-  const box=document.getElementById('otherIncomeList'); if(!box) return;
-  const arr=_oiLoad();
-  if(!arr.length){ box.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:12px;padding:8px;font-style:italic;">Chưa có khoản thu khác nào</div>'; return; }
-  const sorted=[...arr].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-  box.innerHTML=sorted.map(it=>{
-    const src=OI_SRC[it.source]||it.source;
+
+  /* ═══ SỬA THU KHÁC ═══ */
+function openEditOtherIncome(id) {
+  if (!canEdit()) { toast('🔒 Không có quyền','#ef4444'); return; }
+  const item = getOtherIncomes().find(x => String(x.id) === String(id));
+  if (!item) return;
+  document.getElementById('editOiId').value = item.id;
+  document.getElementById('editOiName').value = item.name || '';
+  document.getElementById('editOiAmount').value = item.amount || 0;
+  document.getElementById('editOiDate').value = item.date || todayStr();
+  document.getElementById('editOiSource').value = item.source || 'khac';
+  document.getElementById('editOiNote').value = item.note || '';
+  document.getElementById('editOtherIncomeModal').classList.add('active');
+}
+function closeEditOtherIncome() {
+  document.getElementById('editOtherIncomeModal').classList.remove('active');
+}
+function saveEditOtherIncome() {
+  if (!canEdit()) return;
+  const item = getOtherIncomes().find(x => String(x.id) === String(document.getElementById('editOiId').value));
+  if (!item) return;
+  const name = (document.getElementById('editOiName').value || '').trim();
+  const amount = parseFloat(document.getElementById('editOiAmount').value || '0');
+  const date = document.getElementById('editOiDate').value || '';
+  const source = document.getElementById('editOiSource').value || 'khac';
+  const note = (document.getElementById('editOiNote').value || '').trim();
+  if (!name) return toast('⚠️ Nhập nội dung','#ef4444');
+  if (!(amount > 0)) return toast('⚠️ Số tiền > 0','#ef4444');
+  if (!date) return toast('⚠️ Chọn ngày','#ef4444');
+  item.name = name; item.amount = amount; item.date = date;
+  item.source = source; item.note = note;
+  item.updatedAt = new Date().toISOString();
+  saveData(); closeEditOtherIncome(); renderOtherIncomeList();
+  toast('✏️ Đã cập nhật thu khác!','#10b981');
+}
+
+/* ═══ BÀN GIAO THU KHÁC (dùng chung handoverModal) ═══ */
+function openHandoverOther(otherId) {
+  if (!canEdit()) return;
+  const item = getOtherIncomes().find(x => String(x.id) === String(otherId));
+  if (!item) return;
+  const totalH = (item.handovers || []).reduce((a,h)=>a + (Number(h.amount)||0), 0);
+  const balance = (Number(item.amount)||0) - totalH;
+  document.getElementById('hoCollectId').value = item.id;
+  const tt = document.getElementById('hoTargetType'); if (tt) tt.value = 'other';
+  document.getElementById('hoAmount').value = balance > 0 ? balance : 0;
+  document.getElementById('hoTo').value = '';
+  document.getElementById('hoDate').value = todayStr();
+  document.getElementById('hoNote').value = '';
+  document.getElementById('handoverModal').classList.add('active');
+}
+
+  function renderOtherIncomeList(){
+  const dateEl = document.getElementById('oiDate');
+  if (dateEl && !dateEl.value) dateEl.value = todayStr();
+  const box = document.getElementById('otherIncomeList');
+  const total = getOtherIncomeTotal();
+  const line = document.getElementById('oiGrandLine');
+  if (line) line.style.display = total > 0 ? '' : 'none';
+  const tot = document.getElementById('oiGrandTotal');
+  if (tot) tot.textContent = _vFmt(total);
+  if (!box) return;
+  const arr = getOtherIncomes();
+  if (!arr.length) {
+    box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:8px;font-style:italic;">Chưa có khoản thu khác nào</div>';
+    return;
+  }
+  box.innerHTML = [...arr].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(it => {
+    const src = OI_SRC[it.source] || it.source;
+    const handovers = it.handovers || [];
+    const hoTotal   = handovers.reduce((a,h)=>a+(Number(h.amount)||0), 0);
+    const balance   = (Number(it.amount)||0) - hoTotal;
+    const hoBadge = hoTotal > 0
+      ? `<div style="margin-top:4px;font-size:11px;"><span style="background:#fef3c7;color:#92400e;border:1px solid #fbbf24;border-radius:5px;padding:1px 6px;font-weight:700;">💸 Đã BG: ${_vFmt(hoTotal)}${balance > 0 ? ` • còn ${_vFmt(balance)}` : ' • đủ'}</span></div>`
+      : '';
     return `<div class="oi-item">
-      <div class="oi-main"><div class="oi-name">${_vEsc(it.name)}</div>
-        <div class="oi-meta">📅 ${_vEsc(it.date||'—')} • ${_vEsc(src)}${it.note?' • '+_vEsc(it.note):''}</div></div>
+      <div class="oi-main">
+        <div class="oi-name">${_vEsc(it.name)}</div>
+        <div class="oi-meta">📅 ${_vEsc(it.date||'—')} • ${_vEsc(src)}${it.note?' • '+_vEsc(it.note):''}</div>
+        ${hoBadge}
+      </div>
       <div class="oi-amt">+${_vFmt(it.amount)}</div>
-      <button class="btn-act btn-danger btn-mini" onclick="deleteOtherIncome('${_vEsc(it.id)}')">🗑️</button>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
+        <button class="btn-act btn-warning btn-mini" onclick="openEditOtherIncome('${_vEsc(it.id)}')" title="Sửa">✏️</button>
+        <button class="btn-act btn-success btn-mini" onclick="openHandoverOther('${_vEsc(it.id)}')" title="Bàn giao">💸</button>
+        <button class="btn-act btn-danger btn-mini" onclick="deleteOtherIncome('${_vEsc(it.id)}')" title="Xóa">🗑️</button>
+      </div>
     </div>`;
   }).join('');
 }
-function updateOtherIncomeDisplay(){
-  const balEl=document.getElementById('colTotalBal');
-  const grandEl=document.getElementById('oiGrandTotal');
-  const grandLine=document.getElementById('oiGrandLine');
-  if(!grandEl||!grandLine) return;
-  const other=getOtherIncomeTotal();
-  if(other===0){ grandLine.style.display='none'; return; }
-  grandLine.style.display='';
-  const bal=balEl?_vParseVnd(balEl.textContent):0;
-  grandEl.textContent=_vFmt(bal+other);
-}
-function _oiSetupObserver(){
-  const balEl=document.getElementById('colTotalBal');
-  if(!balEl||balEl._oiObs) return;
-  try{ const obs=new MutationObserver(()=>updateOtherIncomeDisplay()); obs.observe(balEl,{childList:true,characterData:true,subtree:true}); balEl._oiObs=obs; }catch(_){}
+  
+
+/* ═══════════ NGƯỜI ĐƯỢC CHỌN — CHỌN HS, LỌC CHUYÊN CẦN, TỶ LỆ ═══════════ */
+const RND_BOOST = 4;
+const RND_COLORS = ['#f5b800','#00b4ff','#ff3366','#1ed760','#a855f7','#ff7b00','#00f0ff','#ff4d94','#7ce600','#8b5cf6'];
+let _rndWired = false;
+let _rndPickerClassId = null;
+let _rndSelectedIds = null;
+
+function rndLocalISO(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════
-   2) CHỌN TỪ VI PHẠM
-   ═══════════════════════════════════════════════════════════════════════ */
-let _wwViolData=[];
-function _vStudents(){ return _vFindArr(['students','hs','hocSinh','dsHs','studentList','dsHocSinh','danhSachHs'],
-  f=>(('name'in f)||('ten'in f)||('fullName'in f))&&(('id'in f)||('phone'in f)||('sdt'in f)||('sid'in f))); }
-function _vViolations(){ return _vFindArr(['ccLogs','ccRecords','ccViolations','violations','violationLogs','diemDanh','chuyenCan','attendance','ccData','viPham','dsViPham','ccList','violationList','ccEvents'],
-  f=>(('date'in f)||('day'in f)||('ngay'in f)||('createdAt'in f)||('ngayViPham'in f))&&(('studentId'in f)||('student'in f)||('sid'in f)||('student_id'in f)||('studentName'in f))&&(('type'in f)||('ccType'in f)||('typeId'in f)||('loaiViPham'in f)||('typeName'in f))); }
-function _vLogDate(l){
-  const d=String(l.date||l.day||l.ngay||l.ngayViPham||l.createdAt||'');
-  if(d.includes('T')) return d.slice(0,10);
-  const m=d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
-  return d.slice(0,10);
+function rndRangeBounds() {
+  const mode = document.getElementById('rndRange')?.value || 'all';
+  if (mode === 'custom') {
+    let from = document.getElementById('rndFrom')?.value || '';
+    let to = document.getElementById('rndTo')?.value || '';
+    if (from && to && from > to) [from, to] = [to, from];
+    return { from, to };
+  }
+  if (mode === '7' || mode === '30') {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const to = rndLocalISO(today);
+    const fromDate = new Date(today);
+    fromDate.setDate(fromDate.getDate() - Number(mode) + 1);
+    return { from: rndLocalISO(fromDate), to };
+  }
+  return { from: '', to: '' };
 }
-function _vLogSid(l){ return l.studentId||l.student||l.sid||l.student_id||l.studentID||''; }
-function _vLogSname(l){ return l.studentName||l.name||l.tenHs||''; }
-function _vLogType(l){ return l.type||l.ccType||l.typeId||l.loaiViPham||''; }
-function _vLogTypeLabel(l){
-  if(l.typeName) return l.typeName;
-  if(l.label) return l.label;
-  const sel=document.getElementById('ddType');
-  if(sel&&_vLogType(l)){ const o=[...sel.options].find(x=>x.value===_vLogType(l)); if(o) return o.textContent.trim(); }
-  return _vLogType(l)||'Vi phạm';
-}
-function _vFindCb(sid,name){
-  const box=document.getElementById('wwChk'); if(!box) return null;
-  const cbs=box.querySelectorAll('input[type="checkbox"]'); if(!cbs.length) return null;
-  for(const cb of cbs){ if(cb.value===sid||cb.value===name) return cb; for(const dv of Object.values(cb.dataset||{})) if(dv===sid||dv===name) return cb; }
-  if(name){ for(const cb of cbs){ const lbl=cb.closest('label, .checkbox-item')||cb.parentElement; if(!lbl) continue; const c=lbl.cloneNode(true); c.querySelectorAll('input').forEach(x=>x.remove()); if(c.textContent.trim()===name) return cb; } }
-  return null;
-}
-function _vIsPart(sid,name){ const cb=_vFindCb(sid,name); return !!(cb&&cb.checked); }
-function _vSetPart(sid,name,ck){ const cb=_vFindCb(sid,name); if(!cb) return false; cb.checked=ck; try{ cb.dispatchEvent(new Event('change',{bubbles:true})); }catch(_){} return true; }
 
-function loadViolationStudentsForRandom(){
-  const from=document.getElementById('wwViolFrom')?.value||'';
-  const to=document.getElementById('wwViolTo')?.value||'';
-  if(!from||!to){ _vToast('⚠️ Chọn đủ Từ ngày và Đến ngày','#ef4444'); return; }
-  if(from>to){ _vToast('⚠️ Từ ngày ≤ Đến ngày','#ef4444'); return; }
-  const logs=_vViolations();
-  if(!logs.length){ _wwViolData=[]; renderViolationStudentsForRandom(); _vToast('ℹ️ Chưa có dữ liệu vi phạm','#f59e0b'); return; }
-  const inRange=logs.filter(l=>{ const d=_vLogDate(l); return d&&d>=from&&d<=to; });
-  if(!inRange.length){ _wwViolData=[]; renderViolationStudentsForRandom(); _vToast('ℹ️ Không có vi phạm nào trong khoảng này','#f59e0b'); return; }
-  const byStu={};
-  inRange.forEach(l=>{ const sid=_vLogSid(l); if(!sid) return; (byStu[sid]=byStu[sid]||[]).push(l); });
-  const students=_vStudents();
-  _wwViolData=Object.entries(byStu).map(([sid,items])=>{
-    const st=students.find(s=>s.id===sid||s.name===sid);
-    return {studentId:sid, name:(st&&st.name)||_vLogSname(items[0])||sid, count:items.length, violations:items};
+function rndViolationCounts() {
+  const { from, to } = rndRangeBounds();
+  const counts = {};
+  getLogs().forEach(l => {
+    if (!l || l.type === 'dac_biet') return;
+    const date = String(l.date || '');
+    if (from && (!date || date < from)) return;
+    if (to && (!date || date > to)) return;
+    const sid = String(l.stId ?? '');
+    if (sid) counts[sid] = (counts[sid] || 0) + 1;
   });
-  _wwViolData.sort((a,b)=>b.count-a.count||String(a.name).localeCompare(String(b.name),'vi'));
-  renderViolationStudentsForRandom();
-  _vToast(`✅ Tìm thấy ${_wwViolData.length} HS có vi phạm`,'#10b981');
+  return counts;
 }
-function renderViolationStudentsForRandom(){
-  const box=document.getElementById('wwViolList'), sumBox=document.getElementById('wwViolSummary');
-  const search=(document.getElementById('wwViolSearch')?.value||'').toLowerCase().trim();
-  if(!box) return;
-  if(!_wwViolData.length){
-    box.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:12px;padding:10px;font-style:italic;">Chưa tải dữ liệu. Nhấn "Tải DS Vi Phạm".</div>';
-    if(sumBox) sumBox.textContent='';
+
+function rndPickerSelectedIds() {
+  const list = document.getElementById('rndPickerList');
+  if (list) {
+    const checked = [...list.querySelectorAll('input[name="rndPlayer"]:checked')]
+      .map(cb => String(cb.value));
+    _rndSelectedIds = checked;
+  }
+  return Array.isArray(_rndSelectedIds) ? _rndSelectedIds.map(String) : [];
+}
+
+function rndUpdatePickerSummary() {
+  const box = document.getElementById('rndPickerSummary');
+  if (!box) return;
+  const ids = rndPickerSelectedIds();
+  const counts = rndViolationCounts();
+  const totalViol = ids.reduce((sum, id) => sum + (counts[id] || 0), 0);
+  box.textContent = `👥 Đã chọn ${ids.length}/${getStudents().length} học sinh • ⚠️ ${totalViol} lượt vi phạm trong khoảng đã chọn`;
+}
+
+function rndPickerChanged() {
+  rndPickerSelectedIds();
+  rndUpdatePickerSummary();
+}
+
+function renderRandomPicker() {
+  const box = document.getElementById('rndPickerList');
+  if (!box) return;
+  const students = getStudents();
+  const classId = currentClass?.id || null;
+  if (_rndPickerClassId !== classId) {
+    _rndPickerClassId = classId;
+    _rndSelectedIds = students.map(st => String(st.id));
+  } else if (!Array.isArray(_rndSelectedIds)) {
+    _rndSelectedIds = students.map(st => String(st.id));
+  }
+  const validIds = new Set(students.map(st => String(st.id)));
+  _rndSelectedIds = _rndSelectedIds.filter(id => validIds.has(String(id)));
+  const selected = new Set(_rndSelectedIds.map(String));
+  const counts = rndViolationCounts();
+  const rows = students.map((st, index) => ({ st, index, viol: counts[String(st.id)] || 0 }))
+    .sort((a, b) => b.viol - a.viol || a.index - b.index);
+
+  box.innerHTML = rows.map((item, i) => `
+    <label class="checkbox-item">
+      <input type="checkbox" name="rndPlayer" value="${esc(item.st.id)}"
+        ${selected.has(String(item.st.id)) ? 'checked' : ''}
+        onchange="rndPickerChanged()">
+      <span style="flex:1;">${i + 1}. ${esc(item.st.name)}
+        <small style="color:${item.viol ? '#dc2626' : '#64748b'};margin-left:5px;">⚠️ ${item.viol} lần</small>
+      </span>
+    </label>`).join('') || '<span style="color:#94a3b8;">Chưa có học sinh trong lớp</span>';
+
+  const search = document.getElementById('rndPickSearch');
+  if (search && search.value.trim()) filterChecklist('rndPickSearch', 'rndPickerList');
+  rndUpdatePickerSummary();
+}
+
+function rndRangeChanged() {
+  const mode = document.getElementById('rndRange')?.value;
+  const custom = document.getElementById('rndCustomRange');
+  if (custom) custom.style.display = mode === 'custom' ? 'grid' : 'none';
+  renderRandomPicker();
+  const game = document.getElementById('rndGameCard');
+  if (game && game.style.display !== 'none') renderRandomFrame();
+}
+
+function rndModeChanged() {
+  const game = document.getElementById('rndGameCard');
+  if (game && game.style.display !== 'none') renderRandomFrame();
+}
+
+function rndSelectViolators() {
+  const counts = rndViolationCounts();
+  document.querySelectorAll('#rndPickerList input[name="rndPlayer"]').forEach(cb => {
+    cb.checked = (counts[String(cb.value)] || 0) > 0;
+  });
+  rndPickerChanged();
+}
+
+function rndSelectAll() {
+  document.querySelectorAll('#rndPickerList input[name="rndPlayer"]').forEach(cb => cb.checked = true);
+  rndPickerChanged();
+}
+
+function rndSelectNone() {
+  document.querySelectorAll('#rndPickerList input[name="rndPlayer"]').forEach(cb => cb.checked = false);
+  rndPickerChanged();
+}
+
+/* Chia 100 ô: mỗi người có ít nhất 1 ô, phần còn lại theo trọng số. */
+function rndBuildPlayers(ids = rndPickerSelectedIds()) {
+  const selected = new Set(ids.map(String));
+  const weighted = (document.getElementById('rndMode')?.value || 'weighted') === 'weighted';
+  const counts = rndViolationCounts();
+  const raw = getStudents().filter(st => selected.has(String(st.id))).map(st => {
+    const viol = counts[String(st.id)] || 0;
+    return { st, viol, w: weighted ? 1 + viol * RND_BOOST : 1 };
+  });
+  if (raw.length < 2 || raw.length > 100) return [];
+  const remaining = 100 - raw.length;
+  const totalWeight = raw.reduce((sum, p) => sum + p.w, 0) || 1;
+  const exact = raw.map(p => p.w / totalWeight * remaining);
+  const extra = exact.map(Math.floor);
+  let left = remaining - extra.reduce((a, b) => a + b, 0);
+  exact.map((value, i) => ({ i, remainder: value - Math.floor(value) }))
+    .sort((a, b) => b.remainder - a.remainder)
+    .slice(0, left)
+    .forEach(item => extra[item.i]++);
+  return raw.map((p, i) => ({
+    id: 's' + p.st.id,
+    stId: p.st.id,
+    name: p.st.name,
+    letter: (String(p.st.name).trim().split(/\s+/).pop() || '?').charAt(0).toUpperCase(),
+    pct: 1 + extra[i],
+    viol: p.viol,
+    color: RND_COLORS[i % RND_COLORS.length]
+  }));
+}
+
+function rndStartGame() {
+  const ids = rndPickerSelectedIds();
+  if (ids.length < 2) {
+    toast('⚠️ Cần chọn ít nhất 2 học sinh!', '#ef4444');
     return;
   }
-  const filtered=search?_wwViolData.filter(it=>it.name.toLowerCase().includes(search)):_wwViolData;
-  if(sumBox){
-    const sel=_wwViolData.filter(it=>_vIsPart(it.studentId,it.name)).length;
-    sumBox.textContent=`📊 ${_wwViolData.length} HS có vi phạm • Đã tick ${sel}`;
-  }
-  box.innerHTML=filtered.map(it=>{
-    const idx=_wwViolData.indexOf(it);
-    const checked=_vIsPart(it.studentId,it.name);
-    const violStr=it.violations.slice(0,3).map(v=>{
-      const d=_vLogDate(v).slice(5,10), t=_vLogTypeLabel(v);
-      return `${_vEsc(t)}${d?' ('+d+')':''}`;
-    }).join(' • ');
-    const more=it.count>3?` • +${it.count-3} khác`:'';
-    return `<div class="ww-viol-row ${checked?'selected':''}" onclick="toggleViolationStudent(${idx})">
-      <input type="checkbox" ${checked?'checked':''} onclick="event.stopPropagation(); toggleViolationStudent(${idx}, this.checked)">
-      <div class="wvr-main"><div class="wvr-name">${_vEsc(it.name)}</div>
-        <div class="wvr-viols">${violStr}${more}</div></div>
-      <span class="wvr-count">${it.count} VP</span>
-    </div>`;
-  }).join('')||'<div style="text-align:center;color:#94a3b8;font-size:12px;padding:10px;font-style:italic;">Không có HS khớp từ khóa</div>';
-}
-function toggleViolationStudent(idx,forceChecked){
-  const item=_wwViolData[idx]; if(!item) return;
-  const was=_vIsPart(item.studentId,item.name);
-  const nxt=(typeof forceChecked==='boolean')?forceChecked:!was;
-  _vSetPart(item.studentId,item.name,nxt);
-  _vRefreshWwCount(); renderViolationStudentsForRandom(); _ww3RenderGrid(); _vSave();
-}
-function selectAllViolationStudents(){
-  if(!_wwViolData.length){ _vToast('ℹ️ Chưa tải dữ liệu','#f59e0b'); return; }
-  _wwViolData.forEach(it=>_vSetPart(it.studentId,it.name,true));
-  _vRefreshWwCount(); renderViolationStudentsForRandom(); _ww3RenderGrid(); _vSave();
-  _vToast(`✅ Đã chọn ${_wwViolData.length} HS`,'#10b981');
-}
-function clearViolationStudents(){
-  if(!_wwViolData.length) return;
-  _wwViolData.forEach(it=>_vSetPart(it.studentId,it.name,false));
-  _vRefreshWwCount(); renderViolationStudentsForRandom(); _ww3RenderGrid(); _vSave();
-  _vToast('✖ Đã bỏ chọn tất cả','#f59e0b');
-}
-function _vRefreshWwCount(){
-  const box=document.getElementById('wwChk'), cnt=document.getElementById('wwCount');
-  if(!box||!cnt) return;
-  const n=box.querySelectorAll('input[type="checkbox"]:checked').length;
-  cnt.textContent=n>0?`Đã chọn ${n} HS`:'Chưa chọn ai';
-}
-
-/* ═══════════════════════════════════════════════════════════════════════
-   3) GRID SPIN + WEIGHTED
-   ═══════════════════════════════════════════════════════════════════════ */
-const WW_WM_KEY='ql_v10_ww_wm';
-const WW_H_KEY='ql_v10_ww_h';
-let _wwSpinning=false;
-
-function _isWm(){ try{ return localStorage.getItem(WW_WM_KEY)==='1'; }catch(_){ return false; } }
-function _setWm(v){ try{ localStorage.setItem(WW_WM_KEY,v?'1':'0'); }catch(_){} }
-function toggleWwWeightedMode(checked){
-  _setWm(checked);
-  _ww3RenderGrid();
-  _vToast(checked?'⚖️ Đã bật chọn có trọng số':'⚖️ Đã tắt — mọi HS đều nhau','#8b5cf6');
-}
-function _getParticipants(){
-  const cbs=[...document.querySelectorAll('#wwChk input[type="checkbox"]:checked')];
-  if(!cbs.length) return [];
-  const violations=_vViolations();
-  const wm=_isWm();
-  const from=document.getElementById('wwViolFrom')?.value||'';
-  const to=document.getElementById('wwViolTo')?.value||'';
-  const useRange=!!(from&&to);
-  const counts={};
-  violations.forEach(l=>{
-    const sid=_vLogSid(l); if(!sid) return;
-    if(useRange){ const d=_vLogDate(l); if(!d||d<from||d>to) return; }
-    counts[sid]=(counts[sid]||0)+1;
-  });
-  return cbs.map(cb=>{
-    const id=cb.value||cb.dataset.sid||cb.dataset.id||cb.dataset.studentId||'';
-    const lbl=cb.closest('label, .checkbox-item')||cb.parentElement;
-    let name='';
-    if(lbl){ const c=lbl.cloneNode(true); c.querySelectorAll('input').forEach(x=>x.remove()); name=c.textContent.trim(); }
-    const viol=counts[id]||counts[name]||0;
-    return {cb, id, name, viol, weight: wm?(1+viol):1};
-  });
-}
-function _pickWeighted(ps){
-  const total=ps.reduce((s,p)=>s+p.weight,0);
-  if(total<=0) return ps[0];
-  let r=Math.random()*total;
-  for(const p of ps){ r-=p.weight; if(r<=0) return p; }
-  return ps[ps.length-1];
-}
-function _getTier(pct,avgPct){
-  if(!avgPct||avgPct<=0) return 'normal';
-  const r=pct/avgPct;
-  return r>=1.8?'hot':r>=1.15?'warm':'normal';
-}
-function _ww3RenderGrid(){
-  const grid=document.getElementById('wwGrid'); if(!grid) return;
-  const ps=_getParticipants();
-  const lg=document.getElementById('wwLegend');
-  if(!ps.length){
-    grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:24px;font-style:italic;font-size:13px;">Chưa chọn ai trong DS tham gia</div>';
-    if(lg) lg.style.display='none';
+  if (ids.length > 100) {
+    toast('⚠️ Ma trận chỉ hỗ trợ tối đa 100 người!', '#ef4444');
     return;
   }
-  const wm=_isWm();
-  const total=ps.reduce((s,p)=>s+p.weight,0);
-  const avgPct=100/ps.length;
-  const ordered=wm?[...ps].sort((a,b)=>b.weight-a.weight||String(a.name).localeCompare(String(b.name),'vi')):ps;
-  grid.innerHTML=ordered.map(p=>{
-    const idxOrig=ps.indexOf(p);
-    const pct=total>0?(p.weight/total*100):0;
-    const tier=wm?_getTier(pct,avgPct):'normal';
-    const parts=String(p.name||'?').trim().split(/\s+/);
-    const initial=(parts[parts.length-1]||'?').charAt(0).toUpperCase()||'?';
-    const vBadge=(wm&&p.viol>0)?`<span class="ww-viol-badge">${p.viol} VP</span>`:'';
-    const fireIcon=(tier==='hot')?'<span class="ww-fire">🔥</span>':'';
-    const pctBadge=wm?`<span class="ww-pct">${pct.toFixed(1)}%</span>`:'';
-    const barHtml=wm?`<div class="ww-bar"><div class="ww-bar-fill" style="width:${Math.min(100,pct*2.5)}%"></div></div>`:'';
-    return `<div class="ww-cell tier-${tier}" data-idx="${idxOrig}" data-weight="${p.weight}">
-      ${fireIcon}${vBadge}
-      <div class="ww-avatar">${_vEsc(initial)}</div>
-      <div class="ww-name">${_vEsc(p.name)}</div>
-      ${pctBadge}${barHtml}
-    </div>`;
+  _rndSelectedIds = ids;
+  const game = document.getElementById('rndGameCard');
+  if (game) game.style.display = 'block';
+  renderRandomFrame();
+  game?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderRandomFrame() {
+  const frame = document.getElementById('rndFrame');
+  if (!frame || !currentClass) return;
+  const summary = document.getElementById('rndSummary');
+  const ids = rndPickerSelectedIds();
+  const players = rndBuildPlayers(ids);
+  if (players.length < 2) {
+    summary.textContent = '⚠️ Hãy chọn từ 2 đến 100 học sinh để bắt đầu.';
+    return;
+  }
+  const totalViol = players.reduce((sum, p) => sum + p.viol, 0);
+  summary.textContent = `👥 ${players.length} HS tham gia • ⚠️ ${totalViol} lượt vi phạm • Tổng tỷ lệ 100%`;
+  const cfgJson = JSON.stringify({ players, musicUrl: rndMusicUrl }).replace(/</g, '\\u003c');
+  const src = document.getElementById('matrixSrc').textContent.replace(/<\\\/script/g, '</script');
+  frame.srcdoc = src.replace('<body>', '<body><script>window.MATRIX_CONFIG=' + cfgJson + ';<\/script>');
+  renderRandomHistory();
+}
+
+/* Nhận kết quả từ ma trận → lưu vào lịch sử của lớp (đồng bộ cloud) */
+function rndWire(){
+  if (_rndWired) return;
+  _rndWired = true;
+  window.addEventListener('message', e => {
+    const frame = document.getElementById('rndFrame');
+    if (!frame || e.source !== frame.contentWindow || !e.data || e.data.type !== 'lucky-winner' || !currentClass) return;
+    if (!canEdit()) { toast('🔒 Không có quyền lưu lịch sử', '#ef4444'); return; }
+    const st = getStudents().find(x => String(x.id) === String(e.data.stId));
+    if (!st) return;
+    currentClass.randomHistory = [...getRandomHistory(), {
+      id: uid(), stId: st.id, name: st.name, pct: e.data.pct, cell: e.data.cell,
+      date: todayStr(), createdAt: new Date().toISOString()
+    }];
+    saveData();
+  });
+}
+
+function renderRandomHistory(){
+  const box = document.getElementById('rndHistory');
+  if (!box) return;
+  const hist = getRandomHistory();
+  if (!hist.length) {
+    box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:8px;font-style:italic;">Chưa có lượt chọn nào</div>';
+    return;
+  }
+  box.innerHTML = [...hist].reverse().map((h, i) => {
+    const pct = h.pct != null ? ` <span style="color:#6d28d9;font-size:11px;">(${Number(h.pct).toFixed(1)}%)</span>` : '';
+    return `<div style="display:flex;justify-content:space-between;padding:6px 10px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:6px;margin-bottom:4px;font-size:13px;">
+      <span style="font-weight:700;color:#6d28d9;">#${hist.length - i} ${esc(h.name)}${pct}</span>
+      <span style="font-size:11px;color:#64748b;">${esc(h.date || '')}</span></div>`;
   }).join('');
-  if(lg){
-    if(!wm){ lg.style.display='none'; }
-    else {
-      lg.style.display='flex';
-      lg.innerHTML=`<span class="ww-legend-item"><span class="ww-legend-dot" style="background:#dc2626"></span>🔥 HOT (≥1.8x TB)</span>
-        <span class="ww-legend-item"><span class="ww-legend-dot" style="background:#f59e0b"></span>⚡ Vừa (≥1.15x TB)</span>
-        <span class="ww-legend-item"><span class="ww-legend-dot" style="background:#94a3b8"></span>Bình thường</span>
-        <span class="ww-legend-item" style="color:#6d28d9;">📊 TB: ${avgPct.toFixed(1)}%</span>`;
+}
+
+function clearRandomHistory(){
+  if (!canEdit()) { toast('🔒 Không có quyền', '#ef4444'); return; }
+  if (!confirm('Xóa toàn bộ lịch sử chọn?')) return;
+  currentClass.randomHistory = [];
+  saveData();
+}
+</script>
+<script type="text/plain" id="matrixSrc"><!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MA TRẬN QUAY SỐ MAY MẮN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-deep: #040914; --bg-panel: rgba(8,19,38,.78);
+    --cyan: #00f0ff; --gold: #ffd447; --gold-strong: #ffae00;
+    --text-main: #e6f4ff; --text-muted: #8ea9c9;
+    --success: #2dff96;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; background: var(--bg-deep); color: var(--text-main); font-family: 'Chakra Petch', system-ui, sans-serif; overflow-x: hidden; }
+  body {
+    position: relative; padding: 16px 18px 28px;
+    background:
+      radial-gradient(circle at 50% -10%, rgba(0,180,255,.2), transparent 45%),
+      radial-gradient(circle at 15% 80%, rgba(255,196,0,.08), transparent 40%),
+      radial-gradient(circle at 85% 70%, rgba(168,85,247,.12), transparent 40%),
+      linear-gradient(180deg, #040914 0%, #071224 55%, #030711 100%);
+  }
+
+  /* Nền trang trí */
+  .bg-grid-layer, .bg-scanline { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .bg-grid-layer { overflow: hidden; }
+  .bg-grid-layer::before {
+    content: ''; position: absolute; left: -40%; right: -40%; bottom: -35%; height: 110%;
+    background-image: linear-gradient(to right, rgba(0,240,255,.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,240,255,.09) 1px, transparent 1px);
+    background-size: 48px 48px; transform: perspective(520px) rotateX(68deg); transform-origin: center bottom;
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%); mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%);
+  }
+  .bg-scanline { background: repeating-linear-gradient(0deg, rgba(255,255,255,.015) 0 1px, transparent 1px 3px); }
+  #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+
+  .app-shell { position: relative; z-index: 2; max-width: 1480px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+  /* Tiêu đề */
+  .header { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 8px 0 4px; }
+  .tech-wing { flex: 1; height: 18px; display: flex; align-items: center; }
+  .tech-wing::before { content: ''; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, var(--cyan), var(--gold)); box-shadow: 0 0 12px rgba(0,240,255,.6); }
+  .tech-wing.right::before { background: linear-gradient(90deg, var(--gold), var(--cyan), transparent); }
+  .title-wrap { text-align: center; flex-shrink: 0; }
+  .main-title {
+    font-family: 'Orbitron', sans-serif; font-size: clamp(1.35rem, 2.7vw, 2.45rem); font-weight: 800; letter-spacing: .08em; line-height: 1.15;
+    background: linear-gradient(180deg, #fff5b8 0%, #ffd447 45%, #ff9900 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 18px rgba(255,196,0,.45)); text-transform: uppercase;
+  }
+  .sub-title { font-size: .78rem; letter-spacing: .28em; color: var(--cyan); opacity: .85; margin-top: 4px; text-transform: uppercase; }
+
+  /* Bố cục 3 cột */
+  .main-grid { display: grid; grid-template-columns: 320px minmax(0,1fr) 295px; gap: 20px; align-items: start; }
+  .panel {
+    background: var(--bg-panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(0,240,255,.35); border-radius: 16px; padding: 16px; position: relative;
+    box-shadow: 0 10px 35px rgba(0,0,0,.55), inset 0 0 24px rgba(0,240,255,.05);
+  }
+  .panel.gold-accent { border-color: rgba(255,212,71,.45); }
+  .panel-title { font-family: 'Orbitron', sans-serif; font-size: .92rem; font-weight: 700; letter-spacing: .08em; color: var(--gold); display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .panel-subtitle { font-size: .78rem; color: var(--text-muted); margin-bottom: 12px; }
+  .badge-total { padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: .75rem; border: 1px solid rgba(45,255,150,.5); color: var(--success); background: rgba(45,255,150,.1); }
+  .badge-total.warn { border-color: rgba(255,71,111,.7); color: #ff8ca5; background: rgba(255,71,111,.16); }
+
+  /* Danh sách người chơi */
+  .player-list { display: flex; flex-direction: column; gap: 9px; max-height: 410px; overflow-y: auto; padding-right: 4px; }
+  .player-list::-webkit-scrollbar { width: 5px; }
+  .player-list::-webkit-scrollbar-thumb { background: rgba(0,240,255,.35); border-radius: 99px; }
+  .player-item {
+    display: grid; grid-template-columns: 28px 1fr 60px 26px; gap: 8px; align-items: center;
+    background: rgba(4,12,28,.75); border: 1px solid rgba(255,255,255,.12); border-left: 3px solid var(--item-color, #ffd447);
+    border-radius: 10px; padding: 8px;
+  }
+  .color-chip { width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(255,255,255,.45); cursor: pointer; overflow: hidden; position: relative; }
+  .color-chip input[type="color"] { opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+  .player-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .player-name-row { display: flex; align-items: center; gap: 5px; }
+  .letter-input { width: 26px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: .72rem; text-align: center; border-radius: 5px; padding: 2px 0; text-transform: uppercase; color: #fff; }
+  .name-input { flex: 1; min-width: 0; background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,.12); color: var(--text-main); font-family: inherit; font-size: .84rem; font-weight: 600; padding: 1px 2px; outline: none; }
+  .name-input:focus { border-bottom-color: var(--cyan); }
+  .cell-count-hint { font-size: .7rem; color: var(--text-muted); }
+  .pct-wrap { position: relative; display: flex; align-items: center; }
+  .pct-input { width: 100%; background: rgba(0,240,255,.07); border: 1px solid rgba(0,240,255,.25); border-radius: 7px; color: #fff; font-family: 'Orbitron', sans-serif; font-size: .82rem; font-weight: 700; padding: 5px 16px 5px 5px; text-align: right; outline: none; }
+  .pct-input:focus { border-color: var(--gold); box-shadow: 0 0 8px rgba(255,212,71,.35); }
+  .pct-symbol { position: absolute; right: 5px; font-size: .7rem; color: var(--cyan); pointer-events: none; }
+  .btn-del { width: 24px; height: 24px; border-radius: 6px; border: 1px solid rgba(255,71,111,.35); background: rgba(255,71,111,.12); color: #ff8ca5; cursor: pointer; font-size: .9rem; display: grid; place-items: center; }
+  .btn-del:hover { background: rgba(255,71,111,.3); color: #fff; }
+  .list-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .warn-box { margin-top: 10px; padding: 8px 10px; border-radius: 9px; background: rgba(255,71,111,.14); border: 1px solid rgba(255,71,111,.45); font-size: .76rem; color: #ffb3c4; display: none; line-height: 1.35; }
+  .warn-box.show { display: block; }
+
+  /* Nút chung */
+  .btn-mini { padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(0,240,255,.4); background: rgba(0,240,255,.1); color: var(--cyan); font-family: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; transition: all .18s; }
+  .btn-mini:hover { background: rgba(0,240,255,.22); box-shadow: 0 0 12px rgba(0,240,255,.3); }
+  .btn-mini.gold { border-color: rgba(255,212,71,.5); background: rgba(255,212,71,.12); color: var(--gold); }
+  .btn-mini.gold:hover { background: rgba(255,212,71,.24); box-shadow: 0 0 12px rgba(255,212,71,.3); }
+  .btn-secondary { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(0,240,255,.45); background: rgba(0,240,255,.1); color: var(--cyan); font-family: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; transition: all .18s; }
+  .btn-secondary:hover:not(:disabled) { background: rgba(0,240,255,.22); box-shadow: 0 0 14px rgba(0,240,255,.35); }
+  .btn-secondary:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-spin { width: 100%; padding: 15px 14px; border-radius: 12px; border: 2px solid #ffe27a; background: linear-gradient(180deg, #ffde6a 0%, #ff9d00 100%); color: #1c1000; font-family: 'Orbitron', sans-serif; font-size: 1.05rem; font-weight: 900; letter-spacing: .08em; cursor: pointer; box-shadow: 0 0 24px rgba(255,187,0,.55), inset 0 2px 6px rgba(255,255,255,.75); transition: transform .15s, box-shadow .2s, filter .2s; text-transform: uppercase; }
+  .btn-spin:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 34px rgba(255,212,71,.85), inset 0 2px 8px rgba(255,255,255,.9); filter: brightness(1.06); }
+  .btn-spin:disabled { opacity: .55; cursor: not-allowed; filter: grayscale(.2); }
+
+  /* Ma trận 3D */
+  .matrix-stage { display: flex; flex-direction: column; align-items: center; perspective: 1150px; padding: 4px 0 12px; }
+  .matrix-frame {
+    position: relative; width: 100%; max-width: 650px; aspect-ratio: 1 / 1; padding: 14px; border-radius: 18px;
+    transform: rotateX(18deg); transform-style: preserve-3d; transition: transform .5s ease;
+    background: linear-gradient(145deg, rgba(8,22,46,.85), rgba(4,11,24,.92)); border: 1.5px solid rgba(0,240,255,.4);
+    box-shadow: 0 28px 65px rgba(0,0,0,.75), 0 0 40px rgba(0,195,255,.16), inset 0 0 28px rgba(0,240,255,.08);
+  }
+  .matrix-stage.flat .matrix-frame { transform: rotateX(0deg); }
+  .matrix-grid { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(10,1fr); grid-template-rows: repeat(10,1fr); gap: 6px; z-index: 2; }
+  #trailSvg { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); pointer-events: none; z-index: 8; overflow: visible; }
+
+  .m-cell {
+    position: relative; border-radius: 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 38%, #071327), color-mix(in srgb, var(--c) 18%, #040914));
+    border: 1.5px solid color-mix(in srgb, var(--c) 82%, white);
+    box-shadow: inset 0 0 10px color-mix(in srgb, var(--c) 35%, transparent), 0 0 8px color-mix(in srgb, var(--c) 28%, transparent);
+    transition: transform .12s ease, box-shadow .14s ease, filter .14s ease, border-color .14s ease;
+  }
+  .c-letter { font-family: 'Orbitron', sans-serif; font-size: clamp(.75rem,1.5vw,1.28rem); font-weight: 800; color: #fff; text-shadow: 0 0 8px var(--c), 0 1px 2px rgba(0,0,0,.9); line-height: 1; }
+  .c-pct { font-size: clamp(.46rem,.7vw,.62rem); font-weight: 600; color: rgba(255,255,255,.85); margin-top: 2px; line-height: 1; }
+  .m-cell.trail-1 { box-shadow: 0 0 16px rgba(255,212,71,.55), inset 0 0 12px rgba(255,212,71,.35); filter: brightness(1.25); }
+  .m-cell.trail-2 { box-shadow: 0 0 22px rgba(255,212,71,.78), inset 0 0 16px rgba(255,212,71,.5); border-color: #ffe27a; filter: brightness(1.42); transform: scale(1.04); }
+  .m-cell.active { z-index: 10; border-color: #fff7c2; background: linear-gradient(145deg,#fff19c,#ffb700); box-shadow: 0 0 26px rgba(255,212,71,1), 0 0 50px rgba(255,166,0,.85), inset 0 0 14px rgba(255,255,255,.9); transform: scale(1.16) translateZ(16px); }
+  .m-cell.active .c-letter, .m-cell.active .c-pct, .m-cell.winner .c-letter, .m-cell.winner .c-pct { color: #1a1000; text-shadow: none; }
+  .m-cell.winner { z-index: 20; border-color: #fff; background: linear-gradient(145deg,#fff 0%,#ffe66d 35%,#ff9900 100%); box-shadow: 0 0 38px rgba(255,221,87,1), 0 0 80px rgba(255,166,0,.95), inset 0 0 18px #fff; transform: scale(1.36) translateZ(28px); animation: winnerPulse .75s ease-in-out infinite alternate; }
+  @keyframes winnerPulse {
+    from { transform: scale(1.32) translateZ(24px); box-shadow: 0 0 32px rgba(255,221,87,.95), 0 0 70px rgba(255,166,0,.8); }
+    to   { transform: scale(1.42) translateZ(34px); box-shadow: 0 0 50px rgba(255,245,173,1), 0 0 110px rgba(255,153,0,1); }
+  }
+  .crosshair-overlay { position: absolute; inset: -6px; pointer-events: none; z-index: 14; display: none; }
+  .crosshair-overlay.show { display: block; }
+  .crosshair-overlay::before, .crosshair-overlay::after { content: ''; position: absolute; inset: 0; border: 2px solid #fff5b8; border-radius: 9px; box-shadow: 0 0 16px #ffd447; animation: crosshairPulse .45s ease-in-out infinite alternate; }
+  .crosshair-overlay::after { inset: -4px; border: 1.5px dashed rgba(0,240,255,.9); box-shadow: none; }
+  @keyframes crosshairPulse { from { transform: scale(1); opacity: .95; } to { transform: scale(1.08); opacity: .55; } }
+  .stage-toolbar { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+
+  /* Bảng điều khiển */
+  .control-panel { display: flex; flex-direction: column; gap: 14px; }
+  .status-box { background: rgba(4,12,28,.78); border: 1px solid rgba(0,240,255,.25); border-radius: 12px; padding: 12px; text-align: center; }
+  .status-label { font-size: .74rem; letter-spacing: .14em; color: var(--cyan); text-transform: uppercase; margin-bottom: 6px; }
+  .status-text { font-family: 'Orbitron', sans-serif; font-size: .92rem; font-weight: 700; color: #fff; min-height: 22px; }
+  .timer-row { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .timer-display { font-family: 'Orbitron', sans-serif; font-size: 1.45rem; font-weight: 800; color: var(--gold); text-shadow: 0 0 12px rgba(255,212,71,.5); min-width: 78px; }
+  .equalizer { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 30px; margin-top: 10px; }
+  .eq-bar { width: 5px; height: 7px; border-radius: 99px; background: linear-gradient(180deg,#ffd447,#00f0ff); box-shadow: 0 0 8px rgba(0,240,255,.5); }
+  .equalizer.active .eq-bar { animation: eqBounce .45s ease-in-out infinite alternate; }
+  .equalizer.active .eq-bar:nth-child(2n) { animation-duration: .36s; }
+  .equalizer.active .eq-bar:nth-child(3n) { animation-duration: .55s; }
+  .equalizer.active .eq-bar:nth-child(4n) { animation-duration: .29s; }
+  .equalizer.active .eq-bar:nth-child(5n) { animation-duration: .48s; }
+  @keyframes eqBounce { from { height: 6px; } to { height: 28px; } }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); font-size: .85rem; }
+  .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background: rgba(255,255,255,.15); border-radius: 999px; transition: .25s; border: 1px solid rgba(255,255,255,.2); }
+  .slider::before { content: ''; position: absolute; height: 18px; width: 18px; left: 2px; bottom: 2px; background: #fff; border-radius: 50%; transition: .25s; }
+  input:checked + .slider { background: rgba(0,240,255,.4); border-color: var(--cyan); }
+  input:checked + .slider::before { transform: translateX(20px); background: var(--gold); }
+  .history-box { border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px; }
+  .history-title { font-size: .78rem; letter-spacing: .1em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; }
+  .history-list { display: flex; flex-direction: column; gap: 5px; max-height: 120px; overflow-y: auto; font-size: .8rem; }
+  .history-item { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,.04); border-radius: 7px; padding: 5px 8px; border-left: 3px solid var(--c, #ffd447); }
+
+  /* Cửa sổ người thắng */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(2,7,18,.76); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .28s ease; padding: 16px; }
+  .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+  .modal-card { width: 100%; max-width: 440px; background: linear-gradient(160deg, rgba(11,27,54,.96), rgba(5,13,28,.98)); border: 2px solid var(--gold); border-radius: 20px; padding: 28px 24px 24px; text-align: center; box-shadow: 0 0 55px rgba(255,196,0,.45), 0 24px 60px rgba(0,0,0,.8); transform: scale(.86); transition: transform .32s cubic-bezier(.18,.9,.32,1.28); }
+  .modal-backdrop.open .modal-card { transform: scale(1); }
+  .modal-eyebrow { font-family: 'Orbitron', sans-serif; font-size: .85rem; letter-spacing: .22em; color: var(--cyan); margin-bottom: 10px; text-transform: uppercase; }
+  .winner-badge-circle { width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 18px; display: grid; place-items: center; font-family: 'Orbitron', sans-serif; font-size: 2.3rem; font-weight: 900; color: #fff; background: var(--win-color, #ffd447); border: 3px solid #fff; box-shadow: 0 0 32px var(--win-color, #ffd447); }
+  .winner-name { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--gold); text-shadow: 0 0 16px rgba(255,212,71,.45); margin-bottom: 6px; }
+  .winner-stats { font-size: .92rem; color: var(--text-muted); margin-bottom: 20px; }
+  .winner-stats strong { color: #fff; }
+  .modal-actions { display: flex; gap: 10px; justify-content: center; }
+  .modal-actions .btn-secondary, .modal-actions .btn-spin { width: auto; padding: 10px 22px; font-size: .9rem; }
+
+  /* Responsive */
+  @media (max-width: 1180px) {
+    .main-grid { grid-template-columns: 290px minmax(0,1fr); }
+    .control-panel { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+    .history-box { grid-column: 1 / -1; }
+  }
+  @media (max-width: 860px) {
+    .tech-wing { display: none; }
+    .main-grid { grid-template-columns: 1fr; }
+    .matrix-frame { transform: rotateX(10deg); max-width: 520px; padding: 10px; }
+    .matrix-grid { gap: 4px; }
+    #trailSvg { inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); }
+    .control-panel { grid-template-columns: 1fr; }
+  }
+  /* TOÀN MÀN HÌNH CHO MA TRẬN */
+  #matrixStage:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    min-height: 100vh;
+    padding: 22px 12px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #040914;
+    overflow: auto;
+  }
+/* === FULLSCREEN TOÀN TRANG (ẩn lịch sử trúng thưởng vì bên ngoài đã có) === */
+body.is-fullscreen { padding: 12px 20px 16px; }
+body.is-fullscreen .history-box { display: none !important; }
+body.is-fullscreen .app-shell { max-width: none; }
+body.is-fullscreen .main-grid {
+  grid-template-columns: 300px minmax(0,1fr) 280px;
+  gap: 16px;
+}
+body.is-fullscreen .matrix-frame { max-width: min(82vh, 100%); }
+body.is-fullscreen .control-panel { gap: 12px; }
+  /* === VIP: matrix pulse + scanner khi quay === */
+.matrix-frame.spinning {
+  animation: matrixPulse 0.85s ease-in-out infinite alternate;
+  border-color: #ffd447;
+}
+@keyframes matrixPulse {
+  from { border-color: #00f0ff; box-shadow: 0 0 40px rgba(0,240,255,.55), 0 28px 65px rgba(0,0,0,.75), inset 0 0 28px rgba(0,240,255,.10); }
+  to   { border-color: #ffd447; box-shadow: 0 0 90px rgba(255,212,71,1), 0 28px 65px rgba(0,0,0,.75), inset 0 0 48px rgba(255,212,71,.28); }
+}
+.matrix-frame.spinning::after {
+  content: '';
+  position: absolute; left: 8px; right: 8px; height: 3px; border-radius: 99px;
+  background: linear-gradient(90deg, transparent, #00f0ff, #fff, #ffd447, #fff, #00f0ff, transparent);
+  box-shadow: 0 0 22px #ffd447, 0 0 45px rgba(255,212,71,.85), 0 0 80px rgba(0,240,255,.65);
+  animation: scannerSweep 1.3s linear infinite;
+  z-index: 25; pointer-events: none;
+}
+@keyframes scannerSweep {
+  0%   { top: 14px; opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { top: calc(100% - 17px); opacity: 0; }
+}
+
+/* === VIP: flash + shake khi trúng === */
+#flashOverlay { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 200; }
+#flashOverlay.fire { animation: flashAnim 0.62s ease-out; }
+@keyframes flashAnim { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+
+.app-shell.shaking { animation: shakeAnim 0.55s cubic-bezier(.36,.07,.19,.97); }
+@keyframes shakeAnim {
+  0%,100% { transform: translate(0,0); }
+  10% { transform: translate(-8px,4px); } 20% { transform: translate(8px,-4px); }
+  30% { transform: translate(-6px,-3px); } 40% { transform: translate(6px,3px); }
+  50% { transform: translate(-4px,2px); } 60% { transform: translate(4px,-2px); }
+  70% { transform: translate(-2px,1px); } 80% { transform: translate(2px,-1px); }
+  90% { transform: translate(-1px,0); }
+}
+
+/* === VIP: nhiều vòng ring lan tỏa trên ô trúng === */
+.m-cell.winner::before {
+  content: ''; position: absolute; inset: -8px; border-radius: 12px;
+  border: 3px solid #fff; pointer-events: none; z-index: 22;
+  animation: ringExpand 1.1s ease-out infinite;
+}
+.m-cell.winner::after {
+  content: ''; position: absolute; inset: -8px; border-radius: 12px;
+  border: 2px solid #00f0ff; pointer-events: none; z-index: 21;
+  animation: ringExpand 1.1s ease-out 0.35s infinite;
+}
+@keyframes ringExpand {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+/* === VIP: vương miện nhún nhảy + badge pop === */
+.modal-eyebrow .crown {
+  display: inline-block; font-size: 1.15em;
+  animation: crownBob 0.55s ease-in-out infinite alternate;
+}
+@keyframes crownBob {
+  from { transform: translateY(0) scale(1); }
+  to   { transform: translateY(-6px) scale(1.15); }
+}
+.winner-badge-circle { animation: badgePop 0.6s cubic-bezier(.18,.9,.32,1.28); }
+@keyframes badgePop {
+  0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+</style>
+</head>
+<body>
+<div class="bg-grid-layer"></div>
+<div class="bg-scanline"></div>
+<canvas id="fxCanvas"></canvas>
+<div id="flashOverlay"></div>
+
+<div class="app-shell">
+  <header class="header">
+    <div class="tech-wing"></div>
+    <div class="title-wrap">
+      <h1 class="main-title">MA TRẬN QUAY SỐ MAY MẮN</h1>
+      <div class="sub-title">Lucky Matrix Randomizer • 100 ô</div>
+    </div>
+    <div class="tech-wing right"></div>
+  </header>
+
+  <main class="main-grid">
+    <section class="panel gold-accent">
+      <div class="panel-title">
+        <span>DANH SÁCH TỶ LỆ</span>
+        <span id="totalBadge" class="badge-total">100% (100 ô)</span>
+      </div>
+      <div class="panel-subtitle">Tên, ký hiệu, màu &amp; % — tổng 100% = 100 ô</div>
+      <div id="playerList" class="player-list"></div>
+      <div id="warnBox" class="warn-box"></div>
+      <div class="list-actions">
+        <button id="btnAddPlayer" class="btn-mini">+ Thêm người chơi</button>
+        <button id="btnNormalize" class="btn-mini gold">Chuẩn hóa 100%</button>
+      </div>
+    </section>
+
+    <section class="matrix-stage" id="matrixStage">
+      <div class="matrix-frame">
+        <svg id="trailSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+        <div id="matrixGrid" class="matrix-grid"></div>
+      </div>
+      <div class="stage-toolbar">
+        <button id="btnFullScreen" class="btn-mini gold">⛶ TOÀN MÀN HÌNH</button>
+        <button id="btnToggle3D" class="btn-mini">Góc nhìn 3D / Phẳng</button>
+        <button id="btnResetDefault" class="btn-mini gold">Khôi phục mặc định</button>
+      </div>
+    </section>
+
+    <section class="panel control-panel">
+      <div>
+        <div class="panel-title"><span>HỆ THỐNG QUAY SỐ</span></div>
+        <div class="panel-subtitle">Điều khiển &amp; trạng thái</div>
+        <div class="status-box">
+          <div class="status-label">Trạng thái</div>
+          <div id="statusText" class="status-text">Sẵn sàng khởi động</div>
+          <div class="timer-row">
+            <span id="timerDisplay" class="timer-display">00.0s</span>
+          </div>
+          <div id="equalizer" class="equalizer" aria-hidden="true">
+            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="btnSpin" class="btn-spin">BẮT ĐẦU QUAY</button>
+        <button id="btnShuffle" class="btn-secondary">Xáo trộn lại ma trận</button>
+        <div class="toggle-row">
+          <span>Âm thanh</span>
+          <label class="switch"><input type="checkbox" id="soundToggle" checked /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+  <span>🎵 Nhạc nền</span>
+  <label class="switch"><input type="checkbox" id="musicToggle" checked /><span class="slider"></span></label>
+</div>
+      </div>
+
+      <div class="history-box">
+        <div class="history-title">Lịch sử trúng thưởng</div>
+        <div id="historyList" class="history-list"><div style="color:var(--text-muted);font-size:.78rem;">Chưa có lượt quay nào.</div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="winnerModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-eyebrow"><span class="crown">👑</span> ★ CHÚC MỪNG NGƯỜI CHIẾN THẮNG ★ <span class="crown">👑</span></div>
+    <div id="winnerBadge" class="winner-badge-circle">A</div>
+    <div id="winnerName" class="winner-name"></div>
+    <div id="winnerStats" class="winner-stats"></div>
+    <div class="modal-actions">
+      <button id="btnCloseModal" class="btn-secondary">Đóng</button>
+      <button id="btnSpinAgain" class="btn-spin">Quay tiếp</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* ============ 1. DỮ LIỆU ============
+     Nguồn dữ liệu duy nhất: `players` (mỗi người có pct riêng).
+     `cells` (100 ô) luôn được suy ra từ `players` qua computeCounts().
+     Không lưu số ô hay phần trăm nào khác. */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const TOTAL_CELLS = 100;
+  const DEFAULT_PLAYERS = [
+    { name: 'Nguyễn Văn A', letter: 'A', pct: 25, color: '#f5b800' },
+    { name: 'Trần Thị B',   letter: 'B', pct: 18, color: '#00b4ff' },
+    { name: 'Lê Văn C',     letter: 'C', pct: 12, color: '#ff3366' },
+    { name: 'Phạm Minh D',  letter: 'D', pct: 10, color: '#1ed760' },
+    { name: 'Hoàng Gia E',  letter: 'E', pct: 15, color: '#a855f7' },
+    { name: 'Đỗ Thu F',     letter: 'F', pct: 12, color: '#ff7b00' },
+    { name: 'Vũ Quang G',   letter: 'G', pct:  8, color: '#00f0ff' }
+  ];
+  const EXTRA_COLORS = ['#ff7b00','#00f0ff','#ff4d94','#7ce600','#ffd447','#8b5cf6'];
+
+  let uid = 0;
+  const withIds = list => list.map(p => ({ id: 'p' + (++uid), ...p }));
+  // Danh sách lấy từ lớp (nếu có) hoặc mẫu
+const START_PLAYERS = (window.MATRIX_CONFIG && Array.isArray(window.MATRIX_CONFIG.players) && window.MATRIX_CONFIG.players.length >= 2) ? window.MATRIX_CONFIG.players : DEFAULT_PLAYERS;
+let players = withIds(START_PLAYERS);
+  let cells = [];          // 100 phần tử, mỗi phần tử là object người chơi
+  let cellEls = [];        // DOM của 100 ô
+  let shares = new Map();  // id -> số ô (cũng là % thực tế)
+  let spinning = false, timer = null, t0 = 0, trail = [], history = [];
+  let rebuildTimer = null;
+
+  /* Chuyển % nhập vào thành đúng 100 ô (phương pháp phần dư lớn nhất) */
+  function computeCounts() {
+    const w = players.map(p => Math.max(0, Number(p.pct) || 0));
+    const total = w.reduce((a, b) => a + b, 0);
+    if (!total) return players.map(p => ({ player: p, count: 0 }));
+    const raw = players.map((p, i) => {
+      const exact = w[i] / total * TOTAL_CELLS;
+      return { player: p, n: Math.floor(exact), r: exact - Math.floor(exact) };
+    });
+    let left = TOTAL_CELLS - raw.reduce((s, x) => s + x.n, 0);
+    raw.slice().sort((a, b) => b.r - a.r).slice(0, left).forEach(x => x.n++);
+    return raw.map(x => ({ player: x.player, count: x.n }));
+  }
+
+  function refreshShares() {
+    shares = new Map(computeCounts().map(c => [c.player.id, c.count]));
+    return shares;
+  }
+
+  /* ============ 2. ÂM THANH (một hàm dùng chung) ============ */
+  let audio = null;
+  function ctxAudio() {
+    if (!$('soundToggle').checked) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audio = audio || new AC();
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+    return audio;
+  }
+  function tone(freq, delay, dur, type, vol, endFreq) {
+    const a = ctxAudio(); if (!a) return;
+    const t = a.currentTime + delay;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  const tickSound = progress => {
+    // Âm cao lúc đầu, trầm dần khi ma trận giảm tốc.
+    const f = 980 - progress * 610;
+    tone(f, 0, 0.045, 'triangle', 0.09, Math.max(180, f * 0.72));
+  };
+  const shuffleSound = () => [0,1,2,3].forEach(i => tone(280 + i * 110, i * 0.04, 0.09, 'sine', 0.05));
+  const winSound = () => [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.085, 0.55, i === 4 ? 'triangle' : 'sine', 0.11));
+
+    /* ============ NHẠC NỀN ============ */
+  const MUSIC = (window.MATRIX_CONFIG && window.MATRIX_CONFIG.musicUrl)
+    ? new Audio(window.MATRIX_CONFIG.musicUrl) : null;
+  const musicToggle = $('musicToggle');
+  if (!MUSIC) { musicToggle.checked = false; musicToggle.disabled = true; }
+  if (MUSIC) MUSIC.preload = 'auto';
+  musicToggle.addEventListener('change', () => {
+    if (MUSIC && !musicToggle.checked) MUSIC.pause();
+  });
+  function musicStart() {
+    if (!MUSIC || !musicToggle.checked) return;
+    MUSIC.currentTime = 0;
+    MUSIC.playbackRate = 1.35;      // đoạn đầu phát nhanh
+    MUSIC.play().catch(() => {});
+  }
+  // Tốc độ giảm dần cùng với hiệu ứng quay chậm lại
+  function musicSetRate(progress) {
+    if (!MUSIC || !musicToggle.checked) return;
+    MUSIC.playbackRate = 1 + 0.35 * (1 - progress);
+  }
+  
+  /* ============ 3. XÂY MA TRẬN ============ */
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
     }
+    return arr;
   }
-}
-function _spinGrid(){
-  if(_wwSpinning) return;
-  const ps=_getParticipants();
-  if(!ps.length){ _vToast('⚠️ Chọn ít nhất 1 HS','#ef4444'); return; }
-  const grid=document.getElementById('wwGrid');
-  const cells=grid?[...grid.querySelectorAll('.ww-cell')]:[];
-  if(!cells.length){ _vToast('⚠️ Grid chưa sẵn sàng','#ef4444'); return; }
-  _wwSpinning=true;
-  const btn=document.getElementById('wwStart'); if(btn) btn.disabled=true;
-  cells.forEach(c=>c.classList.remove('hl','winner'));
-  const wBox=document.getElementById('wwWinnerBox'); if(wBox) wBox.style.display='none';
-  const winner=_pickWeighted(ps);
-  const winnerIdx=ps.indexOf(winner);
-  const winnerCell=cells.find(c=>Number(c.dataset.idx)===winnerIdx)||cells[0];
-  const total=ps.reduce((s,p)=>s+p.weight,0);
-  const winPct=total>0?(winner.weight/total*100):0;
-  let step=0;
-  const maxSteps=50+Math.floor(Math.random()*25);
-  const tick=()=>{
-    cells.forEach(c=>c.classList.remove('hl'));
-    if(step>=maxSteps){
-      winnerCell.classList.add('winner');
-      try{ winnerCell.scrollIntoView({behavior:'smooth',block:'center'}); }catch(_){}
-      _wwSpinning=false; if(btn) btn.disabled=false;
-      _postWin(winner,winPct,total);
+  const neighborsOf = i => {
+    const r = Math.floor(i / 10), c = i % 10, out = [];
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < 10 && nc >= 0 && nc < 10) out.push(nr * 10 + nc);
+    }
+    return out;
+  };
+  const clashAt = (arr, i) => neighborsOf(i).reduce((s, j) => s + (arr[j].id === arr[i].id ? 1 : 0), 0);
+
+  /* Trộn ngẫu nhiên, rồi hoán đổi để các ô cùng người ít đứng cạnh nhau */
+  function buildCells() {
+    const arr = [];
+    computeCounts().forEach(({ player, count }) => { for (let k = 0; k < count; k++) arr.push(player); });
+    shuffle(arr);
+    for (let pass = 0; pass < 4; pass++) {
+      for (let i = 0; i < arr.length; i++) {
+        if (clashAt(arr, i) < 2) continue;
+        for (let t = 0; t < 12; t++) {
+          const j = Math.floor(Math.random() * arr.length);
+          if (j === i || arr[j].id === arr[i].id) continue;
+          const before = clashAt(arr, i) + clashAt(arr, j);
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+          if (clashAt(arr, i) + clashAt(arr, j) >= before) [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      }
+    }
+    return arr;
+  }
+
+  function renderMatrix() {
+    refreshShares();
+    cells = buildCells();
+    const grid = $('matrixGrid');
+    grid.innerHTML = '';
+    $('trailSvg').innerHTML = '';
+    cellEls = cells.map((p, i) => {
+      const el = document.createElement('div');
+      el.className = 'm-cell';
+      el.innerHTML = `<span class="c-letter"></span><span class="c-pct"></span><div class="crosshair-overlay"></div>`;
+      grid.appendChild(el);
+      return el;
+    });
+    paintCells();
+    updateTotal();
+  }
+
+  /* Cập nhật chữ/màu/% của ô mà không xáo lại ma trận */
+  function paintCells() {
+    refreshShares();
+    cells.forEach((p, i) => {
+      const el = cellEls[i];
+      el.style.setProperty('--c', p.color);
+      el.title = `Ô #${i + 1}: ${p.name}`;
+      el.querySelector('.c-letter').textContent = p.letter;
+      el.querySelector('.c-pct').textContent = (shares.get(p.id) || 0) + '%';
+    });
+  }
+
+  /* ============ 4. DANH SÁCH & TỔNG % ============ */
+  function renderList() {
+    $('playerList').innerHTML = players.map(p => `
+      <div class="player-item" data-id="${p.id}" style="--item-color:${p.color}">
+        <label class="color-chip" title="Đổi màu" style="background:${p.color};box-shadow:0 0 10px ${p.color}">
+          <input type="color" value="${p.color}" data-field="color" />
+        </label>
+        <div class="player-meta">
+          <div class="player-name-row">
+            <input class="letter-input" maxlength="2" value="${esc(p.letter)}" data-field="letter" style="color:${p.color}" title="Ký hiệu trên ô" />
+            <input class="name-input" value="${esc(p.name)}" data-field="name" placeholder="Tên người chơi" />
+          </div>
+          <span class="cell-count-hint"></span>
+        </div>
+        <div class="pct-wrap">
+          <input type="number" min="0" max="100" class="pct-input" value="${p.pct}" data-field="pct" />
+          <span class="pct-symbol">%</span>
+        </div>
+        <button class="btn-del" data-del title="Xóa">×</button>
+      </div>`).join('');
+    updateTotal();
+  }
+
+  function updateTotal() {
+    refreshShares();
+    document.querySelectorAll('.player-item').forEach(row => {
+      const n = shares.get(row.dataset.id) || 0;
+      row.querySelector('.cell-count-hint').textContent = `${n} ô`;
+    });
+    const total = players.reduce((s, p) => s + (Number(p.pct) || 0), 0);
+    const ok = Math.abs(total - 100) < 0.01;
+    $('totalBadge').textContent = `${Math.round(total * 100) / 100}% (${TOTAL_CELLS} ô)`;
+    $('totalBadge').classList.toggle('warn', !ok);
+    const w = $('warnBox');
+    w.classList.toggle('show', !ok);
+    w.textContent = ok ? '' : `Tổng hiện là ${total}%. Ô được chia theo tỷ lệ tương đối; bấm "Chuẩn hóa 100%" để đưa tổng về đúng 100.`;
+  }
+
+  function scheduleRebuild() {
+    clearTimeout(rebuildTimer);
+    rebuildTimer = setTimeout(renderMatrix, 250);
+  }
+
+  function setStatus(t) { $('statusText').textContent = t; }
+
+  function setBusy(b) {
+    ['btnSpin','btnShuffle','btnAddPlayer','btnNormalize'].forEach(id => $(id).disabled = b);
+  }
+
+  /* ============ 5. QUAY ============ */
+  function clearHighlights() {
+    cellEls.forEach(el => {
+      el.classList.remove('active', 'winner', 'trail-1', 'trail-2');
+      el.querySelector('.crosshair-overlay').classList.remove('show');
+    });
+    trail = [];
+    $('trailSvg').innerHTML = '';
+  }
+
+  function drawTrail(indices) {
+    const svg = $('trailSvg');
+    if (indices.length < 2) { svg.innerHTML = ''; return; }
+    const d = 'M ' + indices.map(i => `${(i % 10) * 100 + 50},${Math.floor(i / 10) * 100 + 50}`).join(' L ');
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="goldTrail" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00f0ff" stop-opacity=".1"/>
+          <stop offset="55%" stop-color="#ffd447" stop-opacity=".65"/>
+          <stop offset="100%" stop-color="#fff" stop-opacity="1"/>
+        </linearGradient>
+        <filter id="glowLine" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="8" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path d="${d}" fill="none" stroke="url(#goldTrail)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowLine)" opacity=".7"/>
+      <path d="${d}" fill="none" stroke="#fff7c2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`;
+  }
+
+  function spin() {
+    if (spinning) return;
+    if (players.length < 2) {
+      $('warnBox').classList.add('show');
+      $('warnBox').textContent = 'Cần tối thiểu 2 người chơi để quay.';
       return;
     }
-    const progress=step/maxSteps;
-    const winnerProb=Math.pow(progress,3.5);
-    const hi=(Math.random()<winnerProb)?winnerIdx:Math.floor(Math.random()*cells.length);
-    const hiCell=cells.find(c=>Number(c.dataset.idx)===hi)||cells[0];
-    hiCell.classList.add('hl');
-    step++;
-    setTimeout(tick,50+Math.pow(step/maxSteps,2.4)*380);
-  };
-  tick();
-}
-function _postWin(winner,winPct,total){
-  const wBox=document.getElementById('wwWinnerBox');
-  const wName=document.getElementById('wwWinnerName');
-  const wPct=document.getElementById('wwWinnerPct');
-  if(wBox) wBox.style.display='';
-  if(wName) wName.textContent=winner.name;
-  if(wPct){
-    const ps=_getParticipants(); const wm=_isWm();
-    const avgPct=ps.length>0?(100/ps.length):0;
-    const tier=wm?_getTier(winPct,avgPct):'normal';
-    const tierIcon=tier==='hot'?'🔥 CỰC HOT':tier==='warm'?'⚡ NÓNG':'🎲';
-    const violInfo=(wm&&winner.viol>0)?` • ${winner.viol} VP`:'';
-    wPct.innerHTML=`${tierIcon} • Tỉ lệ ${winPct.toFixed(2)}% (trọng số ${winner.weight}/${total}${violInfo})`;
-  }
-  const rm=document.getElementById('wwRemoveWinner')?.checked;
-  let removedVal=null;
-  if(rm){ try{ winner.cb.checked=false; removedVal=winner.cb.value; winner.cb.dispatchEvent(new Event('change',{bubbles:true})); }catch(_){} }
-  const hist=JSON.parse(localStorage.getItem(WW_H_KEY)||'[]');
-  hist.push({name:winner.name,ts:Date.now(),pct:winPct,removedVal});
-  try{ localStorage.setItem(WW_H_KEY,JSON.stringify(hist)); }catch(_){}
-  _renderHistToBox();
-  _vRefreshWwCount();
-  if(rm) setTimeout(_ww3RenderGrid,150);
-  const undoBtn=document.getElementById('wwUndoBtn'); if(undoBtn) undoBtn.style.display='';
-  try{ if(typeof launchConfetti==='function') launchConfetti(); }catch(_){}
-  _vToast(`🎉 ${winner.name} trúng!`,'#10b981');
-}
-function _renderHistToBox(){
-  const box=document.getElementById('wwHistory'); if(!box) return;
-  const hist=JSON.parse(localStorage.getItem(WW_H_KEY)||'[]');
-  if(!hist.length){
-    box.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:12px;padding:8px;font-style:italic;">Chưa có lịch sử</div>';
-    return;
-  }
-  const rev=[...hist].reverse();
-  box.innerHTML=rev.map((h,i)=>{
-    const d=new Date(h.ts);
-    const t=isNaN(d)?'—':d.toLocaleString('vi-VN');
-    const pct=(h.pct!=null)?` <span style="color:#6d28d9;font-size:11px;">(${h.pct.toFixed(1)}%)</span>`:'';
-    return `<div style="display:flex;justify-content:space-between;padding:6px 10px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:6px;margin-bottom:4px;font-size:13px;">
-      <span style="font-weight:700;color:#6d28d9;">#${rev.length-i} ${_vEsc(h.name)}${pct}</span>
-      <span style="font-size:11px;color:#64748b;">${t}</span>
-    </div>`;
-  }).join('');
-}
+    if (!cells.length) return;
 
-/* Override các hàm gốc (chạy sau khi hàm gốc được khai báo) */
-setTimeout(()=>{
-  window.spinRandom=function(){ _spinGrid(); };
-  window.spinRandomFullscreen=function(){
-    const nameEl=document.getElementById('wwFsName'), btnEl=document.getElementById('wwFsStart'), infoEl=document.getElementById('wwFsInfo');
-    if(!nameEl||!btnEl) return;
-    const ps=_getParticipants();
-    if(!ps.length){ _vToast('⚠️ Chọn ít nhất 1 HS','#ef4444'); return; }
-    if(_wwSpinning) return;
-    _wwSpinning=true; btnEl.disabled=true;
-    const winner=_pickWeighted(ps);
-    const total=ps.reduce((s,p)=>s+p.weight,0);
-    const winPct=total>0?(winner.weight/total*100):0;
-    nameEl.classList.add('spinning'); nameEl.classList.remove('winner');
-    let steps=0; const maxSteps=25+Math.floor(Math.random()*15);
-    const tick=()=>{
-      nameEl.textContent=ps[Math.floor(Math.random()*ps.length)].name;
-      steps++;
-      if(steps<maxSteps){ setTimeout(tick,60+steps*4); }
-      else {
-        nameEl.classList.remove('spinning'); nameEl.classList.add('winner');
-        nameEl.textContent=winner.name;
-        _wwSpinning=false; btnEl.disabled=false;
-        if(infoEl) infoEl.textContent=`🎯 ${winPct.toFixed(2)}% (trọng số ${winner.weight}/${total})`;
-        const rm=document.getElementById('wwRemoveWinner')?.checked;
-        let removedVal=null;
-        if(rm){ try{ winner.cb.checked=false; removedVal=winner.cb.value; winner.cb.dispatchEvent(new Event('change',{bubbles:true})); }catch(_){} }
-        const hist=JSON.parse(localStorage.getItem(WW_H_KEY)||'[]');
-        hist.push({name:winner.name,ts:Date.now(),pct:winPct,removedVal});
-        try{ localStorage.setItem(WW_H_KEY,JSON.stringify(hist)); }catch(_){}
-        _renderHistToBox(); _vRefreshWwCount();
-        try{ if(typeof launchConfetti==='function') launchConfetti(); }catch(_){}
-        _vToast(`🎉 ${winner.name} trúng!`,'#10b981');
+    spinning = true;
+    setBusy(true);
+    document.querySelector('.matrix-frame')?.classList.add('spinning');
+    clearHighlights();
+    setStatus('ĐANG QUAY TỐC ĐỘ CAO...');
+    $('equalizer').classList.add('active');
+    musicStart();
+    t0 = performance.now();
+    $('timerDisplay').textContent = '00.0s';
+    timer = setInterval(() => {
+      $('timerDisplay').textContent = ((performance.now() - t0) / 1000).toFixed(1).padStart(4, '0') + 's';
+    }, 100);
+
+    // Kết quả được chọn trước; hoạt ảnh chỉ dẫn tới đúng ô đã chọn.
+    const target = Math.floor(Math.random() * cells.length);
+    const steps = 65;
+    const path = [];
+    let cur = Math.floor(Math.random() * cells.length);
+
+    for (let i = 0; i < steps - 1; i++) {
+      if (Math.random() < 0.65) {
+        const r = Math.floor(cur / 10), c = cur % 10;
+        const nr = Math.min(9, Math.max(0, r + Math.floor(Math.random() * 5) - 2));
+        const nc = Math.min(9, Math.max(0, c + Math.floor(Math.random() * 5) - 2));
+        cur = nr * 10 + nc;
+      } else {
+        cur = Math.floor(Math.random() * cells.length);
       }
-    };
-    tick();
-  };
-  window.undoLastPick=function(){
-    const hist=JSON.parse(localStorage.getItem(WW_H_KEY)||'[]');
-    if(!hist.length){ _vToast('ℹ️ Không có gì để hoàn tác','#f59e0b'); return; }
-    const last=hist.pop();
-    try{ localStorage.setItem(WW_H_KEY,JSON.stringify(hist)); }catch(_){}
-    if(last.removedVal){
-      const cb=[...document.querySelectorAll('#wwChk input[type="checkbox"]')].find(c=>c.value===last.removedVal);
-      if(cb){ cb.checked=true; try{ cb.dispatchEvent(new Event('change',{bubbles:true})); }catch(_){} }
+      path.push(cur);
     }
-    const wBox=document.getElementById('wwWinnerBox'); if(wBox) wBox.style.display='none';
-    document.querySelectorAll('.ww-cell').forEach(c=>c.classList.remove('hl','winner'));
-    _renderHistToBox(); _vRefreshWwCount(); _ww3RenderGrid();
-    const undoBtn=document.getElementById('wwUndoBtn'); if(undoBtn) undoBtn.style.display='none';
-    _vToast('↩️ Đã hoàn tác','#f59e0b');
-  };
-  window.clearRandomHistory=function(){
-    if(!confirm('Xóa toàn bộ lịch sử chọn?')) return;
-    try{ localStorage.setItem(WW_H_KEY,'[]'); }catch(_){}
-    _renderHistToBox();
-    _vToast('🗑️ Đã xóa lịch sử','#f59e0b');
-  };
-}, 100);
+    path.push(target);
 
-/* ═══════════════════════════════════════════════════════════════════════
-   4) INIT
-   ═══════════════════════════════════════════════════════════════════════ */
-window.addEventListener('DOMContentLoaded',()=>{
-  setTimeout(()=>{
-    try{
-      renderOtherIncomeList(); updateOtherIncomeDisplay(); _oiSetupObserver();
-      const oiD=document.getElementById('oiDate'); if(oiD&&!oiD.value) oiD.value=new Date().toISOString().slice(0,10);
-      const wf=document.getElementById('wwViolFrom'), wt=document.getElementById('wwViolTo');
-      if(wf&&!wf.value) wf.value=new Date(Date.now()-7*86400000).toISOString().slice(0,10);
-      if(wt&&!wt.value) wt.value=new Date().toISOString().slice(0,10);
-      const chkWm=document.getElementById('wwWeightedMode'); if(chkWm) chkWm.checked=_isWm();
-      document.body.addEventListener('change',e=>{
-        if(e.target&&e.target.closest&&e.target.closest('#wwChk')){
-          _vRefreshWwCount();
-          setTimeout(_ww3RenderGrid,50);
-          if(_wwViolData.length) renderViolationStudentsForRandom();
+    // Tổng thời gian chuyển bước được chọn ngẫu nhiên từ 10 đến 15 giây.
+    const totalDuration = 10000 + Math.random() * 5000;
+    const intervals = path.length - 1;
+    const delayWeights = Array.from({ length: intervals }, (_, i) => {
+      const progress = (i + 1) / intervals;
+      return 0.45 + Math.pow(progress, 4.5) * 2.6;
+    });
+    const weightTotal = delayWeights.reduce((a, b) => a + b, 0);
+    const stepDelays = delayWeights.map(w => w / weightTotal * totalDuration);
+
+    let s = 0;
+    const step = () => {
+      const idx = path[s];
+      const progress = s / (path.length - 1);
+      musicSetRate(progress);
+
+      cellEls.forEach(el => {
+        el.classList.remove('active', 'trail-1', 'trail-2');
+        el.querySelector('.crosshair-overlay').classList.remove('show');
+      });
+      trail.push(idx);
+      if (trail.length > 7) trail.shift();
+      trail.forEach((ci, k) => {
+        const el = cellEls[ci];
+        if (k === trail.length - 1) {
+          el.classList.add('active');
+          el.querySelector('.crosshair-overlay').classList.add('show');
+        } else {
+          el.classList.add(k >= trail.length - 3 ? 'trail-2' : 'trail-1');
         }
       });
-      _ww3RenderGrid(); _renderHistToBox();
-      console.log('%c[v10.x] Ready','color:#8b5cf6;font-weight:bold;',
-        '| students:',_vStudents().length,'| violations:',_vViolations().length);
-    }catch(e){ console.warn('[v10.x init]',e); }
-  },800);
+      drawTrail(trail);
+      tickSound(progress);
+
+     if (progress < 0.25) setStatus('⚡ ĐANG QUAY CỰC NHANH ⚡');
+     else if (progress < 0.55) setStatus('🌀 ĐANG GIẢM TỐC 🌀');
+     else if (progress < 0.78) setStatus('🔒 ĐANG KHÓA MỤC TIÊU 🔒');
+     else setStatus('🎯 SẮP CÓ KẾT QUẢ 🎯');
+
+      s++;
+      if (s < path.length) {
+        setTimeout(step, stepDelays[s - 1]);
+      } else {
+        finish(target);
+      }
+    };
+    step();
+  }
+
+  function finish(i) {
+  clearInterval(timer);
+  $('equalizer').classList.remove('active');
+  spinning = false;
+  setBusy(false);
+  document.querySelector('.matrix-frame')?.classList.remove('spinning');
+
+  const p = cells[i], el = cellEls[i];
+  el.classList.remove('active', 'trail-1', 'trail-2');
+  el.querySelector('.crosshair-overlay').classList.remove('show');
+  el.classList.add('winner');
+  setStatus(`🏆 Đã chọn: ${p.name}`);
+  winSound();
+
+  // 1) Screen flash trắng-vàng
+  const flash = $('flashOverlay');
+  if (flash) { flash.classList.remove('fire'); void flash.offsetWidth; flash.classList.add('fire'); }
+
+  // 2) Screen shake
+  const shell = document.querySelector('.app-shell');
+  if (shell) {
+    shell.classList.remove('shaking'); void shell.offsetWidth;
+    shell.classList.add('shaking');
+    setTimeout(() => shell.classList.remove('shaking'), 650);
+  }
+
+  // 3) Multi-burst pháo hoa (4 đợt)
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  launchParticles(cx, cy, p.color);
+  setTimeout(() => launchParticles(cx, cy, p.color), 130);
+  setTimeout(() => launchParticles(innerWidth * 0.15, innerHeight * 0.35, '#ffd447'), 240);
+  setTimeout(() => launchParticles(innerWidth * 0.85, innerHeight * 0.35, '#00f0ff'), 360);
+  setTimeout(() => launchParticles(innerWidth * 0.5, innerHeight * 0.12, '#ff4d94'), 480);
+  setTimeout(() => winSound(), 500);
+
+  history.unshift({ name: p.name, letter: p.letter, color: p.color, share: shares.get(p.id) || 0, cell: i + 1,
+    time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) });
+  history = history.slice(0, 8);
+  renderHistory();
+
+  if (window.parent !== window) window.parent.postMessage({ type: 'lucky-winner', stId: p.stId ?? null, name: p.name, pct: shares.get(p.id) || 0, cell: i + 1 }, '*');
+  setTimeout(() => showWinner(p, i), 620);
+}
+  
+  function showWinner(p, i) {
+    const share = shares.get(p.id) || 0;
+    $('winnerBadge').textContent = p.letter;
+    $('winnerBadge').style.setProperty('--win-color', p.color);
+    $('winnerName').textContent = p.name;
+    $('winnerStats').innerHTML = `Xác suất: <strong>${share}%</strong> (${share}/100 ô) &bull; Ô trúng: <strong>#${i + 1}</strong>`;
+    $('winnerModal').classList.add('open');
+  }
+
+  function renderHistory() {
+    $('historyList').innerHTML = history.map(h => `
+      <div class="history-item" style="--c:${h.color}">
+        <span><strong>[${esc(h.letter)}]</strong> ${esc(h.name)}</span>
+        <span style="color:var(--text-muted);font-size:.72rem;">#${h.cell} • ${h.time}</span>
+      </div>`).join('');
+  }
+
+  /* ============ 6. HIỆU ỨNG HẠT ============ */
+  const canvas = $('fxCanvas'), fx = canvas.getContext('2d');
+  let particles = [], animId = null;
+  const resizeCanvas = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+  addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function launchParticles(cx, cy, accent) {
+    const colors = ['#ffd447', '#fff5b8', '#00f0ff', accent || '#ffae00', '#fff'];
+    for (let i = 0; i < 110; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 2.5 + Math.random() * 9.5;
+      particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2.5,
+        size: 3 + Math.random() * 5, color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1, decay: 0.011 + Math.random() * 0.016, rect: Math.random() < 0.5,
+        rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.25 });
+    }
+    if (!animId) animate();
+  }
+  function animate() {
+    fx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.alpha > 0);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.vx *= 0.99; p.alpha -= p.decay; p.rot += p.vrot;
+      fx.save();
+      fx.globalAlpha = Math.max(0, p.alpha);
+      fx.translate(p.x, p.y); fx.rotate(p.rot);
+      fx.fillStyle = p.color; fx.shadowBlur = 10; fx.shadowColor = p.color;
+      if (p.rect) fx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      else { fx.beginPath(); fx.arc(0, 0, p.size / 2, 0, Math.PI * 2); fx.fill(); }
+      fx.restore();
+    });
+    animId = particles.length ? requestAnimationFrame(animate) : null;
+  }
+
+  /* ============ 7. SỰ KIỆN ============ */
+  // Cân bằng tỷ lệ ngay trong lượt chơi: tổng luôn bằng 100%.
+  function rebalancePct(target, requestedValue) {
+    if (!target) return;
+    const oldValue = Math.max(0, Math.min(100, Math.round(Number(target.pct) || 0)));
+    const wanted = Math.max(0, Math.min(100, Math.round(Number(requestedValue) || 0)));
+    const delta = wanted - oldValue;
+    if (!delta) {
+      target.pct = oldValue;
+      return;
+    }
+    const others = shuffle(players.filter(p => p.id !== target.id));
+    let remaining = Math.abs(delta);
+    for (const other of others) {
+      const value = Math.max(0, Math.min(100, Math.round(Number(other.pct) || 0)));
+      const capacity = delta > 0 ? value : 100 - value;
+      const transfer = Math.min(capacity, remaining);
+      other.pct = delta > 0 ? value - transfer : value + transfer;
+      remaining -= transfer;
+      if (remaining <= 0) break;
+    }
+    const applied = Math.abs(delta) - remaining;
+    target.pct = delta > 0 ? oldValue + applied : oldValue - applied;
+  }
+
+  $('playerList').addEventListener('input', e => {
+    if (spinning) return;
+    const row = e.target.closest('.player-item');
+    const field = e.target.dataset.field;
+    const p = row && players.find(x => x.id === row.dataset.id);
+    if (!p || !field || field === 'pct') return;
+
+    if (field === 'name') p.name = e.target.value;
+    if (field === 'letter') {
+      p.letter = (e.target.value || '?').toUpperCase().slice(0, 2);
+      e.target.style.color = p.color;
+    }
+    if (field === 'color') {
+      p.color = e.target.value;
+      row.style.setProperty('--item-color', p.color);
+      const chip = row.querySelector('.color-chip');
+      chip.style.background = p.color;
+      chip.style.boxShadow = `0 0 10px ${p.color}`;
+      row.querySelector('.letter-input').style.color = p.color;
+    }
+    paintCells();
+  });
+
+  // Khi người dùng xác nhận ô tỷ lệ, phần chênh được phân bổ ngẫu nhiên cho người khác.
+  $('playerList').addEventListener('change', e => {
+    if (spinning || e.target.dataset.field !== 'pct') return;
+    const row = e.target.closest('.player-item');
+    const p = row && players.find(x => x.id === row.dataset.id);
+    if (!p) return;
+    rebalancePct(p, e.target.value);
+    renderList();
+    renderMatrix();
+    setStatus('Đã tự cân bằng tỷ lệ — tổng 100%');
+  });
+
+  $('playerList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-del]');
+    if (!btn || spinning) return;
+    if (players.length <= 2) {
+      $('warnBox').classList.add('show');
+      $('warnBox').textContent = 'Cần tối thiểu 2 người chơi để quay.';
+      return;
+    }
+    const id = btn.closest('.player-item').dataset.id;
+    const removed = players.find(p => p.id === id);
+    const released = Math.max(0, Number(removed?.pct) || 0);
+    players = players.filter(p => p.id !== id);
+    const recipient = players[Math.floor(Math.random() * players.length)];
+    recipient.pct += released;
+    renderList();
+    renderMatrix();
+    setStatus('Đã chuyển tỷ lệ của người bị xóa cho một người ngẫu nhiên');
+  });
+
+  $('btnSpin').addEventListener('click', spin);
+  $('btnSpinAgain').addEventListener('click', () => { $('winnerModal').classList.remove('open'); spin(); });
+  $('btnCloseModal').addEventListener('click', () => $('winnerModal').classList.remove('open'));
+  $('winnerModal').addEventListener('click', e => { if (e.target === $('winnerModal')) $('winnerModal').classList.remove('open'); });
+
+  $('btnShuffle').addEventListener('click', () => {
+    if (spinning) return;
+    shuffleSound();
+    renderMatrix();
+    setStatus('Đã xáo trộn lại ma trận');
+  });
+
+  $('btnAddPlayer').addEventListener('click', () => {
+    if (spinning) return;
+    if (players.length >= 100) {
+      $('warnBox').classList.add('show');
+      $('warnBox').textContent = 'Ma trận chỉ hỗ trợ tối đa 100 người chơi.';
+      return;
+    }
+    const donors = shuffle(players.filter(p => Number(p.pct) > 1));
+    if (!donors.length) {
+      $('warnBox').classList.add('show');
+      $('warnBox').textContent = 'Không còn tỷ lệ dư để thêm người chơi mới.';
+      return;
+    }
+    donors[0].pct -= 1;
+    const used = new Set(players.map(p => p.letter));
+    const letter = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').find(l => !used.has(l)) || `P${players.length}`;
+    players.push({ id: 'p' + (++uid), name: `Người chơi ${players.length + 1}`, letter, pct: 1,
+      color: EXTRA_COLORS[players.length % EXTRA_COLORS.length] });
+    renderList();
+    renderMatrix();
+    setStatus('Đã thêm người chơi mới (nhận 1% từ một người ngẫu nhiên)');
+  });
+
+  // Chuẩn hóa: đặt % của mỗi người = số ô đã tính (tổng luôn đúng 100)
+  $('btnNormalize').addEventListener('click', () => {
+    if (spinning) return;
+    computeCounts().forEach(({ player, count }) => { player.pct = count; });
+    renderList();
+    renderMatrix();
+    setStatus('Đã chuẩn hóa về 100%');
+  });
+
+  $('btnToggle3D').addEventListener('click', () => $('matrixStage').classList.toggle('flat'));
+
+  $('btnFullScreen').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch (err) {
+    setStatus('Trình duyệt không cho phép bật toàn màn hình.');
+  }
 });
+
+document.addEventListener('fullscreenchange', () => {
+  const isFs = !!document.fullscreenElement;
+  document.body.classList.toggle('is-fullscreen', isFs);
+  $('btnFullScreen').textContent = isFs ? '↙ THU NHỎ' : '⛶ TOÀN MÀN HÌNH';
+});
+
+  $('btnResetDefault').addEventListener('click', () => {
+    if (spinning) return;
+    players = withIds(START_PLAYERS);
+    clearHighlights();
+    renderList();
+    renderMatrix();
+    setStatus('Đã khôi phục mặc định');
+    $('timerDisplay').textContent = '00.0s';
+  });
+
+  let rndMusicUrl = null;
+function rndPickMusic(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (rndMusicUrl) URL.revokeObjectURL(rndMusicUrl);
+  rndMusicUrl = URL.createObjectURL(f);
+  document.getElementById('rndMusicName').textContent = '🎵 ' + f.name;
+  if (document.getElementById('rndGameCard').style.display !== 'none') renderRandomFrame();
+}
+  
+  /* ============ 8. KHỞI ĐỘNG ============ */
+  renderList();
+  renderMatrix();
+})();
+<\/script>
+</body>
+</html>
 </script>
+
 </body>
 </html>
