@@ -421,27 +421,6 @@ body.dark .ww-cell.tier-normal{background:#1e293b;border-color:#334155}
 body.dark .ww-cell.tier-normal .ww-name{color:#93c5fd}
 body.dark .ww-legend{background:#1e293b;border-color:#4c1d95}
 body.dark .ww-legend-item{color:#cbd5e1}
-
-/* ===== Bốc thăm: thẻ ảnh lớn ===== */
-.ww-stage{display:flex;justify-content:center;padding:10px 0}
-.ww-big-card{width:100%;max-width:400px;text-align:center;padding:24px 20px;border-radius:20px;background:#fff;border:3px solid #8b5cf6;box-shadow:0 10px 30px rgba(109,40,217,.25);transition:transform .12s,border-color .2s,box-shadow .2s;box-sizing:border-box}
-.ww-big-card.flash{transform:scale(1.03)}
-.ww-big-card.viol{border-color:#f97316;box-shadow:0 10px 30px rgba(249,115,22,.35)}
-.ww-big-card.win{animation:wwBigWin .7s cubic-bezier(.34,1.56,.64,1)}
-@keyframes wwBigWin{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
-.ww-big-avatar{width:240px;height:240px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:900;color:#fff;border:6px solid #8b5cf6;overflow:hidden;box-sizing:border-box;background:linear-gradient(135deg,#ede9fe,#ddd6fe);text-shadow:0 2px 10px rgba(0,0,0,.3)}
-.ww-big-avatar.winner{border-color:#FFD700;box-shadow:0 0 0 10px rgba(255,215,0,.35)}
-.ww-big-name{font-size:30px;font-weight:900;margin-top:16px;color:#4c1d95;word-break:break-word;line-height:1.2}
-.ww-big-meta{font-size:14px;color:#6d28d9;margin-top:8px;font-weight:600;min-height:20px}
-.ww-big-card.viol .ww-big-meta{color:#c2410c}
-@media (max-width:600px){
-  .ww-big-avatar{width:180px;height:180px;font-size:72px}
-  .ww-big-name{font-size:22px}
-}
-body.dark .ww-big-card{background:#1e293b;border-color:#8b5cf6}
-body.dark .ww-big-name{color:#c4b5fd}
-body.dark .ww-big-meta{color:#a78bfa}
-body.dark .ww-big-card.viol .ww-big-meta{color:#fb923c}
 </style>
 </head>
 <body>
@@ -6382,10 +6361,8 @@ function _vRefreshWwCount(){
 const WW_WM_KEY='ql_v10_ww_wm';
 const WW_H_KEY='ql_v10_ww_h';
 let _wwSpinning=false;
-let _wwShowingWinner=false;
-const WW_VIOL_BOOST=3; // mỗi lần vi phạm cộng thêm 3 phần trọng số (0 VP = 1 phần)
 
-function _isWm(){ try{ const v=localStorage.getItem(WW_WM_KEY); return v===null ? true : v==='1'; }catch(_){ return true; } }
+function _isWm(){ try{ return localStorage.getItem(WW_WM_KEY)==='1'; }catch(_){ return false; } }
 function _setWm(v){ try{ localStorage.setItem(WW_WM_KEY,v?'1':'0'); }catch(_){} }
 function toggleWwWeightedMode(checked){
   _setWm(checked);
@@ -6406,15 +6383,13 @@ function _getParticipants(){
     if(useRange){ const d=_vLogDate(l); if(!d||d<from||d>to) return; }
     counts[sid]=(counts[sid]||0)+1;
   });
-  const students=getStudents();
   return cbs.map(cb=>{
     const id=cb.value||cb.dataset.sid||cb.dataset.id||cb.dataset.studentId||'';
     const lbl=cb.closest('label, .checkbox-item')||cb.parentElement;
     let name='';
-    if(lbl){ const c=lbl.cloneNode(true); c.querySelectorAll('input').forEach(x=>x.remove()); name=c.textContent.trim().replace(/^\d+\.\s*/,''); }
+    if(lbl){ const c=lbl.cloneNode(true); c.querySelectorAll('input').forEach(x=>x.remove()); name=c.textContent.trim(); }
     const viol=counts[id]||counts[name]||0;
-    const stu=students.find(x=>String(x.id)===String(id));
-    return {cb,id,name,viol,photo:stu?.photo||'',weight: wm?(1+viol*WW_VIOL_BOOST):1};
+    return {cb, id, name, viol, weight: wm?(1+viol):1};
   });
 }
 function _pickWeighted(ps){
@@ -6429,86 +6404,83 @@ function _getTier(pct,avgPct){
   const r=pct/avgPct;
   return r>=1.8?'hot':r>=1.15?'warm':'normal';
 }
-function _wwAvatarGradient(name){
-  const palette=[['#8b5cf6','#6d28d9'],['#ec4899','#be185d'],['#3b82f6','#1e40af'],['#10b981','#047857'],['#f59e0b','#b45309'],['#06b6d4','#0e7490']];
-  let h=0; for(const ch of String(name)) h=(h*31+ch.charCodeAt(0))>>>0;
-  const [c1,c2]=palette[h%palette.length];
-  return `linear-gradient(135deg,${c1},${c2})`;
-}
-function _wwSetBig(p,opts={}){
-  const card=document.getElementById('wwBigCard'), av=document.getElementById('wwBigAvatar');
-  const nm=document.getElementById('wwBigName'), meta=document.getElementById('wwBigMeta');
-  if(!card||!av||!nm) return;
-  card.classList.remove('win');
-  if(!p){
-    av.style.background='linear-gradient(135deg,#ede9fe,#ddd6fe)';
-    av.textContent='?'; av.classList.remove('winner');
-    card.classList.remove('viol');
-    nm.textContent='Chưa chọn';
-    if(meta) meta.textContent='';
+function _ww3RenderGrid(){
+  const grid=document.getElementById('wwGrid'); if(!grid) return;
+  const ps=_getParticipants();
+  const lg=document.getElementById('wwLegend');
+  if(!ps.length){
+    grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:24px;font-style:italic;font-size:13px;">Chưa chọn ai trong DS tham gia</div>';
+    if(lg) lg.style.display='none';
     return;
   }
-  const parts=String(p.name||'?').trim().split(/\s+/);
-  const initial=(parts[parts.length-1]||'?').charAt(0).toUpperCase();
-  av.style.background = p.photo ? `url("${p.photo}") center/cover no-repeat` : _wwAvatarGradient(p.name);
-  av.textContent = p.photo ? '' : initial;
-  av.classList.toggle('winner', !!opts.winner);
-  card.classList.toggle('viol', p.viol>0);
-  nm.textContent=p.name;
-  if(meta) meta.textContent = p.viol>0 ? `⚠️ ${p.viol} lần vi phạm` : '';
-}
-function _ww3RenderGrid(){
-  const lg=document.getElementById('wwLegend'); if(lg) lg.style.display='none';
-  if(_wwSpinning || _wwShowingWinner) return;
-  const ps=_getParticipants();
-  _wwSetBig(null);
-  const nm=document.getElementById('wwBigName'), meta=document.getElementById('wwBigMeta');
-  if(!ps.length){ if(nm) nm.textContent='Chưa chọn ai'; return; }
-  if(nm) nm.textContent=`Sẵn sàng: ${ps.length} HS`;
-  const nViol=ps.filter(p=>p.viol>0).length;
-  if(meta) meta.textContent = _isWm() ? `⚖️ Có trọng số • ${nViol} HS vi phạm trong DS` : '';
+  const wm=_isWm();
+  const total=ps.reduce((s,p)=>s+p.weight,0);
+  const avgPct=100/ps.length;
+  const ordered=wm?[...ps].sort((a,b)=>b.weight-a.weight||String(a.name).localeCompare(String(b.name),'vi')):ps;
+  grid.innerHTML=ordered.map(p=>{
+    const idxOrig=ps.indexOf(p);
+    const pct=total>0?(p.weight/total*100):0;
+    const tier=wm?_getTier(pct,avgPct):'normal';
+    const parts=String(p.name||'?').trim().split(/\s+/);
+    const initial=(parts[parts.length-1]||'?').charAt(0).toUpperCase()||'?';
+    const vBadge=(wm&&p.viol>0)?`<span class="ww-viol-badge">${p.viol} VP</span>`:'';
+    const fireIcon=(tier==='hot')?'<span class="ww-fire">🔥</span>':'';
+    const pctBadge=wm?`<span class="ww-pct">${pct.toFixed(1)}%</span>`:'';
+    const barHtml=wm?`<div class="ww-bar"><div class="ww-bar-fill" style="width:${Math.min(100,pct*2.5)}%"></div></div>`:'';
+    return `<div class="ww-cell tier-${tier}" data-idx="${idxOrig}" data-weight="${p.weight}">
+      ${fireIcon}${vBadge}
+      <div class="ww-avatar">${_vEsc(initial)}</div>
+      <div class="ww-name">${_vEsc(p.name)}</div>
+      ${pctBadge}${barHtml}
+    </div>`;
+  }).join('');
+  if(lg){
+    if(!wm){ lg.style.display='none'; }
+    else {
+      lg.style.display='flex';
+      lg.innerHTML=`<span class="ww-legend-item"><span class="ww-legend-dot" style="background:#dc2626"></span>🔥 HOT (≥1.8x TB)</span>
+        <span class="ww-legend-item"><span class="ww-legend-dot" style="background:#f59e0b"></span>⚡ Vừa (≥1.15x TB)</span>
+        <span class="ww-legend-item"><span class="ww-legend-dot" style="background:#94a3b8"></span>Bình thường</span>
+        <span class="ww-legend-item" style="color:#6d28d9;">📊 TB: ${avgPct.toFixed(1)}%</span>`;
+    }
+  }
 }
 function _spinGrid(){
   if(_wwSpinning) return;
-  let ps=_getParticipants();
-  // Chưa tick ai nhưng có DS: tự tick tất cả để không bị kẹt
-  if(!ps.length && getStudents().length){
-    document.querySelectorAll('#wwChk input[type="checkbox"]').forEach(c=>c.checked=true);
-    _vRefreshWwCount(); ps=_getParticipants();
-  }
-  if(!ps.length){ _vToast('⚠️ Chưa có HS nào trong danh sách','#ef4444'); return; }
-  _wwSpinning=true; _wwShowingWinner=false;
+  const ps=_getParticipants();
+  if(!ps.length){ _vToast('⚠️ Chọn ít nhất 1 HS','#ef4444'); return; }
+  const grid=document.getElementById('wwGrid');
+  const cells=grid?[...grid.querySelectorAll('.ww-cell')]:[];
+  if(!cells.length){ _vToast('⚠️ Grid chưa sẵn sàng','#ef4444'); return; }
+  _wwSpinning=true;
   const btn=document.getElementById('wwStart'); if(btn) btn.disabled=true;
-  const card=document.getElementById('wwBigCard');
+  cells.forEach(c=>c.classList.remove('hl','winner'));
   const wBox=document.getElementById('wwWinnerBox'); if(wBox) wBox.style.display='none';
-  const release=()=>{ _wwSpinning=false; if(btn) btn.disabled=false; };
-  try{
-    const winner=_pickWeighted(ps);
-    const total=ps.reduce((s,p)=>s+p.weight,0);
-    const winPct=total>0?(winner.weight/total*100):0;
-    const maxSteps=36+Math.floor(Math.random()*12);
-    let step=0;
-    const tick=()=>{
-      try{
-        if(step>=maxSteps){
-          _wwSetBig(winner,{winner:true});
-          if(card) card.classList.add('win');
-          _wwShowingWinner=true;
-          release();
-          _postWin(winner,winPct,total);
-          return;
-        }
-        const progress=step/maxSteps;
-        // Đầu vòng: ngẫu nhiên. Cuối vòng: tăng dần khả năng hiện người trúng.
-        const landing = progress>0.6 && Math.random()<Math.pow((progress-0.6)/0.4,2);
-        _wwSetBig(landing ? winner : ps[Math.floor(Math.random()*ps.length)]);
-        if(card){ card.classList.add('flash'); setTimeout(()=>card.classList.remove('flash'),50); }
-        step++;
-        setTimeout(tick, 45+Math.pow(progress,2.2)*190);
-      }catch(e){ console.error('[bốc thăm]',e); release(); _vToast('⚠️ Lỗi bốc thăm: '+e.message,'#ef4444'); }
-    };
-    tick();
-  }catch(e){ console.error('[bốc thăm]',e); release(); _vToast('⚠️ Lỗi bốc thăm: '+e.message,'#ef4444'); }
+  const winner=_pickWeighted(ps);
+  const winnerIdx=ps.indexOf(winner);
+  const winnerCell=cells.find(c=>Number(c.dataset.idx)===winnerIdx)||cells[0];
+  const total=ps.reduce((s,p)=>s+p.weight,0);
+  const winPct=total>0?(winner.weight/total*100):0;
+  let step=0;
+  const maxSteps=50+Math.floor(Math.random()*25);
+  const tick=()=>{
+    cells.forEach(c=>c.classList.remove('hl'));
+    if(step>=maxSteps){
+      winnerCell.classList.add('winner');
+      try{ winnerCell.scrollIntoView({behavior:'smooth',block:'center'}); }catch(_){}
+      _wwSpinning=false; if(btn) btn.disabled=false;
+      _postWin(winner,winPct,total);
+      return;
+    }
+    const progress=step/maxSteps;
+    const winnerProb=Math.pow(progress,3.5);
+    const hi=(Math.random()<winnerProb)?winnerIdx:Math.floor(Math.random()*cells.length);
+    const hiCell=cells.find(c=>Number(c.dataset.idx)===hi)||cells[0];
+    hiCell.classList.add('hl');
+    step++;
+    setTimeout(tick,50+Math.pow(step/maxSteps,2.4)*380);
+  };
+  tick();
 }
 function _postWin(winner,winPct,total){
   const wBox=document.getElementById('wwWinnerBox');
@@ -6604,7 +6576,6 @@ setTimeout(()=>{
     }
     const wBox=document.getElementById('wwWinnerBox'); if(wBox) wBox.style.display='none';
     document.querySelectorAll('.ww-cell').forEach(c=>c.classList.remove('hl','winner'));
-    _wwShowingWinner=false; _wwSetBig(null);
     _renderHistToBox(); _vRefreshWwCount(); _ww3RenderGrid();
     const undoBtn=document.getElementById('wwUndoBtn'); if(undoBtn) undoBtn.style.display='none';
     _vToast('↩️ Đã hoàn tác','#f59e0b');
