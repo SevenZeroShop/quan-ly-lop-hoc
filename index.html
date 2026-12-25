@@ -6470,35 +6470,45 @@ function _ww3RenderGrid(){
 }
 function _spinGrid(){
   if(_wwSpinning) return;
-  const ps=_getParticipants();
-  if(!ps.length){ _vToast('⚠️ Chọn ít nhất 1 HS','#ef4444'); return; }
+  let ps=_getParticipants();
+  // Chưa tick ai nhưng có DS: tự tick tất cả để không bị kẹt
+  if(!ps.length && getStudents().length){
+    document.querySelectorAll('#wwChk input[type="checkbox"]').forEach(c=>c.checked=true);
+    _vRefreshWwCount(); ps=_getParticipants();
+  }
+  if(!ps.length){ _vToast('⚠️ Chưa có HS nào trong danh sách','#ef4444'); return; }
   _wwSpinning=true; _wwShowingWinner=false;
   const btn=document.getElementById('wwStart'); if(btn) btn.disabled=true;
   const card=document.getElementById('wwBigCard');
   const wBox=document.getElementById('wwWinnerBox'); if(wBox) wBox.style.display='none';
-  const winner=_pickWeighted(ps);
-  const total=ps.reduce((s,p)=>s+p.weight,0);
-  const winPct=total>0?(winner.weight/total*100):0;
-  const maxSteps=40+Math.floor(Math.random()*15);
-  let step=0;
-  const tick=()=>{
-    if(step>=maxSteps){
-      _wwSetBig(winner,{winner:true});
-      if(card) card.classList.add('win');
-      _wwShowingWinner=true;
-      _wwSpinning=false; if(btn) btn.disabled=false;
-      _postWin(winner,winPct,total);
-      return;
-    }
-    const progress=step/maxSteps;
-    // Đầu vòng: chọn ngẫu nhiên. Cuối vòng: tăng dần khả năng hiện người trúng để đèn "dừng" đúng chỗ.
-    const landing = progress>0.6 && Math.random()<Math.pow((progress-0.6)/0.4,2);
-    _wwSetBig(landing ? winner : ps[Math.floor(Math.random()*ps.length)]);
-    if(card){ card.classList.add('flash'); setTimeout(()=>card.classList.remove('flash'),60); }
-    step++;
-    setTimeout(tick, 60+Math.pow(progress,2.2)*320);
-  };
-  tick();
+  const release=()=>{ _wwSpinning=false; if(btn) btn.disabled=false; };
+  try{
+    const winner=_pickWeighted(ps);
+    const total=ps.reduce((s,p)=>s+p.weight,0);
+    const winPct=total>0?(winner.weight/total*100):0;
+    const maxSteps=36+Math.floor(Math.random()*12);
+    let step=0;
+    const tick=()=>{
+      try{
+        if(step>=maxSteps){
+          _wwSetBig(winner,{winner:true});
+          if(card) card.classList.add('win');
+          _wwShowingWinner=true;
+          release();
+          _postWin(winner,winPct,total);
+          return;
+        }
+        const progress=step/maxSteps;
+        // Đầu vòng: ngẫu nhiên. Cuối vòng: tăng dần khả năng hiện người trúng.
+        const landing = progress>0.6 && Math.random()<Math.pow((progress-0.6)/0.4,2);
+        _wwSetBig(landing ? winner : ps[Math.floor(Math.random()*ps.length)]);
+        if(card){ card.classList.add('flash'); setTimeout(()=>card.classList.remove('flash'),50); }
+        step++;
+        setTimeout(tick, 45+Math.pow(progress,2.2)*190);
+      }catch(e){ console.error('[bốc thăm]',e); release(); _vToast('⚠️ Lỗi bốc thăm: '+e.message,'#ef4444'); }
+    };
+    tick();
+  }catch(e){ console.error('[bốc thăm]',e); release(); _vToast('⚠️ Lỗi bốc thăm: '+e.message,'#ef4444'); }
 }
 function _postWin(winner,winPct,total){
   const wBox=document.getElementById('wwWinnerBox');
