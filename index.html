@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi"> 
+<html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -932,25 +932,69 @@ body.dark .oi-grand{background:linear-gradient(135deg,#1e293b,#0f172a);border-co
 <!-- NGƯỜI ĐƯỢC CHỌN -->
 <div id="sec-random" class="section-pane">
   <div class="card">
-    <h3>🎯 Người Được Chọn <span style="font-size:12px;font-weight:normal;color:#64748b;">(ma trận 100 ô · lấy từ danh sách lớp)</span></h3>
+    <h3>👥 BẢNG CHỌN NGƯỜI THAM GIA</h3>
     <div class="grid-2">
-      <div class="form-group" style="margin-bottom:0;"><label>Tính vi phạm trong:</label>
-        <select id="rndRange" onchange="renderRandomFrame()">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>📅 Tính vi phạm trong:</label>
+        <select id="rndRange" onchange="rndRangeChanged()">
           <option value="all">Toàn bộ thời gian</option>
           <option value="30">30 ngày qua</option>
           <option value="7">7 ngày qua</option>
-        </select></div>
-      <div class="form-group" style="margin-bottom:0;"><label>Cách tính tỷ lệ:</label>
-        <select id="rndMode" onchange="renderRandomFrame()">
-          <option value="weighted">Theo vi phạm (nhiều VP → dễ trúng hơn)</option>
+          <option value="custom">Tự chọn khoảng ngày</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>⚖️ Cách tính tỷ lệ:</label>
+        <select id="rndMode" onchange="rndModeChanged()">
+          <option value="weighted">Theo vi phạm (nhiều VP → tỷ lệ cao hơn)</option>
           <option value="equal">Đều nhau</option>
-        </select></div>
+        </select>
+      </div>
     </div>
-    <div id="rndSummary" style="font-size:12px;color:#6d28d9;margin:10px 0;font-weight:600;"></div>
-    <iframe id="rndFrame" title="Ma trận quay số" style="width:100%;height:1000px;border:0;border-radius:12px;background:#040914;"></iframe>
+
+    <div id="rndCustomRange" class="grid-2" style="display:none;margin-top:10px;">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Từ ngày:</label>
+        <input type="date" id="rndFrom" onchange="rndRangeChanged()">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Đến ngày:</label>
+        <input type="date" id="rndTo" onchange="rndRangeChanged()">
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label style="font-size:12px;font-weight:700;">🔍 Tìm học sinh</label>
+      <input type="text" class="search-input" id="rndPickSearch"
+        oninput="filterChecklist('rndPickSearch','rndPickerList')"
+        placeholder="Nhập tên học sinh..." style="margin-top:5px;">
+    </div>
+
+    <div class="checkbox-toolbar" style="margin:10px 0;">
+      <button class="btn-act btn-danger btn-mini" onclick="rndSelectViolators()">⚠️ Chọn HS có vi phạm</button>
+      <button class="btn-act btn-mini" onclick="rndSelectAll()">✔ Chọn tất cả</button>
+      <button class="btn-act btn-warning btn-mini" onclick="rndSelectNone()">✖ Bỏ chọn</button>
+    </div>
+
+    <div id="rndPickerList" class="checkbox-group" style="max-height:340px;overflow-y:auto;"></div>
+    <div id="rndPickerSummary" style="font-size:12px;font-weight:700;color:#6d28d9;margin:10px 0;"></div>
+
+    <button class="btn-act btn-success btn-full" onclick="rndStartGame()">
+      ▶ BẮT ĐẦU CHƠI VỚI DANH SÁCH ĐÃ CHỌN
+    </button>
   </div>
+
+  <div class="card" id="rndGameCard" style="display:none;">
+    <h3>🎯 MA TRẬN QUAY SỐ – 100 Ô</h3>
+    <div id="rndSummary" style="font-size:12px;color:#6d28d9;margin:10px 0;font-weight:600;"></div>
+    <iframe id="rndFrame" title="Ma trận quay số" allow="fullscreen" allowfullscreen
+      style="width:100%;height:1000px;border:0;border-radius:12px;background:#040914;"></iframe>
+  </div>
+
   <div class="card">
-    <h3>📜 Lịch Sử Người Được Chọn <button class="btn-act btn-danger btn-mini" onclick="clearRandomHistory()">🗑️ Xóa</button></h3>
+    <h3>📜 Lịch Sử Người Được Chọn
+      <button class="btn-act btn-danger btn-mini" onclick="clearRandomHistory()">🗑️ Xóa</button>
+    </h3>
     <div id="rndHistory"></div>
   </div>
 </div>
@@ -3977,7 +4021,7 @@ function showTab(id, btn) {
     if (id === 'thongke') renderCcViolationChart();
   if (id === 'phat') renderAllPunish();
   if (id === 'laodong') renderAllLabor();
-  if (id === 'random') { rndWire(); renderRandomFrame(); }
+  if (id === 'random') { rndWire(); renderRandomPicker(); renderRandomHistory(); }
   if (id === 'thuchi') { renderCollectList(); renderCollectStats(); renderExpenseTable(); }
   if (id === 'thungrac') renderTrashList();
     if (id === 'baocao') {
@@ -5833,58 +5877,201 @@ function renderOtherIncomeList(){
 }
 
 
-/* ═══════════ NGƯỜI ĐƯỢC CHỌN — ma trận nối với học sinh & vi phạm của lớp ═══════════ */
-const RND_BOOST = 4;   // "Theo vi phạm": mỗi lần vi phạm cộng 4 phần trọng số
+/* ═══════════ NGƯỜI ĐƯỢC CHỌN — CHỌN HS, LỌC CHUYÊN CẦN, TỶ LỆ ═══════════ */
+const RND_BOOST = 4;
 const RND_COLORS = ['#f5b800','#00b4ff','#ff3366','#1ed760','#a855f7','#ff7b00','#00f0ff','#ff4d94','#7ce600','#8b5cf6'];
 let _rndWired = false;
+let _rndPickerClassId = null;
+let _rndSelectedIds = null;
 
-function rndViolationCounts(){
-  const days = document.getElementById('rndRange')?.value || 'all';
-  const from = days === 'all' ? '' : new Date(Date.now() - Number(days) * 86400000).toISOString().slice(0,10);
+function rndLocalISO(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function rndRangeBounds() {
+  const mode = document.getElementById('rndRange')?.value || 'all';
+  if (mode === 'custom') {
+    let from = document.getElementById('rndFrom')?.value || '';
+    let to = document.getElementById('rndTo')?.value || '';
+    if (from && to && from > to) [from, to] = [to, from];
+    return { from, to };
+  }
+  if (mode === '7' || mode === '30') {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const to = rndLocalISO(today);
+    const fromDate = new Date(today);
+    fromDate.setDate(fromDate.getDate() - Number(mode) + 1);
+    return { from: rndLocalISO(fromDate), to };
+  }
+  return { from: '', to: '' };
+}
+
+function rndViolationCounts() {
+  const { from, to } = rndRangeBounds();
   const counts = {};
   getLogs().forEach(l => {
-    if (from && String(l.date||'') < from) return;
+    if (!l || l.type === 'dac_biet') return;
+    const date = String(l.date || '');
+    if (from && (!date || date < from)) return;
+    if (to && (!date || date > to)) return;
     const sid = String(l.stId ?? '');
     if (sid) counts[sid] = (counts[sid] || 0) + 1;
   });
   return counts;
 }
 
-/* Tỷ lệ = trọng số, đổi ra % nguyên có tổng đúng 100 (phần dư lớn nhất) */
-function rndBuildPlayers(){
+function rndPickerSelectedIds() {
+  const list = document.getElementById('rndPickerList');
+  if (list) {
+    const checked = [...list.querySelectorAll('input[name="rndPlayer"]:checked')]
+      .map(cb => String(cb.value));
+    _rndSelectedIds = checked;
+  }
+  return Array.isArray(_rndSelectedIds) ? _rndSelectedIds.map(String) : [];
+}
+
+function rndUpdatePickerSummary() {
+  const box = document.getElementById('rndPickerSummary');
+  if (!box) return;
+  const ids = rndPickerSelectedIds();
+  const counts = rndViolationCounts();
+  const totalViol = ids.reduce((sum, id) => sum + (counts[id] || 0), 0);
+  box.textContent = `👥 Đã chọn ${ids.length}/${getStudents().length} học sinh • ⚠️ ${totalViol} lượt vi phạm trong khoảng đã chọn`;
+}
+
+function rndPickerChanged() {
+  rndPickerSelectedIds();
+  rndUpdatePickerSummary();
+}
+
+function renderRandomPicker() {
+  const box = document.getElementById('rndPickerList');
+  if (!box) return;
+  const students = getStudents();
+  const classId = currentClass?.id || null;
+  if (_rndPickerClassId !== classId) {
+    _rndPickerClassId = classId;
+    _rndSelectedIds = students.map(st => String(st.id));
+  } else if (!Array.isArray(_rndSelectedIds)) {
+    _rndSelectedIds = students.map(st => String(st.id));
+  }
+  const validIds = new Set(students.map(st => String(st.id)));
+  _rndSelectedIds = _rndSelectedIds.filter(id => validIds.has(String(id)));
+  const selected = new Set(_rndSelectedIds.map(String));
+  const counts = rndViolationCounts();
+  const rows = students.map((st, index) => ({ st, index, viol: counts[String(st.id)] || 0 }))
+    .sort((a, b) => b.viol - a.viol || a.index - b.index);
+
+  box.innerHTML = rows.map((item, i) => `
+    <label class="checkbox-item">
+      <input type="checkbox" name="rndPlayer" value="${esc(item.st.id)}"
+        ${selected.has(String(item.st.id)) ? 'checked' : ''}
+        onchange="rndPickerChanged()">
+      <span style="flex:1;">${i + 1}. ${esc(item.st.name)}
+        <small style="color:${item.viol ? '#dc2626' : '#64748b'};margin-left:5px;">⚠️ ${item.viol} lần</small>
+      </span>
+    </label>`).join('') || '<span style="color:#94a3b8;">Chưa có học sinh trong lớp</span>';
+
+  const search = document.getElementById('rndPickSearch');
+  if (search && search.value.trim()) filterChecklist('rndPickSearch', 'rndPickerList');
+  rndUpdatePickerSummary();
+}
+
+function rndRangeChanged() {
+  const mode = document.getElementById('rndRange')?.value;
+  const custom = document.getElementById('rndCustomRange');
+  if (custom) custom.style.display = mode === 'custom' ? 'grid' : 'none';
+  renderRandomPicker();
+  const game = document.getElementById('rndGameCard');
+  if (game && game.style.display !== 'none') renderRandomFrame();
+}
+
+function rndModeChanged() {
+  const game = document.getElementById('rndGameCard');
+  if (game && game.style.display !== 'none') renderRandomFrame();
+}
+
+function rndSelectViolators() {
+  const counts = rndViolationCounts();
+  document.querySelectorAll('#rndPickerList input[name="rndPlayer"]').forEach(cb => {
+    cb.checked = (counts[String(cb.value)] || 0) > 0;
+  });
+  rndPickerChanged();
+}
+
+function rndSelectAll() {
+  document.querySelectorAll('#rndPickerList input[name="rndPlayer"]').forEach(cb => cb.checked = true);
+  rndPickerChanged();
+}
+
+function rndSelectNone() {
+  document.querySelectorAll('#rndPickerList input[name="rndPlayer"]').forEach(cb => cb.checked = false);
+  rndPickerChanged();
+}
+
+/* Chia 100 ô: mỗi người có ít nhất 1 ô, phần còn lại theo trọng số. */
+function rndBuildPlayers(ids = rndPickerSelectedIds()) {
+  const selected = new Set(ids.map(String));
   const weighted = (document.getElementById('rndMode')?.value || 'weighted') === 'weighted';
   const counts = rndViolationCounts();
-  const raw = getStudents().map(st => {
+  const raw = getStudents().filter(st => selected.has(String(st.id))).map(st => {
     const viol = counts[String(st.id)] || 0;
     return { st, viol, w: weighted ? 1 + viol * RND_BOOST : 1 };
   });
-  const total = raw.reduce((a, p) => a + p.w, 0) || 1;
-  const exact = raw.map(p => p.w / total * 100);
-  const pct = exact.map(Math.floor);
-  const left = 100 - pct.reduce((a, b) => a + b, 0);
-  exact.map((e, i) => ({ i, r: e - Math.floor(e) })).sort((a, b) => b.r - a.r).slice(0, left).forEach(x => pct[x.i]++);
+  if (raw.length < 2 || raw.length > 100) return [];
+  const remaining = 100 - raw.length;
+  const totalWeight = raw.reduce((sum, p) => sum + p.w, 0) || 1;
+  const exact = raw.map(p => p.w / totalWeight * remaining);
+  const extra = exact.map(Math.floor);
+  let left = remaining - extra.reduce((a, b) => a + b, 0);
+  exact.map((value, i) => ({ i, remainder: value - Math.floor(value) }))
+    .sort((a, b) => b.remainder - a.remainder)
+    .slice(0, left)
+    .forEach(item => extra[item.i]++);
   return raw.map((p, i) => ({
-    id: 's' + p.st.id, stId: p.st.id, name: p.st.name,
+    id: 's' + p.st.id,
+    stId: p.st.id,
+    name: p.st.name,
     letter: (String(p.st.name).trim().split(/\s+/).pop() || '?').charAt(0).toUpperCase(),
-    pct: pct[i], viol: p.viol, color: RND_COLORS[i % RND_COLORS.length]
+    pct: 1 + extra[i],
+    viol: p.viol,
+    color: RND_COLORS[i % RND_COLORS.length]
   }));
 }
 
-function renderRandomFrame(){
+function rndStartGame() {
+  const ids = rndPickerSelectedIds();
+  if (ids.length < 2) {
+    toast('⚠️ Cần chọn ít nhất 2 học sinh!', '#ef4444');
+    return;
+  }
+  if (ids.length > 100) {
+    toast('⚠️ Ma trận chỉ hỗ trợ tối đa 100 người!', '#ef4444');
+    return;
+  }
+  _rndSelectedIds = ids;
+  const game = document.getElementById('rndGameCard');
+  if (game) game.style.display = 'block';
+  renderRandomFrame();
+  game?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderRandomFrame() {
   const frame = document.getElementById('rndFrame');
   if (!frame || !currentClass) return;
   const summary = document.getElementById('rndSummary');
-  const students = getStudents();
-  if (!students.length) {
-    frame.srcdoc = '<body style="margin:0;background:#040914;color:#8ea9c9;font-family:sans-serif;display:grid;place-items:center;height:100vh;">Chưa có học sinh trong lớp</body>';
-    summary.textContent = '⚠️ Chưa có học sinh trong lớp.';
-    renderRandomHistory();
+  const ids = rndPickerSelectedIds();
+  const players = rndBuildPlayers(ids);
+  if (players.length < 2) {
+    summary.textContent = '⚠️ Hãy chọn từ 2 đến 100 học sinh để bắt đầu.';
     return;
   }
-  const players = rndBuildPlayers();
-  const totalViol = players.reduce((a, p) => a + p.viol, 0);
-  summary.textContent = `👥 ${students.length} HS • ⚠️ ${totalViol} lượt vi phạm trong khoảng đã chọn` +
-    (students.length > 100 ? ' • ⚠️ Ma trận tối đa 100 ô: một số HS sẽ không có ô' : '');
+  const totalViol = players.reduce((sum, p) => sum + p.viol, 0);
+  summary.textContent = `👥 ${players.length} HS tham gia • ⚠️ ${totalViol} lượt vi phạm • Tổng tỷ lệ 100%`;
   const cfgJson = JSON.stringify({ players }).replace(/</g, '\\u003c');
   const src = document.getElementById('matrixSrc').textContent.replace(/<\\\/script/g, '</script');
   frame.srcdoc = src.replace('<body>', '<body><script>window.MATRIX_CONFIG=' + cfgJson + ';<\/script>');
@@ -6129,6 +6316,33 @@ function clearRandomHistory(){
     #trailSvg { inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); }
     .control-panel { grid-template-columns: 1fr; }
   }
+  /* TOÀN MÀN HÌNH CHO MA TRẬN */
+  #matrixStage:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    min-height: 100vh;
+    padding: 22px 12px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #040914;
+    overflow: auto;
+  }
+  #matrixStage:fullscreen .matrix-frame {
+    width: min(86vmin, 1100px);
+    max-width: none;
+    flex: 0 0 auto;
+    transform: rotateX(0deg);
+  }
+  #matrixStage:fullscreen .matrix-grid { gap: clamp(2px, .5vmin, 6px); }
+  #matrixStage:fullscreen .stage-toolbar {
+    position: fixed;
+    top: 10px;
+    right: 12px;
+    z-index: 999;
+    margin: 0;
+  }
+
 </style>
 </head>
 <body>
@@ -6167,6 +6381,7 @@ function clearRandomHistory(){
         <div id="matrixGrid" class="matrix-grid"></div>
       </div>
       <div class="stage-toolbar">
+        <button id="btnFullScreen" class="btn-mini gold">⛶ TOÀN MÀN HÌNH</button>
         <button id="btnToggle3D" class="btn-mini">Góc nhìn 3D / Phẳng</button>
         <button id="btnResetDefault" class="btn-mini gold">Khôi phục mặc định</button>
       </div>
@@ -6277,7 +6492,7 @@ let players = withIds(START_PLAYERS);
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     audio = audio || new AC();
-    if (audio.state === 'suspended') audio.resume();
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
     return audio;
   }
   function tone(freq, delay, dur, type, vol, endFreq) {
@@ -6292,7 +6507,11 @@ let players = withIds(START_PLAYERS);
     o.connect(g).connect(a.destination);
     o.start(t); o.stop(t + dur + 0.02);
   }
-  const tickSound = progress => { const f = 360 + progress * 460; tone(f, 0, 0.06, 'triangle', 0.08, f * 0.6); };
+  const tickSound = progress => {
+    // Âm cao lúc đầu, trầm dần khi ma trận giảm tốc.
+    const f = 980 - progress * 610;
+    tone(f, 0, 0.045, 'triangle', 0.09, Math.max(180, f * 0.72));
+  };
   const shuffleSound = () => [0,1,2,3].forEach(i => tone(280 + i * 110, i * 0.04, 0.09, 'sine', 0.05));
   const winSound = () => [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.085, 0.55, i === 4 ? 'triangle' : 'sine', 0.11));
 
@@ -6445,25 +6664,30 @@ let players = withIds(START_PLAYERS);
 
   function spin() {
     if (spinning) return;
-    if (players.length < 2) { $('warnBox').classList.add('show'); $('warnBox').textContent = 'Cần tối thiểu 2 người chơi để quay.'; return; }
+    if (players.length < 2) {
+      $('warnBox').classList.add('show');
+      $('warnBox').textContent = 'Cần tối thiểu 2 người chơi để quay.';
+      return;
+    }
     if (!cells.length) return;
 
     spinning = true;
     setBusy(true);
     clearHighlights();
-    setStatus('Đang quét mục tiêu...');
+    setStatus('ĐANG QUAY TỐC ĐỘ CAO...');
     $('equalizer').classList.add('active');
     t0 = performance.now();
+    $('timerDisplay').textContent = '00.0s';
     timer = setInterval(() => {
       $('timerDisplay').textContent = ((performance.now() - t0) / 1000).toFixed(1).padStart(4, '0') + 's';
     }, 100);
 
-    /* Kết quả được chọn NGAY từ 100 ô — xác suất = số ô của mỗi người.
-       Hoạt ảnh chỉ là đường đi dẫn tới ô đã chọn. */
+    // Kết quả được chọn trước; hoạt ảnh chỉ dẫn tới đúng ô đã chọn.
     const target = Math.floor(Math.random() * cells.length);
-    const steps = 34 + Math.floor(Math.random() * 10);
+    const steps = 65;
     const path = [];
     let cur = Math.floor(Math.random() * cells.length);
+
     for (let i = 0; i < steps - 1; i++) {
       if (Math.random() < 0.65) {
         const r = Math.floor(cur / 10), c = cur % 10;
@@ -6476,6 +6700,16 @@ let players = withIds(START_PLAYERS);
       path.push(cur);
     }
     path.push(target);
+
+    // Tổng thời gian chuyển bước được chọn ngẫu nhiên từ 10 đến 15 giây.
+    const totalDuration = 10000 + Math.random() * 5000;
+    const intervals = path.length - 1;
+    const delayWeights = Array.from({ length: intervals }, (_, i) => {
+      const progress = (i + 1) / intervals;
+      return 0.45 + Math.pow(progress, 4.5) * 2.6;
+    });
+    const weightTotal = delayWeights.reduce((a, b) => a + b, 0);
+    const stepDelays = delayWeights.map(w => w / weightTotal * totalDuration);
 
     let s = 0;
     const step = () => {
@@ -6500,10 +6734,14 @@ let players = withIds(START_PLAYERS);
       drawTrail(trail);
       tickSound(progress);
 
+      if (progress < 0.25) setStatus('ĐANG QUAY CỰC NHANH...');
+      else if (progress < 0.55) setStatus('ĐANG GIẢM TỐC...');
+      else if (progress < 0.78) setStatus('MỤC TIÊU ĐANG ĐƯỢC KHÓA...');
+      else setStatus('SẮP CÓ KẾT QUẢ...');
+
       s++;
       if (s < path.length) {
-        if (progress > 0.72) setStatus('Sắp khóa mục tiêu...');
-        setTimeout(step, 52 + Math.pow(progress, 2.7) * 380);
+        setTimeout(step, stepDelays[s - 1]);
       } else {
         finish(target);
       }
@@ -6587,30 +6825,63 @@ let players = withIds(START_PLAYERS);
   }
 
   /* ============ 7. SỰ KIỆN ============ */
-  // Một listener cho cả danh sách (ủy quyền sự kiện)
+  // Cân bằng tỷ lệ ngay trong lượt chơi: tổng luôn bằng 100%.
+  function rebalancePct(target, requestedValue) {
+    if (!target) return;
+    const oldValue = Math.max(0, Math.min(100, Math.round(Number(target.pct) || 0)));
+    const wanted = Math.max(0, Math.min(100, Math.round(Number(requestedValue) || 0)));
+    const delta = wanted - oldValue;
+    if (!delta) {
+      target.pct = oldValue;
+      return;
+    }
+    const others = shuffle(players.filter(p => p.id !== target.id));
+    let remaining = Math.abs(delta);
+    for (const other of others) {
+      const value = Math.max(0, Math.min(100, Math.round(Number(other.pct) || 0)));
+      const capacity = delta > 0 ? value : 100 - value;
+      const transfer = Math.min(capacity, remaining);
+      other.pct = delta > 0 ? value - transfer : value + transfer;
+      remaining -= transfer;
+      if (remaining <= 0) break;
+    }
+    const applied = Math.abs(delta) - remaining;
+    target.pct = delta > 0 ? oldValue + applied : oldValue - applied;
+  }
+
   $('playerList').addEventListener('input', e => {
     if (spinning) return;
     const row = e.target.closest('.player-item');
     const field = e.target.dataset.field;
     const p = row && players.find(x => x.id === row.dataset.id);
-    if (!p || !field) return;
+    if (!p || !field || field === 'pct') return;
 
-    if (field === 'pct') {
-      p.pct = Math.max(0, Number(e.target.value) || 0);
-      updateTotal();
-      scheduleRebuild();           // đổi tỷ lệ mới cần xáo lại ô
-      return;
+    if (field === 'name') p.name = e.target.value;
+    if (field === 'letter') {
+      p.letter = (e.target.value || '?').toUpperCase().slice(0, 2);
+      e.target.style.color = p.color;
     }
-    if (field === 'name')   p.name = e.target.value;
-    if (field === 'letter') { p.letter = (e.target.value || '?').toUpperCase().slice(0, 2); e.target.style.color = p.color; }
     if (field === 'color') {
       p.color = e.target.value;
       row.style.setProperty('--item-color', p.color);
       const chip = row.querySelector('.color-chip');
-      chip.style.background = p.color; chip.style.boxShadow = `0 0 10px ${p.color}`;
+      chip.style.background = p.color;
+      chip.style.boxShadow = `0 0 10px ${p.color}`;
       row.querySelector('.letter-input').style.color = p.color;
     }
-    paintCells();                  // tên/ký hiệu/màu: chỉ vẽ lại ô, không xáo
+    paintCells();
+  });
+
+  // Khi người dùng xác nhận ô tỷ lệ, phần chênh được phân bổ ngẫu nhiên cho người khác.
+  $('playerList').addEventListener('change', e => {
+    if (spinning || e.target.dataset.field !== 'pct') return;
+    const row = e.target.closest('.player-item');
+    const p = row && players.find(x => x.id === row.dataset.id);
+    if (!p) return;
+    rebalancePct(p, e.target.value);
+    renderList();
+    renderMatrix();
+    setStatus('Đã tự cân bằng tỷ lệ — tổng 100%');
   });
 
   $('playerList').addEventListener('click', e => {
@@ -6622,9 +6893,14 @@ let players = withIds(START_PLAYERS);
       return;
     }
     const id = btn.closest('.player-item').dataset.id;
+    const removed = players.find(p => p.id === id);
+    const released = Math.max(0, Number(removed?.pct) || 0);
     players = players.filter(p => p.id !== id);
+    const recipient = players[Math.floor(Math.random() * players.length)];
+    recipient.pct += released;
     renderList();
     renderMatrix();
+    setStatus('Đã chuyển tỷ lệ của người bị xóa cho một người ngẫu nhiên');
   });
 
   $('btnSpin').addEventListener('click', spin);
@@ -6641,12 +6917,25 @@ let players = withIds(START_PLAYERS);
 
   $('btnAddPlayer').addEventListener('click', () => {
     if (spinning) return;
+    if (players.length >= 100) {
+      $('warnBox').classList.add('show');
+      $('warnBox').textContent = 'Ma trận chỉ hỗ trợ tối đa 100 người chơi.';
+      return;
+    }
+    const donors = shuffle(players.filter(p => Number(p.pct) > 1));
+    if (!donors.length) {
+      $('warnBox').classList.add('show');
+      $('warnBox').textContent = 'Không còn tỷ lệ dư để thêm người chơi mới.';
+      return;
+    }
+    donors[0].pct -= 1;
     const used = new Set(players.map(p => p.letter));
-    const letter = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').find(l => !used.has(l)) || 'P';
-    players.push({ id: 'p' + (++uid), name: `Người chơi ${players.length + 1}`, letter, pct: 5,
+    const letter = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').find(l => !used.has(l)) || `P${players.length}`;
+    players.push({ id: 'p' + (++uid), name: `Người chơi ${players.length + 1}`, letter, pct: 1,
       color: EXTRA_COLORS[players.length % EXTRA_COLORS.length] });
     renderList();
     renderMatrix();
+    setStatus('Đã thêm người chơi mới (nhận 1% từ một người ngẫu nhiên)');
   });
 
   // Chuẩn hóa: đặt % của mỗi người = số ô đã tính (tổng luôn đúng 100)
@@ -6659,6 +6948,24 @@ let players = withIds(START_PLAYERS);
   });
 
   $('btnToggle3D').addEventListener('click', () => $('matrixStage').classList.toggle('flat'));
+
+  $('btnFullScreen').addEventListener('click', async () => {
+    const stage = $('matrixStage');
+    try {
+      if (document.fullscreenElement === stage) {
+        await document.exitFullscreen();
+      } else if (!document.fullscreenElement) {
+        await stage.requestFullscreen();
+      }
+    } catch (err) {
+      setStatus('Trình duyệt không cho phép bật toàn màn hình.');
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    $('btnFullScreen').textContent = document.fullscreenElement === $('matrixStage')
+      ? '↙ THU NHỎ' : '⛶ TOÀN MÀN HÌNH';
+  });
 
   $('btnResetDefault').addEventListener('click', () => {
     if (spinning) return;
