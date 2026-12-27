@@ -6415,6 +6415,14 @@ function clearRandomHistory() {
   .m-cell.trail-2 { box-shadow: 0 0 22px rgba(255,212,71,.78), inset 0 0 16px rgba(255,212,71,.5); border-color: #ffe27a; transform: scale(1.04) translateZ(var(--z, 0px)); }
   .m-cell.active { z-index: 10; border-color: #fff7c2; background: linear-gradient(145deg,#fff19c,#ffb700); box-shadow: 0 0 26px rgba(255,212,71,1), 0 0 50px rgba(255,166,0,.85), inset 0 0 14px rgba(255,255,255,.9); transform: scale(1.16) translateZ(calc(var(--z, 0px) + 16px)); }
   .m-cell.active .c-letter, .m-cell.active .c-pct, .m-cell.winner .c-letter, .m-cell.winner .c-pct { color: #1a1000; text-shadow: none; }
+  /* Chữ của ô đang chọn phát sáng nhấp nháy; ô vừa qua có chữ sáng mờ */
+  .m-cell.active .c-letter, .m-cell.active .c-pct { transform: translateZ(70px); }
+  .m-cell.active .c-letter { color: #2a1400; animation: letterGlow .4s ease-in-out infinite alternate; }
+  .m-cell.trail-2 .c-letter { text-shadow: 0 0 8px #ffd447, 0 0 16px rgba(255,157,0,.6); }
+  @keyframes letterGlow {
+    from { text-shadow: 0 0 2px #fff, 0 0 8px #fff7a0, 0 0 14px #ffd447; }
+    to   { text-shadow: 0 0 4px #fff, 0 0 14px #fff7a0, 0 0 26px #ffd447, 0 0 38px #ff9d00; }
+  }
   .m-cell.winner { z-index: 20; border-color: #fff; background: linear-gradient(145deg,#fff 0%,#ffe66d 35%,#ff9900 100%); box-shadow: 0 0 38px rgba(255,221,87,1), 0 0 80px rgba(255,166,0,.95), inset 0 0 18px #fff; transform: scale(1.36) translateZ(28px); animation: winnerPulse .75s ease-in-out infinite alternate; }
   @keyframes winnerPulse {
     from { transform: scale(1.32) translateZ(24px); box-shadow: 0 0 32px rgba(255,221,87,.95), 0 0 70px rgba(255,166,0,.8); }
@@ -6444,9 +6452,9 @@ function clearRandomHistory() {
   .m-cell .sl { left: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 38%, #000), color-mix(in srgb, var(--c) 26%, #000)); }
   .m-cell .sr { left: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 30%, #000), color-mix(in srgb, var(--c) 18%, #000)); }
   /* Tia sáng đi lên từ ô đang chọn; ô vừa qua giữ tia mờ dần làm đuôi */
-  .m-cell .beam { position: absolute; display: block; pointer-events: none; opacity: 0; transition: opacity .18s; background: linear-gradient(180deg, rgba(255,250,200,.98) 0%, rgba(255,214,90,.55) 45%, rgba(255,190,40,0) 100%); box-shadow: 0 0 10px rgba(255,220,100,.7); }
-  .m-cell .b1 { top: 50%; left: 25%; width: 50%; height: 160px; transform-origin: 50% 0; transform: rotateX(90deg); }
-  .m-cell .b2 { left: 50%; top: 25%; height: 50%; width: 160px; transform-origin: 0 50%; transform: rotateY(-90deg); }
+  .m-cell .beam { position: absolute; display: block; pointer-events: none; opacity: 0; transition: opacity .18s; background: linear-gradient(180deg, rgba(255,250,200,0) 0%, rgba(255,250,200,.95) 22%, rgba(255,214,90,.5) 55%, rgba(255,190,40,0) 100%); box-shadow: 0 0 10px rgba(255,220,100,.6); }
+  .m-cell .b1 { top: 50%; left: 30%; width: 40%; height: 160px; transform-origin: 50% 0; transform: rotateX(90deg); }
+  .m-cell .b2 { left: 50%; top: 30%; height: 40%; width: 160px; transform-origin: 0 50%; transform: rotateY(-90deg); }
   .m-cell.trail-1 .beam { opacity: .3; }
   .m-cell.trail-2 .beam { opacity: .6; }
   .m-cell.active .beam, .m-cell.winner .beam { opacity: 1; }
