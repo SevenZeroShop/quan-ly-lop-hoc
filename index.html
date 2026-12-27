@@ -6393,7 +6393,7 @@ function clearRandomHistory() {
   /* Ma trận 3D */
   .matrix-stage { display: flex; flex-direction: column; align-items: center; perspective: 1150px; padding: 4px 0 12px; }
   .matrix-frame {
-    position: relative; width: 100%; max-width: 650px; aspect-ratio: 1 / 1; padding: 14px; border-radius: 18px;
+    position: relative; width: 100%; max-width: 780px; aspect-ratio: 1 / 1; padding: 14px; border-radius: 18px;
     transform: rotateX(18deg); transform-style: preserve-3d; transition: transform .5s ease;
     background: linear-gradient(145deg, rgba(8,22,46,.85), rgba(4,11,24,.92)); border: 1.5px solid rgba(0,240,255,.4);
     box-shadow: 0 28px 65px rgba(0,0,0,.75), 0 0 40px rgba(0,195,255,.16), inset 0 0 28px rgba(0,240,255,.08);
@@ -6443,6 +6443,13 @@ function clearRandomHistory() {
   .m-cell .sl, .m-cell .sr { top: 0; height: 100%; width: var(--z, 0px); transform-origin: 0 50%; transform: rotateY(90deg); }
   .m-cell .sl { left: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 38%, #000), color-mix(in srgb, var(--c) 26%, #000)); }
   .m-cell .sr { left: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 30%, #000), color-mix(in srgb, var(--c) 18%, #000)); }
+  /* Tia sáng đi lên từ ô đang chọn; ô vừa qua giữ tia mờ dần làm đuôi */
+  .m-cell .beam { position: absolute; display: block; pointer-events: none; opacity: 0; transition: opacity .18s; background: linear-gradient(180deg, rgba(255,250,200,.98) 0%, rgba(255,214,90,.55) 45%, rgba(255,190,40,0) 100%); box-shadow: 0 0 10px rgba(255,220,100,.7); }
+  .m-cell .b1 { top: 50%; left: 25%; width: 50%; height: 160px; transform-origin: 50% 0; transform: rotateX(90deg); }
+  .m-cell .b2 { left: 50%; top: 25%; height: 50%; width: 160px; transform-origin: 0 50%; transform: rotateY(-90deg); }
+  .m-cell.trail-1 .beam { opacity: .3; }
+  .m-cell.trail-2 .beam { opacity: .6; }
+  .m-cell.active .beam, .m-cell.winner .beam { opacity: 1; }
   .remain-count { font-family: 'Orbitron', sans-serif; font-size: .8rem; font-weight: 700; color: var(--gold); margin-top: 4px; }
   .status-text { font-family: 'Orbitron', sans-serif; font-size: .92rem; font-weight: 700; color: #fff; min-height: 22px; }
   .timer-row { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 12px; }
@@ -6514,8 +6521,7 @@ body.is-fullscreen .main-grid {
   grid-template-columns: 300px minmax(0,1fr) 280px;
   gap: 16px;
 }
-body.is-fullscreen .matrix-frame { max-width: min(66vh, calc(100vw - 40px)); }
-body.is-fullscreen .matrix-stage { padding: 40px 0 90px; }
+body.is-fullscreen .matrix-frame { max-width: min(82vh, 100%); }
 body.is-fullscreen .control-panel { gap: 12px; }
   /* === VIP: matrix pulse + scanner khi quay === */
 .matrix-frame.spinning {
@@ -6525,23 +6531,6 @@ body.is-fullscreen .control-panel { gap: 12px; }
 @keyframes matrixPulse {
   from { border-color: #00f0ff; box-shadow: 0 0 40px rgba(0,240,255,.55), 0 28px 65px rgba(0,0,0,.75), inset 0 0 28px rgba(0,240,255,.10); }
   to   { border-color: #ffd447; box-shadow: 0 0 90px rgba(255,212,71,1), 0 28px 65px rgba(0,0,0,.75), inset 0 0 48px rgba(255,212,71,.28); }
-}
-.matrix-frame.spinning::after {
-  content: '';
-  position: absolute; left: 8px; right: 8px; height: 46px; border-radius: 0 0 99px 99px;
-  background:
-    linear-gradient(90deg, transparent, #00f0ff, #fff, #ffd447, #fff, #00f0ff, transparent) bottom / 100% 3px no-repeat,
-    linear-gradient(180deg, transparent 0%, rgba(0,240,255,.05) 35%, rgba(255,212,71,.22) 75%, rgba(255,255,255,.35) 100%);
-  box-shadow: 0 0 22px #ffd447, 0 0 45px rgba(255,212,71,.6);
-  transform: translateZ(140px);
-  animation: scannerSweep 1.3s linear infinite;
-  z-index: 25; pointer-events: none;
-}
-@keyframes scannerSweep {
-  0%   { top: 14px; opacity: 0; }
-  10%  { opacity: 1; }
-  90%  { opacity: 1; }
-  100% { top: calc(100% - 60px); opacity: 0; }
 }
 
 /* === VIP: flash + shake khi trúng === */
@@ -6857,7 +6846,7 @@ let players = withIds(START_PLAYERS);
     cellEls = cells.map((p, i) => {
       const el = document.createElement('div');
       el.className = 'm-cell';
-      el.innerHTML = `<span class="c-letter"></span><span class="c-pct"></span><div class="crosshair-overlay"></div><span class="sd sf"></span><span class="sd sb"></span><span class="sd sl"></span><span class="sd sr"></span>`;
+      el.innerHTML = `<span class="c-letter"></span><span class="c-pct"></span><div class="crosshair-overlay"></div><span class="sd sf"></span><span class="sd sb"></span><span class="sd sl"></span><span class="sd sr"></span><span class="beam b1"></span><span class="beam b2"></span>`;
       grid.appendChild(el);
       return el;
     });
