@@ -6458,6 +6458,8 @@ function clearRandomHistory() {
   .m-cell.trail-1 .beam { opacity: .3; }
   .m-cell.trail-2 .beam { opacity: .6; }
   .m-cell.active .beam, .m-cell.winner .beam { opacity: 1; }
+  .m-cell .btag { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) translateZ(175px); padding: 2px 7px; border-radius: 6px; font-family: 'Orbitron', sans-serif; font-size: clamp(.7rem,1.3vw,1.05rem); font-weight: 900; color: #1a1000; background: linear-gradient(145deg,#fff7c2,#ffb700); border: 1.5px solid #fff; box-shadow: 0 0 14px #ffd447, 0 0 28px rgba(255,170,0,.7); opacity: 0; transition: opacity .18s; pointer-events: none; white-space: nowrap; }
+  .m-cell.active .btag, .m-cell.winner .btag { opacity: 1; }
   .remain-count { font-family: 'Orbitron', sans-serif; font-size: .8rem; font-weight: 700; color: var(--gold); margin-top: 4px; }
   .status-text { font-family: 'Orbitron', sans-serif; font-size: .92rem; font-weight: 700; color: #fff; min-height: 22px; }
   .timer-row { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 12px; }
@@ -6522,14 +6524,19 @@ function clearRandomHistory() {
     overflow: auto;
   }
 /* === FULLSCREEN TOÀN TRANG (ẩn lịch sử trúng thưởng vì bên ngoài đã có) === */
-body.is-fullscreen { padding: 12px 20px 16px; }
+body.is-fullscreen { padding: 12px 20px 12px; height: 100vh; overflow: hidden; display: flex; flex-direction: column; background: #040914; }
+html:has(body.is-fullscreen) { background: #040914; height: 100%; }
+body.is-fullscreen .app-shell { flex: 1; min-height: 0; width: 100%; margin: 0; }
+body.is-fullscreen .main-grid { flex: 1; min-height: 0; align-items: center; }
+body.is-fullscreen .control-panel { max-height: calc(100vh - 40px); overflow-y: auto; }
 body.is-fullscreen .history-box { display: none !important; }
 body.is-fullscreen .app-shell { max-width: none; }
 body.is-fullscreen .main-grid {
-  grid-template-columns: 300px minmax(0,1fr) 280px;
+  grid-template-columns: 290px minmax(0,1fr) 285px;
   gap: 16px;
 }
-body.is-fullscreen .matrix-frame { max-width: min(82vh, 100%); }
+body.is-fullscreen .matrix-frame { max-width: min(calc(100vh - 190px), 100%); }
+body.is-fullscreen .matrix-stage { height: 100%; justify-content: center; }
 body.is-fullscreen .control-panel { gap: 12px; }
   /* === VIP: matrix pulse + scanner khi quay === */
 .matrix-frame.spinning {
@@ -6854,7 +6861,7 @@ let players = withIds(START_PLAYERS);
     cellEls = cells.map((p, i) => {
       const el = document.createElement('div');
       el.className = 'm-cell';
-      el.innerHTML = `<span class="c-letter"></span><span class="c-pct"></span><div class="crosshair-overlay"></div><span class="sd sf"></span><span class="sd sb"></span><span class="sd sl"></span><span class="sd sr"></span><span class="beam b1"></span><span class="beam b2"></span>`;
+      el.innerHTML = `<span class="c-letter"></span><span class="c-pct"></span><div class="crosshair-overlay"></div><span class="sd sf"></span><span class="sd sb"></span><span class="sd sl"></span><span class="sd sr"></span><span class="beam b1"></span><span class="beam b2"></span><span class="btag"></span>`;
       grid.appendChild(el);
       return el;
     });
@@ -6870,6 +6877,7 @@ let players = withIds(START_PLAYERS);
       el.style.setProperty('--c', p.color);
       el.title = `Ô #${i + 1}: ${p.name}`;
       el.querySelector('.c-letter').textContent = p.letter;
+      el.querySelector('.btag').textContent = p.letter;
       el.querySelector('.c-pct').textContent = (shares.get(p.id) || 0) + '%';
     });
   }
