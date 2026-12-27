@@ -6874,7 +6874,7 @@ let players = withIds(START_PLAYERS);
   }
 
   function updateTotal() {
-    const remainTxt = `Còn lại: ${players.length} người` + (removeWinnerOn() ? ' (đã trúng sẽ bị loại)' : ' (không loại người trúng)');
+    const remainTxt = `Còn lại: ${players.length} người` + (removeWinnerOn() ? ' : ' (không loại người trúng)');
     $('remainCount').textContent = remainTxt;
     refreshShares();
     document.querySelectorAll('.player-item').forEach(row => {
