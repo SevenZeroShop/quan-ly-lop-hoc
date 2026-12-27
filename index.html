@@ -6431,6 +6431,7 @@ function clearRandomHistory() {
   .control-panel { display: flex; flex-direction: column; gap: 14px; }
   .status-box { background: rgba(4,12,28,.78); border: 1px solid rgba(0,240,255,.25); border-radius: 12px; padding: 12px; text-align: center; }
   .status-label { font-size: .74rem; letter-spacing: .14em; color: var(--cyan); text-transform: uppercase; margin-bottom: 6px; }
+  .remain-count { font-family: 'Orbitron', sans-serif; font-size: .8rem; font-weight: 700; color: var(--gold); margin-top: 4px; }
   .status-text { font-family: 'Orbitron', sans-serif; font-size: .92rem; font-weight: 700; color: #fff; min-height: 22px; }
   .timer-row { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 12px; }
   .timer-display { font-family: 'Orbitron', sans-serif; font-size: 1.45rem; font-weight: 800; color: var(--gold); text-shadow: 0 0 12px rgba(255,212,71,.5); min-width: 78px; }
@@ -6624,6 +6625,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
         <div class="status-box">
           <div class="status-label">Trạng thái</div>
           <div id="statusText" class="status-text">Sẵn sàng khởi động</div>
+          <div id="remainCount" class="remain-count"></div>
           <div class="timer-row">
             <span id="timerDisplay" class="timer-display">00.0s</span>
           </div>
@@ -6646,6 +6648,10 @@ body.is-fullscreen .control-panel { gap: 12px; }
   <span>🎵 Nhạc nền</span>
   <label class="switch"><input type="checkbox" id="musicToggle" checked /><span class="slider"></span></label>
 </div>
+  <div class="toggle-row">
+    <span>🗑 Xóa người trúng khỏi vòng quay</span>
+    <label class="switch"><input type="checkbox" id="removeWinnerToggle" checked /><span class="slider"></span></label>
+  </div>
       </div>
 
       <div class="history-box">
@@ -6868,6 +6874,8 @@ let players = withIds(START_PLAYERS);
   }
 
   function updateTotal() {
+    const remainTxt = `Còn lại: ${players.length} người` + (removeWinnerOn() ? ' (đã trúng sẽ bị loại)' : ' (không loại người trúng)');
+    $('remainCount').textContent = remainTxt;
     refreshShares();
     document.querySelectorAll('.player-item').forEach(row => {
       const n = shares.get(row.dataset.id) || 0;
@@ -6886,6 +6894,8 @@ let players = withIds(START_PLAYERS);
     clearTimeout(rebuildTimer);
     rebuildTimer = setTimeout(renderMatrix, 250);
   }
+
+  function removeWinnerOn() { return $('removeWinnerToggle').checked; }
 
   function setStatus(t) { $('statusText').textContent = t; }
 
@@ -6927,7 +6937,7 @@ let players = withIds(START_PLAYERS);
     if (spinning) return;
     if (players.length < 2) {
       $('warnBox').classList.add('show');
-      $('warnBox').textContent = 'Cần tối thiểu 2 người chơi để quay.';
+      $('warnBox').textContent = 'Không đủ người để quay (cần tối thiểu 2). Tắt "Xóa người trúng" hoặc bấm "Khôi phục mặc định" để chơi lại.';
       return;
     }
     if (!cells.length) return;
@@ -7021,7 +7031,7 @@ let players = withIds(START_PLAYERS);
   document.querySelector('.matrix-frame')?.classList.remove('spinning');
 
   const p = cells[i], el = cellEls[i];
-  pendingRemovalId = p.id;
+  pendingRemovalId = removeWinnerOn() ? p.id : null;
   el.classList.remove('active', 'trail-1', 'trail-2');
   el.querySelector('.crosshair-overlay').classList.remove('show');
   el.classList.add('winner');
