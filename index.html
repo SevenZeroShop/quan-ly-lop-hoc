@@ -6403,7 +6403,7 @@ function clearRandomHistory() {
   #trailSvg { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); pointer-events: none; z-index: 8; overflow: visible; }
 
   .m-cell {
-    position: relative; border-radius: 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none;
+    position: relative; transform: translateZ(var(--z, 0px)); border-radius: 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none;
     background: linear-gradient(160deg, color-mix(in srgb, var(--c) 38%, #071327), color-mix(in srgb, var(--c) 18%, #040914));
     border: 1.5px solid color-mix(in srgb, var(--c) 82%, white);
     box-shadow: inset 0 0 10px color-mix(in srgb, var(--c) 35%, transparent), 0 0 8px color-mix(in srgb, var(--c) 28%, transparent);
@@ -6412,8 +6412,8 @@ function clearRandomHistory() {
   .c-letter { font-family: 'Orbitron', sans-serif; font-size: clamp(.75rem,1.5vw,1.28rem); font-weight: 800; color: #fff; text-shadow: 0 0 8px var(--c), 0 1px 2px rgba(0,0,0,.9); line-height: 1; }
   .c-pct { font-size: clamp(.46rem,.7vw,.62rem); font-weight: 600; color: rgba(255,255,255,.85); margin-top: 2px; line-height: 1; }
   .m-cell.trail-1 { box-shadow: 0 0 16px rgba(255,212,71,.55), inset 0 0 12px rgba(255,212,71,.35); filter: brightness(1.25); }
-  .m-cell.trail-2 { box-shadow: 0 0 22px rgba(255,212,71,.78), inset 0 0 16px rgba(255,212,71,.5); border-color: #ffe27a; filter: brightness(1.42); transform: scale(1.04); }
-  .m-cell.active { z-index: 10; border-color: #fff7c2; background: linear-gradient(145deg,#fff19c,#ffb700); box-shadow: 0 0 26px rgba(255,212,71,1), 0 0 50px rgba(255,166,0,.85), inset 0 0 14px rgba(255,255,255,.9); transform: scale(1.16) translateZ(16px); }
+  .m-cell.trail-2 { box-shadow: 0 0 22px rgba(255,212,71,.78), inset 0 0 16px rgba(255,212,71,.5); border-color: #ffe27a; filter: brightness(1.42); transform: scale(1.04) translateZ(var(--z, 0px)); }
+  .m-cell.active { z-index: 10; border-color: #fff7c2; background: linear-gradient(145deg,#fff19c,#ffb700); box-shadow: 0 0 26px rgba(255,212,71,1), 0 0 50px rgba(255,166,0,.85), inset 0 0 14px rgba(255,255,255,.9); transform: scale(1.16) translateZ(calc(var(--z, 0px) + 16px)); }
   .m-cell.active .c-letter, .m-cell.active .c-pct, .m-cell.winner .c-letter, .m-cell.winner .c-pct { color: #1a1000; text-shadow: none; }
   .m-cell.winner { z-index: 20; border-color: #fff; background: linear-gradient(145deg,#fff 0%,#ffe66d 35%,#ff9900 100%); box-shadow: 0 0 38px rgba(255,221,87,1), 0 0 80px rgba(255,166,0,.95), inset 0 0 18px #fff; transform: scale(1.36) translateZ(28px); animation: winnerPulse .75s ease-in-out infinite alternate; }
   @keyframes winnerPulse {
@@ -6431,6 +6431,11 @@ function clearRandomHistory() {
   .control-panel { display: flex; flex-direction: column; gap: 14px; }
   .status-box { background: rgba(4,12,28,.78); border: 1px solid rgba(0,240,255,.25); border-radius: 12px; padding: 12px; text-align: center; }
   .status-label { font-size: .74rem; letter-spacing: .14em; color: var(--cyan); text-transform: uppercase; margin-bottom: 6px; }
+  .side-btn { width: 100%; }
+  .fx-select { background: rgba(0,240,255,.08); color: var(--cyan); border: 1px solid rgba(0,240,255,.4); border-radius: 8px; padding: 5px 8px; font-family: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+  .fx-select option { background: #0b1b36; color: #fff; }
+  /* Khối trụ: mặt bên dưới mỗi ô, độ cao lấy từ --z */
+  .m-cell .wall { position: absolute; left: 0; right: 0; top: 100%; height: calc(3px + var(--z, 0px) * .6); margin-top: -2px; border-radius: 0 0 7px 7px; border: 1.5px solid color-mix(in srgb, var(--c) 55%, #000); border-top: none; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 40%, #000), color-mix(in srgb, var(--c) 12%, #000)); pointer-events: none; }
   .remain-count { font-family: 'Orbitron', sans-serif; font-size: .8rem; font-weight: 700; color: var(--gold); margin-top: 4px; }
   .status-text { font-family: 'Orbitron', sans-serif; font-size: .92rem; font-weight: 700; color: #fff; min-height: 22px; }
   .timer-row { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 12px; }
@@ -6611,11 +6616,6 @@ body.is-fullscreen .control-panel { gap: 12px; }
         <svg id="trailSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
         <div id="matrixGrid" class="matrix-grid"></div>
       </div>
-      <div class="stage-toolbar">
-        <button id="btnFullScreen" class="btn-mini gold">⛶ TOÀN MÀN HÌNH</button>
-        <button id="btnToggle3D" class="btn-mini">Góc nhìn 3D / Phẳng</button>
-        <button id="btnResetDefault" class="btn-mini gold">Khôi phục mặc định</button>
-      </div>
     </section>
 
     <section class="panel control-panel">
@@ -6652,6 +6652,22 @@ body.is-fullscreen .control-panel { gap: 12px; }
     <span>🗑 Xóa người trúng khỏi vòng quay</span>
     <label class="switch"><input type="checkbox" id="removeWinnerToggle" checked /><span class="slider"></span></label>
   </div>
+  <div class="toggle-row">
+    <span>✨ Hiệu ứng 3D</span>
+    <select id="fxSelect" class="fx-select">
+      <option value="off">Tắt (phẳng)</option>
+      <option value="wave" selected>Sóng ngang</option>
+      <option value="bounce">Tâng bóng</option>
+      <option value="bump">Nhấp nhô ngẫu nhiên</option>
+      <option value="ripple">Gợn sóng tròn</option>
+      <option value="spiral">Xoắn ốc</option>
+      <option value="rows">Hàng nâng xen kẽ</option>
+      <option value="twinkle">Lấp lánh</option>
+      <option value="pulse">Nhịp tim (toàn bộ)</option>
+    </select>
+  </div>
+  <button id="btnFullScreen" class="btn-mini gold side-btn">⛶ TOÀN MÀN HÌNH</button>
+  <button id="btnToggle3D" class="btn-mini side-btn">Góc nhìn 3D / Phẳng</button>
       </div>
 
       <div class="history-box">
@@ -6830,7 +6846,7 @@ let players = withIds(START_PLAYERS);
     cellEls = cells.map((p, i) => {
       const el = document.createElement('div');
       el.className = 'm-cell';
-      el.innerHTML = `<span class="c-letter"></span><span class="c-pct"></span><div class="crosshair-overlay"></div>`;
+      el.innerHTML = `<span class="c-letter"></span><span class="c-pct"></span><div class="crosshair-overlay"></div><span class="wall"></span>`;
       grid.appendChild(el);
       return el;
     });
@@ -6874,7 +6890,7 @@ let players = withIds(START_PLAYERS);
   }
 
   function updateTotal() {
-    const remainTxt = `Còn lại: ${players.length} người` + (removeWinnerOn() ? ' (đã trúng sẽ bị loại)' : ' (không loại người trúng)');
+    const remainTxt = `Còn lại: ${players.length} người`;
     $('remainCount').textContent = remainTxt;
     refreshShares();
     document.querySelectorAll('.player-item').forEach(row => {
@@ -6937,7 +6953,7 @@ let players = withIds(START_PLAYERS);
     if (spinning) return;
     if (players.length < 2) {
       $('warnBox').classList.add('show');
-      $('warnBox').textContent = 'Không đủ người để quay (cần tối thiểu 2). Tắt "Xóa người trúng" hoặc bấm "Khôi phục mặc định" để chơi lại.';
+      $('warnBox').textContent = 'Không đủ người để quay (cần tối thiểu 2). Tắt "Xóa người trúng" hoặc tải lại trang để chơi lại.';
       return;
     }
     if (!cells.length) return;
@@ -7093,7 +7109,7 @@ let players = withIds(START_PLAYERS);
     }
     renderList();
     renderMatrix();
-    setStatus(`Đã loại ${removed.name} khỏi vòng quay (đã trúng)`);
+    setStatus(`Còn lại ${players.length} người`);
   }
 
   function closeWinnerModal() {
@@ -7295,16 +7311,31 @@ document.addEventListener('fullscreenchange', () => {
   $('btnFullScreen').textContent = isFs ? '↙ THU NHỎ' : '⛶ TOÀN MÀN HÌNH';
 });
 
-  $('btnResetDefault').addEventListener('click', () => {
-    if (spinning) return;
-    players = withIds(START_PLAYERS);
-    pendingRemovalId = null;
-    clearHighlights();
-    renderList();
-    renderMatrix();
-    setStatus('Đã khôi phục mặc định');
-    $('timerDisplay').textContent = '00.0s';
-  });
+
+  /* ============ 3D: khối trụ theo sóng / tâng bóng / nhấp nhô ============ */
+  const FX_MAX_Z = 60;
+  const FX_MODES = {
+    off:     () => 0,
+    wave:    (r, c, i, t) => 0.5 + 0.5 * Math.sin(r * 0.6 + c * 0.6 - t * 3),
+    bounce:  (r, c, i, t) => Math.abs(Math.sin(t * 3.2 + i * 0.37)),
+    bump:    (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * 2 + i * 1.7) * Math.cos(t * 0.9 + i * 0.3),
+    ripple:  (r, c, i, t) => { const d = Math.hypot(r - 4.5, c - 4.5); return 0.5 + 0.5 * Math.sin(d * 0.9 - t * 3.5); },
+    spiral:  (r, c, i, t) => { const a = Math.atan2(r - 4.5, c - 4.5); const d = Math.hypot(r - 4.5, c - 4.5); return 0.5 + 0.5 * Math.sin(a * 2 + d * 0.5 - t * 2.5); },
+    rows:    (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * 2.5 + (r % 2) * Math.PI),
+    twinkle: (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * (3 + (i % 5)) + i * 2.3),
+    pulse:   (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * 4),
+  };
+  function fxTick(now) {
+    const t = now / 1000;
+    const fn = FX_MODES[$('fxSelect').value] || FX_MODES.off;
+    cellEls.forEach((el, i) => {
+      const r = Math.floor(i / 10), c = i % 10;
+      const k = Math.max(0, Math.min(1, fn(r, c, i, t)));
+      el.style.setProperty('--z', (k * FX_MAX_Z).toFixed(1) + 'px');
+    });
+    requestAnimationFrame(fxTick);
+  }
+  requestAnimationFrame(fxTick);
 
   /* ============ 8. KHỞI ĐỘNG ============ */
   renderList();
