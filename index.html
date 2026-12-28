@@ -6,7 +6,7 @@
 <title>Quản Lý Lớp Học v10.0</title>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;margin:0;padding:0}
-body{color:#1e293b;padding:10px;max-width:1100px;margin:0 auto;padding-bottom:80px;background:#eef2ff;background-image:radial-gradient(circle at 10% 10%,rgba(59,130,246,.1) 0,transparent 40%),radial-gradient(circle at 90% 15%,rgba(139,92,246,.1) 0,transparent 40%);background-attachment:fixed;min-height:100vh}
+body{color:#1e293b;padding:10px;max-width:1100px;margin:0 auto;padding-bottom:80px;background:#eef2ff;background-image:radial-gradient(circle at 10% 10%,rgba(59,130,246,.1) 0,transparent 40%),radial-gradient(circle at 90% 15%,rgba(139,92,246,.1) 0,transparent 40%);min-height:100vh}
 body.dark{background-color:#0f172a;color:#e2e8f0}
 .header-box{background:linear-gradient(135deg,#1e3a8a 0,#2563eb 45%,#7c3aed 100%);color:#fff;padding:16px;border-radius:14px;margin-bottom:14px;box-shadow:0 8px 24px rgba(37,99,235,.35)}
 .header-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
@@ -6341,7 +6341,7 @@ function clearRandomHistory() {
   /* Bố cục 3 cột */
   .main-grid { display: grid; grid-template-columns: 320px minmax(0,1fr) 295px; gap: 20px; align-items: start; }
   .panel {
-    background: var(--bg-panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: rgba(8,19,38,.94);
     border: 1px solid rgba(0,240,255,.35); border-radius: 16px; padding: 16px; position: relative;
     box-shadow: 0 10px 35px rgba(0,0,0,.55), inset 0 0 24px rgba(0,240,255,.05);
   }
@@ -6407,7 +6407,7 @@ function clearRandomHistory() {
     background: linear-gradient(160deg, color-mix(in srgb, var(--c) 38%, #071327), color-mix(in srgb, var(--c) 18%, #040914));
     border: 1.5px solid color-mix(in srgb, var(--c) 82%, white);
     box-shadow: inset 0 0 10px color-mix(in srgb, var(--c) 35%, transparent), 0 0 8px color-mix(in srgb, var(--c) 28%, transparent);
-    transition: transform .12s ease, box-shadow .14s ease, filter .14s ease, border-color .14s ease;
+    transition: transform .12s ease;
   }
   .c-letter { font-family: 'Orbitron', sans-serif; font-size: clamp(.75rem,1.5vw,1.28rem); font-weight: 800; color: #fff; text-shadow: 0 0 8px var(--c), 0 1px 2px rgba(0,0,0,.9); line-height: 1; }
   .c-pct { font-size: clamp(.46rem,.7vw,.62rem); font-weight: 600; color: rgba(255,255,255,.85); margin-top: 2px; line-height: 1; }
@@ -6417,7 +6417,7 @@ function clearRandomHistory() {
   .m-cell.active .c-letter, .m-cell.active .c-pct, .m-cell.winner .c-letter, .m-cell.winner .c-pct { color: #1a1000; text-shadow: none; }
   /* Chữ của ô đang chọn phát sáng nhấp nháy; ô vừa qua có chữ sáng mờ */
   .m-cell.active .c-letter, .m-cell.active .c-pct { transform: translateZ(70px); }
-  .m-cell.active .c-letter { color: #2a1400; animation: letterGlow .4s ease-in-out infinite alternate; }
+  .m-cell.active .c-letter { color: #2a1400; text-shadow: 0 0 6px #fff7a0, 0 0 12px #ffd447; }
   .m-cell.trail-2 .c-letter { text-shadow: 0 0 8px #ffd447, 0 0 16px rgba(255,157,0,.6); }
   @keyframes letterGlow {
     from { text-shadow: 0 0 2px #fff, 0 0 8px #fff7a0, 0 0 14px #ffd447; }
@@ -6425,8 +6425,8 @@ function clearRandomHistory() {
   }
   .m-cell.winner { z-index: 20; border-color: #fff; background: linear-gradient(145deg,#fff 0%,#ffe66d 35%,#ff9900 100%); box-shadow: 0 0 38px rgba(255,221,87,1), 0 0 80px rgba(255,166,0,.95), inset 0 0 18px #fff; transform: scale(1.36) translateZ(28px); animation: winnerPulse .75s ease-in-out infinite alternate; }
   @keyframes winnerPulse {
-    from { transform: scale(1.32) translateZ(24px); box-shadow: 0 0 32px rgba(255,221,87,.95), 0 0 70px rgba(255,166,0,.8); }
-    to   { transform: scale(1.42) translateZ(34px); box-shadow: 0 0 50px rgba(255,245,173,1), 0 0 110px rgba(255,153,0,1); }
+    from { transform: scale(1.32) translateZ(24px); }
+    to   { transform: scale(1.42) translateZ(34px); }
   }
   .crosshair-overlay { position: absolute; inset: -6px; pointer-events: none; z-index: 14; display: none; }
   .crosshair-overlay.show { display: block; }
@@ -6485,7 +6485,7 @@ function clearRandomHistory() {
   .history-item { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,.04); border-radius: 7px; padding: 5px 8px; border-left: 3px solid var(--c, #ffd447); }
 
   /* Cửa sổ người thắng */
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(2,7,18,.76); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .28s ease; padding: 16px; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(2,7,18,.88); display: flex; align-items: center; justify-content: center; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .28s ease; padding: 16px; }
   .modal-backdrop.open { opacity: 1; pointer-events: auto; }
   .modal-card { width: 100%; max-width: 440px; background: linear-gradient(160deg, rgba(11,27,54,.96), rgba(5,13,28,.98)); border: 2px solid var(--gold); border-radius: 20px; padding: 28px 24px 24px; text-align: center; box-shadow: 0 0 55px rgba(255,196,0,.45), 0 24px 60px rgba(0,0,0,.8); transform: scale(.86); transition: transform .32s cubic-bezier(.18,.9,.32,1.28); }
   .modal-backdrop.open .modal-card { transform: scale(1); }
@@ -7169,6 +7169,16 @@ let players = withIds(START_PLAYERS);
     }
     if (!animId) animate();
   }
+  const glowCache = {};
+  function glowSprite(color) {
+    if (glowCache[color]) return glowCache[color];
+    const sc = document.createElement('canvas'); sc.width = sc.height = 64;
+    const g = sc.getContext('2d');
+    const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, color); grd.addColorStop(1, 'transparent');
+    g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+    return (glowCache[color] = sc);
+  }
   function animate() {
     fx.clearRect(0, 0, canvas.width, canvas.height);
     particles = particles.filter(p => p.alpha > 0);
@@ -7177,7 +7187,7 @@ let players = withIds(START_PLAYERS);
       fx.save();
       fx.globalAlpha = Math.max(0, p.alpha);
       fx.translate(p.x, p.y); fx.rotate(p.rot);
-      fx.fillStyle = p.color; fx.shadowBlur = 10; fx.shadowColor = p.color;
+      fx.drawImage(glowSprite(p.color), -p.size * 2, -p.size * 2, p.size * 4, p.size * 4); fx.fillStyle = p.color;
       if (p.rect) fx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
       else { fx.beginPath(); fx.arc(0, 0, p.size / 2, 0, Math.PI * 2); fx.fill(); }
       fx.restore();
@@ -7342,15 +7352,25 @@ document.addEventListener('fullscreenchange', () => {
     twinkle: (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * (3 + (i % 5)) + i * 2.3),
     pulse:   (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * 4),
   };
+  let fxLast = 0, fxIdle = false;
   function fxTick(now) {
+    requestAnimationFrame(fxTick);
+    if (now - fxLast < 33) return; // ~30 khung/giây: vẫn mượt, nhẹ hơn nhiều trên TV
+    fxLast = now;
+    const mode = $('fxSelect').value;
+    if (mode === 'off') {
+      if (!fxIdle) { cellEls.forEach(el => { el.style.removeProperty('--z'); el._z = null; }); fxIdle = true; }
+      return;
+    }
+    fxIdle = false;
+    const fn = FX_MODES[mode] || FX_MODES.off;
     const t = now / 1000;
-    const fn = FX_MODES[$('fxSelect').value] || FX_MODES.off;
     cellEls.forEach((el, i) => {
       const r = Math.floor(i / 10), c = i % 10;
       const k = Math.max(0, Math.min(1, fn(r, c, i, t)));
-      el.style.setProperty('--z', (k * FX_MAX_Z).toFixed(1) + 'px');
+      const z = Math.round(k * FX_MAX_Z);
+      if (el._z !== z) { el._z = z; el.style.setProperty('--z', z + 'px'); }
     });
-    requestAnimationFrame(fxTick);
   }
   requestAnimationFrame(fxTick);
 
