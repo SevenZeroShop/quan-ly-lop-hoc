@@ -6305,7 +6305,7 @@ function clearRandomHistory() {
   .bg-grid-layer::before {
     content: ''; position: absolute; left: -40%; right: -40%; bottom: -35%; height: 110%;
     background-image: linear-gradient(to right, rgba(0,240,255,.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,240,255,.09) 1px, transparent 1px);
-    background-size: 48px 48px; transform: perspective(520px) rotateX(68deg); transform-origin: center bottom;
+    background-size: 48px 48px; transform: none; transform-origin: center bottom;
     -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%); mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%);
   }
   .bg-scanline { background: repeating-linear-gradient(0deg, rgba(255,255,255,.015) 0 1px, transparent 1px 3px); }
@@ -6379,19 +6379,19 @@ function clearRandomHistory() {
   .btn-spin:disabled { opacity: .55; cursor: not-allowed; filter: grayscale(.2); }
 
   /* Ma trận 3D */
-  .matrix-stage { display: flex; flex-direction: column; align-items: center; perspective: 1150px; padding: 4px 0 12px; }
+  .matrix-stage { display: flex; flex-direction: column; align-items: center; padding: 4px 0 12px; }
   .matrix-frame {
     position: relative; width: 100%; max-width: 780px; aspect-ratio: 1 / 1; padding: 14px; border-radius: 18px;
-    transform: rotateX(18deg); transform-style: preserve-3d; transition: transform .5s ease;
+    
     background: linear-gradient(145deg, rgba(8,22,46,.85), rgba(4,11,24,.92)); border: 1.5px solid rgba(0,240,255,.4);
     box-shadow: 0 28px 65px rgba(0,0,0,.75), 0 0 40px rgba(0,195,255,.16), inset 0 0 28px rgba(0,240,255,.08);
   }
-  .matrix-stage.flat .matrix-frame { transform: rotateX(0deg); }
-  .matrix-grid { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(10,1fr); grid-template-rows: repeat(10,1fr); gap: 6px; z-index: 2; transform-style: preserve-3d; }
+  
+  .matrix-grid { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(10,1fr); grid-template-rows: repeat(10,1fr); gap: 6px; z-index: 2; }
   #trailSvg { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); pointer-events: none; z-index: 8; overflow: visible; }
 
   .m-cell {
-    position: relative; transform-style: preserve-3d; transform: translateZ(var(--z, 0px)); border-radius: 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none;
+    position: relative; transform: translateY(var(--y, 0px)); border-radius: 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none;
     background: linear-gradient(160deg, color-mix(in srgb, var(--c) 38%, #071327), color-mix(in srgb, var(--c) 18%, #040914));
     border: 1.5px solid color-mix(in srgb, var(--c) 82%, white);
     box-shadow: inset 0 0 10px color-mix(in srgb, var(--c) 35%, transparent), 0 0 8px color-mix(in srgb, var(--c) 28%, transparent);
@@ -6400,19 +6400,15 @@ function clearRandomHistory() {
   .c-letter { font-family: 'Orbitron', sans-serif; font-size: clamp(.75rem,1.5vw,1.28rem); font-weight: 800; color: #fff; text-shadow: 0 0 8px var(--c), 0 1px 2px rgba(0,0,0,.9); line-height: 1; }
   .c-pct { font-size: clamp(.46rem,.7vw,.62rem); font-weight: 600; color: rgba(255,255,255,.85); margin-top: 2px; line-height: 1; }
   .m-cell.trail-1 { box-shadow: 0 0 16px rgba(255,212,71,.55), inset 0 0 12px rgba(255,212,71,.35); box-shadow: 0 0 22px rgba(255,212,71,.7), inset 0 0 14px rgba(255,212,71,.45); }
-  .m-cell.trail-2 { box-shadow: 0 0 22px rgba(255,212,71,.78), inset 0 0 16px rgba(255,212,71,.5); border-color: #ffe27a; transform: scale(1.04) translateZ(var(--z, 0px)); }
-  .m-cell.active { z-index: 10; border-color: #fff7c2; background: linear-gradient(145deg,#fff19c,#ffb700); box-shadow: 0 0 26px rgba(255,212,71,1), 0 0 50px rgba(255,166,0,.85), inset 0 0 14px rgba(255,255,255,.9); transform: scale(1.16) translateZ(calc(var(--z, 0px) + 16px)); }
+  .m-cell.trail-2 { box-shadow: 0 0 22px rgba(255,212,71,.78), inset 0 0 16px rgba(255,212,71,.5); border-color: #ffe27a; transform: scale(1.04) translateY(var(--y, 0px)); }
+  .m-cell.active { z-index: 10; border-color: #fff7c2; background: linear-gradient(145deg,#fff19c,#ffb700); box-shadow: 0 0 26px rgba(255,212,71,1), 0 0 50px rgba(255,166,0,.85), inset 0 0 14px rgba(255,255,255,.9); transform: scale(1.16) translateY(var(--y, 0px)); }
   .m-cell.active .c-letter, .m-cell.active .c-pct, .m-cell.winner .c-letter, .m-cell.winner .c-pct { color: #1a1000; text-shadow: none; }
   /* Chữ của ô đang chọn phát sáng nhấp nháy; ô vừa qua có chữ sáng mờ */
-  .m-cell.active .c-letter, .m-cell.active .c-pct { transform: translateZ(70px); }
+  
   .m-cell.active .c-letter { color: #2a1400; text-shadow: 0 0 6px #fff7a0, 0 0 12px #ffd447; }
   .m-cell.trail-2 .c-letter { text-shadow: 0 0 8px #ffd447, 0 0 16px rgba(255,157,0,.6); }
-  .m-cell.winner { z-index: 20; border-color: #fff; background: linear-gradient(145deg,#fff 0%,#ffe66d 35%,#ff9900 100%); box-shadow: 0 0 38px rgba(255,221,87,1), 0 0 80px rgba(255,166,0,.95), inset 0 0 18px #fff; transform: scale(1.36) translateZ(28px); animation: winnerPulse .75s ease-in-out infinite alternate; }
-  @keyframes winnerPulse {
-    from { transform: scale(1.32) translateZ(24px); }
-    to   { transform: scale(1.42) translateZ(34px); }
-  }
-  .crosshair-overlay { position: absolute; inset: -6px; pointer-events: none; z-index: 14; display: none; }
+  .m-cell.winner { z-index: 20; border-color: #fff; background: linear-gradient(145deg,#fff 0%,#ffe66d 35%,#ff9900 100%); box-shadow: 0 0 38px rgba(255,221,87,1), 0 0 80px rgba(255,166,0,.95), inset 0 0 18px #fff; transform: scale(1.36); }
+    .crosshair-overlay { position: absolute; inset: -6px; pointer-events: none; z-index: 14; display: none; }
   .crosshair-overlay.show { display: block; }
   .crosshair-overlay::before, .crosshair-overlay::after { content: ''; position: absolute; inset: 0; border: 2px solid #fff5b8; border-radius: 9px; box-shadow: 0 0 16px #ffd447; animation: crosshairPulse .45s ease-in-out infinite alternate; }
   .crosshair-overlay::after { inset: -4px; border: 1.5px dashed rgba(0,240,255,.9); box-shadow: none; }
@@ -6427,6 +6423,7 @@ function clearRandomHistory() {
   .fx-select option { background: #0b1b36; color: #fff; }
   /* Khối trụ: mặt bên dưới mỗi ô, độ cao lấy từ --z */
   /* Khối trụ vuông thật: 4 mặt bên nằm vuông góc với mặt ô, cao đúng bằng --z */
+  .m-cell .sd, .m-cell .beam, .m-cell .btag, .crosshair-overlay, #trailSvg, #equalizer, .equalizer { display: none !important; }
   .m-cell .sd { position: absolute; display: block; pointer-events: none; }
   .m-cell .sf, .m-cell .sb { left: 0; width: 100%; height: 84px; transform-origin: 50% 0; transform: rotateX(-90deg) scaleY(var(--k, 0)); }
   .m-cell .sf { top: 100%; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 50%, #000), color-mix(in srgb, var(--c) 22%, #000)); }
@@ -6489,7 +6486,7 @@ function clearRandomHistory() {
   @media (max-width: 860px) {
     .tech-wing { display: none; }
     .main-grid { grid-template-columns: 1fr; }
-    .matrix-frame { transform: rotateX(10deg); max-width: 520px; padding: 10px; }
+    .matrix-frame { max-width: 520px; padding: 10px; }
     .matrix-grid { gap: 4px; }
     #trailSvg { inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); }
     .control-panel { grid-template-columns: 1fr; }
@@ -6520,12 +6517,11 @@ body.is-fullscreen .main-grid {
 }
 body.is-fullscreen .matrix-frame { max-width: min(calc(100vh - 240px), 100%); }
 body.is-fullscreen .matrix-stage { height: 100%; justify-content: center; }
-body.is-fullscreen .matrix-stage:not(.flat) .matrix-frame { max-width: min(calc(100vh - 300px), 100%); margin-top: -22px; position: relative; top: -38px; }
+
 body.is-fullscreen .control-panel { gap: 12px; }
   /* === VIP: matrix pulse + scanner khi quay === */
 .matrix-frame.spinning { border-color: #ffd447; }
-.matrix-frame.spinning::after { content: ""; position: absolute; inset: -8px; border-radius: 26px; pointer-events: none; z-index: -1; box-shadow: 0 0 90px rgba(255,212,71,1); animation: matrixGlow 0.85s ease-in-out infinite alternate; }
-@keyframes matrixGlow { from { opacity: .3; } to { opacity: 1; } }
+
 
 /* === VIP: flash + shake khi trúng === */
 #flashOverlay { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 200; }
@@ -6646,22 +6642,8 @@ body.is-fullscreen .control-panel { gap: 12px; }
     <span>🗑 Xóa người trúng khỏi vòng quay</span>
     <label class="switch"><input type="checkbox" id="removeWinnerToggle" checked /><span class="slider"></span></label>
   </div>
-  <div class="toggle-row">
-    <span>✨ Hiệu ứng 3D</span>
-    <select id="fxSelect" class="fx-select">
-      <option value="off">Tắt (phẳng)</option>
-      <option value="wave" selected>Sóng ngang</option>
-      <option value="bounce">Tâng bóng</option>
-      <option value="bump">Nhấp nhô ngẫu nhiên</option>
-      <option value="ripple">Gợn sóng tròn</option>
-      <option value="spiral">Xoắn ốc</option>
-      <option value="rows">Hàng nâng xen kẽ</option>
-      <option value="twinkle">Lấp lánh</option>
-      <option value="pulse">Nhịp tim (toàn bộ)</option>
-    </select>
-  </div>
   <button id="btnFullScreen" class="btn-mini gold side-btn">⛶ TOÀN MÀN HÌNH</button>
-  <button id="btnToggle3D" class="btn-mini side-btn">Góc nhìn 3D / Phẳng</button>
+  
       </div>
 
       <div class="history-box">
@@ -7291,7 +7273,6 @@ let players = withIds(START_PLAYERS);
     setStatus('Đã chuẩn hóa về 100%');
   });
 
-  $('btnToggle3D').addEventListener('click', () => $('matrixStage').classList.toggle('flat'));
 
   $('btnFullScreen').addEventListener('click', async () => {
   try {
@@ -7312,37 +7293,18 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 
-  /* ============ 3D: khối trụ theo sóng / tâng bóng / nhấp nhô ============ */
-  const FX_MAX_Z = 84;
-  const FX_MODES = {
-    off:     () => 0,
-    wave:    (r, c, i, t) => 0.5 + 0.5 * Math.sin(r * 0.6 + c * 0.6 - t * 3),
-    bounce:  (r, c, i, t) => Math.abs(Math.sin(t * 3.2 + i * 0.37)),
-    bump:    (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * 2 + i * 1.7) * Math.cos(t * 0.9 + i * 0.3),
-    ripple:  (r, c, i, t) => { const d = Math.hypot(r - 4.5, c - 4.5); return 0.5 + 0.5 * Math.sin(d * 0.9 - t * 3.5); },
-    spiral:  (r, c, i, t) => { const a = Math.atan2(r - 4.5, c - 4.5); const d = Math.hypot(r - 4.5, c - 4.5); return 0.5 + 0.5 * Math.sin(a * 2 + d * 0.5 - t * 2.5); },
-    rows:    (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * 2.5 + (r % 2) * Math.PI),
-    twinkle: (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * (3 + (i % 5)) + i * 2.3),
-    pulse:   (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * 4),
-  };
-  let fxLast = 0, fxIdle = false;
+  /* ============ SÓNG NGANG (phẳng, không 3D) ============ */
+  const FX_LIFT = 14; // các ô nhô lên tối đa 14px
+  const waveK = (r, c, t) => 0.5 + 0.5 * Math.sin(r * 0.6 + c * 0.6 - t * 3);
+  let fxLast = 0;
   function fxTick(now) {
     requestAnimationFrame(fxTick);
-    if (now - fxLast < 33) return; // ~30 khung/giây: vẫn mượt, nhẹ hơn nhiều trên TV
+    if (now - fxLast < 33) return; // ~30 khung/giây
     fxLast = now;
-    const mode = $('fxSelect').value;
-    if (mode === 'off') {
-      if (!fxIdle) { cellEls.forEach(el => { el.style.removeProperty('--z'); el.style.removeProperty('--k'); el._z = null; }); fxIdle = true; }
-      return;
-    }
-    fxIdle = false;
-    const fn = FX_MODES[mode] || FX_MODES.off;
     const t = now / 1000;
     cellEls.forEach((el, i) => {
-      const r = Math.floor(i / 10), c = i % 10;
-      const k = Math.max(0, Math.min(1, fn(r, c, i, t)));
-      const z = Math.round(k * FX_MAX_Z);
-      if (el._z !== z) { el._z = z; el.style.setProperty('--z', z + 'px'); el.style.setProperty('--k', (z / FX_MAX_Z).toFixed(3)); }
+      const y = -Math.round(waveK(Math.floor(i / 10), i % 10, t) * FX_LIFT);
+      if (el._y !== y) { el._y = y; el.style.setProperty('--y', y + 'px'); }
     });
   }
   requestAnimationFrame(fxTick);
