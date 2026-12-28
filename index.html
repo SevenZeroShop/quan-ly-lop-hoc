@@ -6408,50 +6408,19 @@ function clearRandomHistory() {
   .m-cell.active .c-letter { color: #2a1400; text-shadow: 0 0 6px #fff7a0, 0 0 12px #ffd447; }
   .m-cell.trail-2 .c-letter { text-shadow: 0 0 8px #ffd447, 0 0 16px rgba(255,157,0,.6); }
   .m-cell.winner { z-index: 20; border-color: #fff; background: linear-gradient(145deg,#fff 0%,#ffe66d 35%,#ff9900 100%); box-shadow: 0 0 38px rgba(255,221,87,1), 0 0 80px rgba(255,166,0,.95), inset 0 0 18px #fff; transform: scale(1.36); }
-    .crosshair-overlay { position: absolute; inset: -6px; pointer-events: none; z-index: 14; display: none; }
-  .crosshair-overlay.show { display: block; }
-  .crosshair-overlay::before, .crosshair-overlay::after { content: ''; position: absolute; inset: 0; border: 2px solid #fff5b8; border-radius: 9px; box-shadow: 0 0 16px #ffd447; animation: crosshairPulse .45s ease-in-out infinite alternate; }
-  .crosshair-overlay::after { inset: -4px; border: 1.5px dashed rgba(0,240,255,.9); box-shadow: none; }
-  @keyframes crosshairPulse { from { transform: scale(1); opacity: .95; } to { transform: scale(1.08); opacity: .55; } }
 
   /* Bảng điều khiển */
   .control-panel { display: flex; flex-direction: column; gap: 14px; }
   .status-box { background: rgba(4,12,28,.78); border: 1px solid rgba(0,240,255,.25); border-radius: 12px; padding: 12px; text-align: center; }
   .status-label { font-size: .74rem; letter-spacing: .14em; color: var(--cyan); text-transform: uppercase; margin-bottom: 6px; }
   .side-btn { width: 100%; }
-  .fx-select { background: rgba(0,240,255,.08); color: var(--cyan); border: 1px solid rgba(0,240,255,.4); border-radius: 8px; padding: 5px 8px; font-family: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
-  .fx-select option { background: #0b1b36; color: #fff; }
   /* Khối trụ: mặt bên dưới mỗi ô, độ cao lấy từ --z */
   /* Khối trụ vuông thật: 4 mặt bên nằm vuông góc với mặt ô, cao đúng bằng --z */
-  .m-cell .sd, .m-cell .beam, .m-cell .btag, .crosshair-overlay, #trailSvg, #equalizer, .equalizer { display: none !important; }
-  .m-cell .sd { position: absolute; display: block; pointer-events: none; }
-  .m-cell .sf, .m-cell .sb { left: 0; width: 100%; height: 84px; transform-origin: 50% 0; transform: rotateX(-90deg) scaleY(var(--k, 0)); }
-  .m-cell .sf { top: 100%; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 50%, #000), color-mix(in srgb, var(--c) 22%, #000)); }
-  .m-cell .sb { top: 0; background: color-mix(in srgb, var(--c) 14%, #000); }
-  .m-cell .sl, .m-cell .sr { top: 0; height: 100%; width: 84px; transform-origin: 0 50%; transform: rotateY(90deg) scaleX(var(--k, 0)); }
-  .m-cell .sl { left: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 38%, #000), color-mix(in srgb, var(--c) 26%, #000)); }
-  .m-cell .sr { left: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 30%, #000), color-mix(in srgb, var(--c) 18%, #000)); }
   /* Tia sáng đi lên từ ô đang chọn; ô vừa qua giữ tia mờ dần làm đuôi */
-  .m-cell .beam { position: absolute; display: block; pointer-events: none; opacity: 0; transition: opacity .18s; background: linear-gradient(180deg, rgba(255,250,200,0) 0%, rgba(255,250,200,.95) 22%, rgba(255,214,90,.5) 55%, rgba(255,190,40,0) 100%); box-shadow: 0 0 10px rgba(255,220,100,.6); }
-  .m-cell .b1 { top: 50%; left: 30%; width: 40%; height: 160px; transform-origin: 50% 0; transform: rotateX(90deg); }
-  .m-cell .b2 { left: 50%; top: 30%; height: 40%; width: 160px; transform-origin: 0 50%; transform: rotateY(-90deg); }
-  .m-cell.trail-1 .beam { opacity: .3; }
-  .m-cell.trail-2 .beam { opacity: .6; }
-  .m-cell.active .beam, .m-cell.winner .beam { opacity: 1; }
-  .m-cell .btag { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) translateZ(175px); padding: 2px 7px; border-radius: 6px; font-family: 'Orbitron', sans-serif; font-size: clamp(.7rem,1.3vw,1.05rem); font-weight: 900; color: #1a1000; background: linear-gradient(145deg,#fff7c2,#ffb700); border: 1.5px solid #fff; box-shadow: 0 0 14px #ffd447, 0 0 28px rgba(255,170,0,.7); opacity: 0; transition: opacity .18s; pointer-events: none; white-space: nowrap; }
-  .m-cell.active .btag, .m-cell.winner .btag { opacity: 1; }
   .remain-count { font-family: 'Orbitron', sans-serif; font-size: .8rem; font-weight: 700; color: var(--gold); margin-top: 4px; }
   .status-text { font-family: 'Orbitron', sans-serif; font-size: .92rem; font-weight: 700; color: #fff; min-height: 22px; }
   .timer-row { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 12px; }
   .timer-display { font-family: 'Orbitron', sans-serif; font-size: 1.45rem; font-weight: 800; color: var(--gold); text-shadow: 0 0 12px rgba(255,212,71,.5); min-width: 78px; }
-  .equalizer { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 30px; margin-top: 10px; }
-  .eq-bar { width: 5px; height: 7px; border-radius: 99px; background: linear-gradient(180deg,#ffd447,#00f0ff); box-shadow: 0 0 8px rgba(0,240,255,.5); }
-  .equalizer.active .eq-bar { animation: eqBounce .45s ease-in-out infinite alternate; }
-  .equalizer.active .eq-bar:nth-child(2n) { animation-duration: .36s; }
-  .equalizer.active .eq-bar:nth-child(3n) { animation-duration: .55s; }
-  .equalizer.active .eq-bar:nth-child(4n) { animation-duration: .29s; }
-  .equalizer.active .eq-bar:nth-child(5n) { animation-duration: .48s; }
-  @keyframes eqBounce { from { height: 6px; } to { height: 28px; } }
   .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); font-size: .85rem; }
   .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
   .switch input { opacity: 0; width: 0; height: 0; }
@@ -6619,11 +6588,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
           <div class="timer-row">
             <span id="timerDisplay" class="timer-display">00.0s</span>
           </div>
-          <div id="equalizer" class="equalizer" aria-hidden="true">
-            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
-            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
-            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
-          </div>
+          
         </div>
       </div>
 
@@ -6723,8 +6688,9 @@ let players = withIds(START_PLAYERS);
     if (!$('soundToggle').checked) return null;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    audio = audio || new AC();
-    if (audio.state === 'suspended') audio.resume().catch(() => {});
+    if (!audio || audio.state === 'closed') audio = new AC();
+    // TV có thể tạm dừng âm thanh khi chỉnh âm lượng; resume() phải gọi trong cử chỉ bấm
+    if (audio.state !== 'running') audio.resume().catch(() => {});
     return audio;
   }
   function tone(freq, delay, dur, type, vol, endFreq) {
@@ -6821,7 +6787,7 @@ let players = withIds(START_PLAYERS);
     cellEls = cells.map((p, i) => {
       const el = document.createElement('div');
       el.className = 'm-cell';
-      el.innerHTML = `<span class="c-letter"></span><span class="c-pct"></span><div class="crosshair-overlay"></div><span class="sd sf"></span><span class="sd sb"></span><span class="sd sl"></span><span class="sd sr"></span><span class="beam b1"></span><span class="beam b2"></span><span class="btag"></span>`;
+      el.innerHTML = `<span class="c-letter"></span><span class="c-pct"></span>`;
       grid.appendChild(el);
       return el;
     });
@@ -6837,8 +6803,7 @@ let players = withIds(START_PLAYERS);
       el.style.setProperty('--c', p.color);
       el.title = `Ô #${i + 1}: ${p.name}`;
       el.querySelector('.c-letter').textContent = p.letter;
-      el.querySelector('.btag').textContent = p.letter;
-      el.querySelector('.c-pct').textContent = (shares.get(p.id) || 0) + '%';
+            el.querySelector('.c-pct').textContent = (shares.get(p.id) || 0) + '%';
     });
   }
 
@@ -6895,7 +6860,6 @@ let players = withIds(START_PLAYERS);
   function clearHighlights() {
     cellEls.forEach(el => {
       el.classList.remove('active', 'winner', 'trail-1', 'trail-2');
-      el.querySelector('.crosshair-overlay').classList.remove('show');
     });
     trail = [];
     $('trailSvg').innerHTML = '';
@@ -6936,7 +6900,7 @@ let players = withIds(START_PLAYERS);
     clearHighlights();
     setStatus('ĐANG QUAY TỐC ĐỘ CAO...');
     musicStart();
-    $('equalizer').classList.add('active');
+    
     t0 = performance.now();
     $('timerDisplay').textContent = '00.0s';
     timer = setInterval(() => {
@@ -6980,7 +6944,6 @@ let players = withIds(START_PLAYERS);
 
       cellEls.forEach(el => {
         el.classList.remove('active', 'trail-1', 'trail-2');
-        el.querySelector('.crosshair-overlay').classList.remove('show');
       });
       trail.push(idx);
       if (trail.length > 7) trail.shift();
@@ -6988,7 +6951,6 @@ let players = withIds(START_PLAYERS);
         const el = cellEls[ci];
         if (k === trail.length - 1) {
           el.classList.add('active');
-          el.querySelector('.crosshair-overlay').classList.add('show');
         } else {
           el.classList.add(k >= trail.length - 3 ? 'trail-2' : 'trail-1');
         }
@@ -7013,7 +6975,7 @@ let players = withIds(START_PLAYERS);
 
   function finish(i) {
   clearInterval(timer);
-  $('equalizer').classList.remove('active');
+  
   spinning = false;
   setBusy(false);
   document.querySelector('.matrix-frame')?.classList.remove('spinning');
@@ -7021,7 +6983,6 @@ let players = withIds(START_PLAYERS);
   const p = cells[i], el = cellEls[i];
   pendingRemovalId = removeWinnerOn() ? p.id : null;
   el.classList.remove('active', 'trail-1', 'trail-2');
-  el.querySelector('.crosshair-overlay').classList.remove('show');
   el.classList.add('winner');
   setStatus(`🏆 Đã chọn: ${p.name}`);
   winSound();
@@ -7229,8 +7190,8 @@ let players = withIds(START_PLAYERS);
     setStatus('Đã chuyển tỷ lệ của người bị xóa cho một người ngẫu nhiên');
   });
 
-  $('btnSpin').addEventListener('click', spin);
-  $('btnSpinAgain').addEventListener('click', () => { closeWinnerModal(); spin(); });
+  $('btnSpin').addEventListener('click', () => { ctxAudio(); spin(); });
+  $('btnSpinAgain').addEventListener('click', () => { closeWinnerModal(); ctxAudio(); spin(); });
   $('btnCloseModal').addEventListener('click', () => closeWinnerModal());
   $('winnerModal').addEventListener('click', e => { if (e.target === $('winnerModal')) closeWinnerModal(); });
 
