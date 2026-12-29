@@ -6341,7 +6341,7 @@ function clearRandomHistory() {
   /* Bố cục 3 cột */
   .main-grid { display: grid; grid-template-columns: 320px minmax(0,1fr) 295px; gap: 20px; align-items: start; }
   .panel {
-    background: var(--bg-panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: var(--bg-panel); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
     border: 1px solid rgba(0,240,255,.35); border-radius: 16px; padding: 16px; position: relative;
     box-shadow: 0 10px 35px rgba(0,0,0,.55), inset 0 0 24px rgba(0,240,255,.05);
   }
@@ -6445,6 +6445,7 @@ function clearRandomHistory() {
   /* Khối trụ: mặt bên dưới mỗi ô, độ cao lấy từ --z */
   /* Khối trụ vuông thật: 4 mặt bên nằm vuông góc với mặt ô, cao đúng bằng --z */
   .m-cell .sd { position: absolute; display: block; pointer-events: none; }
+  .matrix-grid.no-3d .sd { display: none; }
   .m-cell .sf, .m-cell .sb { left: 0; width: 100%; height: var(--z, 0px); transform-origin: 50% 0; transform: rotateX(-90deg); }
   .m-cell .sf { top: 100%; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 50%, #000), color-mix(in srgb, var(--c) 22%, #000)); }
   .m-cell .sb { top: 0; background: color-mix(in srgb, var(--c) 14%, #000); }
@@ -6540,10 +6541,9 @@ body.is-fullscreen .matrix-stage { height: 100%; justify-content: center; }
 body.is-fullscreen .matrix-stage:not(.flat) .matrix-frame { max-width: min(calc(100vh - 300px), 100%); margin-top: -22px; position: relative; top: -38px; }
 body.is-fullscreen .control-panel { gap: 12px; }
   /* === VIP: matrix pulse + scanner khi quay === */
-.matrix-frame.spinning {
-  animation: matrixPulse 0.85s ease-in-out infinite alternate;
-  border-color: #ffd447;
-}
+.matrix-frame.spinning { border-color: #ffd447; }
+.matrix-frame.spinning::before { content: ''; position: absolute; inset: -4px; border-radius: 22px; pointer-events: none; z-index: -1; box-shadow: 0 0 90px rgba(255,212,71,1); animation: matrixGlow .85s ease-in-out infinite alternate; }
+@keyframes matrixGlow { from { opacity: .3; } to { opacity: 1; } }
 @keyframes matrixPulse {
   from { border-color: #00f0ff; box-shadow: 0 0 40px rgba(0,240,255,.55), 0 28px 65px rgba(0,0,0,.75), inset 0 0 28px rgba(0,240,255,.10); }
   to   { border-color: #ffd447; box-shadow: 0 0 90px rgba(255,212,71,1), 0 28px 65px rgba(0,0,0,.75), inset 0 0 48px rgba(255,212,71,.28); }
@@ -7177,7 +7177,7 @@ let players = withIds(START_PLAYERS);
       fx.save();
       fx.globalAlpha = Math.max(0, p.alpha);
       fx.translate(p.x, p.y); fx.rotate(p.rot);
-      fx.fillStyle = p.color; fx.shadowBlur = 10; fx.shadowColor = p.color;
+      fx.fillStyle = p.color;
       if (p.rect) fx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
       else { fx.beginPath(); fx.arc(0, 0, p.size / 2, 0, Math.PI * 2); fx.fill(); }
       fx.restore();
@@ -7342,17 +7342,39 @@ document.addEventListener('fullscreenchange', () => {
     twinkle: (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * (3 + (i % 5)) + i * 2.3),
     pulse:   (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * 4),
   };
+  let fxRaf = 0, fxLastT = 0, fxLastMode = null;
+  const fxSel = $('fxSelect');
   function fxTick(now) {
+    fxRaf = 0;
+    if (document.hidden) return;
+    const mode = fxSel.value;
+    if (mode === 'off') {
+      // Tắt hiệu ứng: đưa về phẳng 1 lần rồi DỪNG vòng lặp, bỏ bớt lớp 3D để nhẹ RAM/GPU
+      if (fxLastMode !== 'off') {
+        cellEls.forEach(el => el.style.setProperty('--z', '0px'));
+        $('matrixGrid').classList.add('no-3d');
+      }
+      fxLastMode = 'off';
+      return;
+    }
+    if (fxLastMode === 'off') $('matrixGrid').classList.remove('no-3d');
+    fxLastMode = mode;
+    fxRaf = requestAnimationFrame(fxTick);
+    if (now - fxLastT < 33) return; // giới hạn ~30 khung hình/giây
+    fxLastT = now;
+    const fn = FX_MODES[mode] || FX_MODES.off;
     const t = now / 1000;
-    const fn = FX_MODES[$('fxSelect').value] || FX_MODES.off;
     cellEls.forEach((el, i) => {
       const r = Math.floor(i / 10), c = i % 10;
       const k = Math.max(0, Math.min(1, fn(r, c, i, t)));
-      el.style.setProperty('--z', (k * FX_MAX_Z).toFixed(1) + 'px');
+      const v = (k * FX_MAX_Z).toFixed(1) + 'px';
+      if (el._z !== v) { el._z = v; el.style.setProperty('--z', v); }
     });
-    requestAnimationFrame(fxTick);
   }
-  requestAnimationFrame(fxTick);
+  function fxStart() { if (!fxRaf) fxRaf = requestAnimationFrame(fxTick); }
+  fxSel.addEventListener('change', () => { fxLastMode = null; fxStart(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) fxStart(); });
+  fxStart();
 
   /* ============ 8. KHỞI ĐỘNG ============ */
   renderList();
