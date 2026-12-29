@@ -6398,7 +6398,14 @@ function clearRandomHistory() {
     background: linear-gradient(145deg, rgba(8,22,46,.85), rgba(4,11,24,.92)); border: 1.5px solid rgba(0,240,255,.4);
     box-shadow: 0 28px 65px rgba(0,0,0,.75), 0 0 40px rgba(0,195,255,.16), inset 0 0 28px rgba(0,240,255,.08);
   }
-  .matrix-stage.flat .matrix-frame { transform: rotateX(0deg); }
+  .matrix-stage.flat .matrix-frame { transform: rotateX(0deg); transform-style: flat; }
+  .matrix-stage.flat .matrix-grid { transform-style: flat; }
+  .matrix-stage.flat .m-cell { transform: none; }
+  .matrix-stage.flat .m-cell .sd { display: none; }
+  .matrix-stage.flat .m-cell .btag { transform: translate(-50%,-50%); }
+  .matrix-stage.flat .m-cell.active { transform: scale(1.16); }
+  .matrix-stage.flat .m-cell.trail-2 { transform: scale(1.04); }
+  .matrix-stage.flat .m-cell.winner { transform: scale(1.36); }
   .matrix-grid { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(10,1fr); grid-template-rows: repeat(10,1fr); gap: 6px; z-index: 2; transform-style: preserve-3d; }
   #trailSvg { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); pointer-events: none; z-index: 8; overflow: visible; }
 
@@ -6423,7 +6430,7 @@ function clearRandomHistory() {
     from { text-shadow: 0 0 2px #fff, 0 0 8px #fff7a0, 0 0 14px #ffd447; }
     to   { text-shadow: 0 0 4px #fff, 0 0 14px #fff7a0, 0 0 26px #ffd447, 0 0 38px #ff9d00; }
   }
-  .m-cell.winner { z-index: 20; border-color: #fff; background: linear-gradient(145deg,#fff 0%,#ffe66d 35%,#ff9900 100%); box-shadow: 0 0 38px rgba(255,221,87,1), 0 0 80px rgba(255,166,0,.95), inset 0 0 18px #fff; transform: scale(1.36) translateZ(28px); animation: winnerPulse .75s ease-in-out infinite alternate; }
+  .m-cell.winner { z-index: 20; border-color: #fff; background: linear-gradient(145deg,#fff 0%,#ffe66d 35%,#ff9900 100%); box-shadow: 0 0 38px rgba(255,221,87,1), 0 0 80px rgba(255,166,0,.95), inset 0 0 18px #fff; transform: scale(1.36); }
   @keyframes winnerPulse {
     from { transform: scale(1.32) translateZ(24px); box-shadow: 0 0 32px rgba(255,221,87,.95), 0 0 70px rgba(255,166,0,.8); }
     to   { transform: scale(1.42) translateZ(34px); box-shadow: 0 0 50px rgba(255,245,173,1), 0 0 110px rgba(255,153,0,1); }
@@ -6486,7 +6493,7 @@ function clearRandomHistory() {
   .history-item { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,.04); border-radius: 7px; padding: 5px 8px; border-left: 3px solid var(--c, #ffd447); }
 
   /* Cửa sổ người thắng */
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(2,7,18,.76); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .28s ease; padding: 16px; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(2,7,18,.76); display: flex; align-items: center; justify-content: center; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .28s ease; padding: 16px; }
   .modal-backdrop.open { opacity: 1; pointer-events: auto; }
   .modal-card { width: 100%; max-width: 440px; background: linear-gradient(160deg, rgba(11,27,54,.96), rgba(5,13,28,.98)); border: 2px solid var(--gold); border-radius: 20px; padding: 28px 24px 24px; text-align: center; box-shadow: 0 0 55px rgba(255,196,0,.45), 0 24px 60px rgba(0,0,0,.8); transform: scale(.86); transition: transform .32s cubic-bezier(.18,.9,.32,1.28); }
   .modal-backdrop.open .modal-card { transform: scale(1); }
@@ -7154,7 +7161,7 @@ let players = withIds(START_PLAYERS);
   /* ============ 6. HIỆU ỨNG HẠT ============ */
   const canvas = $('fxCanvas'), fx = canvas.getContext('2d');
   let particles = [], animId = null;
-  const resizeCanvas = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+  const resizeCanvas = () => { const d = Math.min(window.devicePixelRatio || 1, 2); canvas.width = innerWidth * d; canvas.height = innerHeight * d; fx.setTransform(d, 0, 0, d, 0, 0); };
   addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
@@ -7170,7 +7177,7 @@ let players = withIds(START_PLAYERS);
     if (!animId) animate();
   }
   function animate() {
-    fx.clearRect(0, 0, canvas.width, canvas.height);
+    fx.clearRect(0, 0, innerWidth, innerHeight);
     particles = particles.filter(p => p.alpha > 0);
     particles.forEach(p => {
       p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.vx *= 0.99; p.alpha -= p.decay; p.rot += p.vrot;
@@ -7342,37 +7349,47 @@ document.addEventListener('fullscreenchange', () => {
     twinkle: (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * (3 + (i % 5)) + i * 2.3),
     pulse:   (r, c, i, t) => 0.5 + 0.5 * Math.sin(t * 4),
   };
-  let fxRaf = 0, fxLastT = 0, fxLastMode = null;
+  let fxRaf = 0, fxLastT = 0, fxLastKey = null;
   const fxSel = $('fxSelect');
+  const stageEl = $('matrixStage');
   function fxTick(now) {
     fxRaf = 0;
     if (document.hidden) return;
     const mode = fxSel.value;
+    const flat = stageEl.classList.contains('flat');
+    const key = mode + (flat ? '|flat' : '|3d');
     if (mode === 'off') {
-      // Tắt hiệu ứng: đưa về phẳng 1 lần rồi DỪNG vòng lặp, bỏ bớt lớp 3D để nhẹ RAM/GPU
-      if (fxLastMode !== 'off') {
-        cellEls.forEach(el => el.style.setProperty('--z', '0px'));
+      // Tắt: đưa về trạng thái thường 1 lần rồi DỪNG vòng lặp
+      if (fxLastKey !== key) {
+        cellEls.forEach(el => { el.style.setProperty('--z', '0px'); el.style.opacity = ''; el._z = el._o = undefined; });
         $('matrixGrid').classList.add('no-3d');
       }
-      fxLastMode = 'off';
+      fxLastKey = key;
       return;
     }
-    if (fxLastMode === 'off') $('matrixGrid').classList.remove('no-3d');
-    fxLastMode = mode;
+    if (fxLastKey && fxLastKey.startsWith('off')) $('matrixGrid').classList.remove('no-3d');
+    fxLastKey = key;
     fxRaf = requestAnimationFrame(fxTick);
-    if (now - fxLastT < 33) return; // giới hạn ~30 khung hình/giây
+    if (now - fxLastT < 33) return; // ~30 khung hình/giây
     fxLastT = now;
     const fn = FX_MODES[mode] || FX_MODES.off;
     const t = now / 1000;
     cellEls.forEach((el, i) => {
       const r = Math.floor(i / 10), c = i % 10;
       const k = Math.max(0, Math.min(1, fn(r, c, i, t)));
-      const v = (k * FX_MAX_Z).toFixed(1) + 'px';
-      if (el._z !== v) { el._z = v; el.style.setProperty('--z', v); }
+      if (flat) {
+        const v = (0.55 + 0.45 * k).toFixed(2);
+        if (el._o !== v) { el._o = v; el.style.opacity = v; }
+      } else {
+        if (el._o !== undefined) { el._o = undefined; el.style.opacity = ''; }
+        const v = (k * FX_MAX_Z).toFixed(1) + 'px';
+        if (el._z !== v) { el._z = v; el.style.setProperty('--z', v); }
+      }
     });
   }
   function fxStart() { if (!fxRaf) fxRaf = requestAnimationFrame(fxTick); }
-  fxSel.addEventListener('change', () => { fxLastMode = null; fxStart(); });
+  fxSel.addEventListener('change', () => fxStart());
+  $('btnToggle3D').addEventListener('click', () => fxStart());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) fxStart(); });
   fxStart();
 
