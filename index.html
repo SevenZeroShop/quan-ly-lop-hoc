@@ -6386,8 +6386,6 @@ function clearRandomHistory() {
     background: linear-gradient(145deg, rgba(8,22,46,.85), rgba(4,11,24,.92)); border: 1.5px solid rgba(0,240,255,.4);
     box-shadow: 0 28px 65px rgba(0,0,0,.75), 0 0 40px rgba(0,195,255,.16), inset 0 0 28px rgba(0,240,255,.08);
   }
-  .c-letter { font-family: 'Orbitron', sans-serif; font-size: clamp(.75rem,1.5vw,1.28rem); font-weight: 800; color: #fff; text-shadow: 0 0 8px var(--c), 0 1px 2px rgba(0,0,0,.9); line-height: 1; }
-  .c-pct { font-size: clamp(.46rem,.7vw,.62rem); font-weight: 600; color: rgba(255,255,255,.85); margin-top: 2px; line-height: 1; }
 
   /* Bảng điều khiển */
   .control-panel { display: flex; flex-direction: column; gap: 14px; }
@@ -6413,19 +6411,6 @@ function clearRandomHistory() {
   .history-list { display: flex; flex-direction: column; gap: 5px; max-height: 120px; overflow-y: auto; font-size: .8rem; }
   .history-item { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,.04); border-radius: 7px; padding: 5px 8px; border-left: 3px solid var(--c, #ffd447); }
 
-  /* Cửa sổ người thắng */
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(2,7,18,.88); display: flex; align-items: center; justify-content: center; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .28s ease; padding: 16px; }
-  .modal-backdrop.open { opacity: 1; pointer-events: auto; }
-  .modal-card { width: 100%; max-width: 440px; background: linear-gradient(160deg, rgba(11,27,54,.96), rgba(5,13,28,.98)); border: 2px solid var(--gold); border-radius: 20px; padding: 28px 24px 24px; text-align: center; box-shadow: 0 0 55px rgba(255,196,0,.45), 0 24px 60px rgba(0,0,0,.8); transform: scale(.86); transition: transform .32s cubic-bezier(.18,.9,.32,1.28); }
-  .modal-backdrop.open .modal-card { transform: scale(1); }
-  .modal-eyebrow { font-family: 'Orbitron', sans-serif; font-size: .85rem; letter-spacing: .22em; color: var(--cyan); margin-bottom: 10px; text-transform: uppercase; }
-  .winner-badge-circle { width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 18px; display: grid; place-items: center; font-family: 'Orbitron', sans-serif; font-size: 2.3rem; font-weight: 900; color: #fff; background: var(--win-color, #ffd447); border: 3px solid #fff; box-shadow: 0 0 32px var(--win-color, #ffd447); }
-  .winner-name { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--gold); text-shadow: 0 0 16px rgba(255,212,71,.45); margin-bottom: 6px; }
-  .winner-stats { font-size: .92rem; color: var(--text-muted); margin-bottom: 20px; }
-  .winner-stats strong { color: #fff; }
-  .modal-actions { display: flex; gap: 10px; justify-content: center; }
-  .modal-actions .btn-secondary, .modal-actions .btn-spin { width: auto; padding: 10px 22px; font-size: .9rem; }
-
   /* Responsive */
   @media (max-width: 1180px) {
     .main-grid { grid-template-columns: 290px minmax(0,1fr); }
@@ -6436,7 +6421,6 @@ function clearRandomHistory() {
     .tech-wing { display: none; }
     .main-grid { grid-template-columns: 1fr; }
     .matrix-frame { max-width: 520px; padding: 10px; }
-    .matrix-grid { gap: 4px; }
     .control-panel { grid-template-columns: 1fr; }
   }
   /* TOÀN MÀN HÌNH CHO MA TRẬN */
@@ -6484,21 +6468,6 @@ body.is-fullscreen .control-panel { gap: 12px; }
   50% { transform: translate(-4px,2px); } 60% { transform: translate(4px,-2px); }
   70% { transform: translate(-2px,1px); } 80% { transform: translate(2px,-1px); }
   90% { transform: translate(-1px,0); }
-}
-
-/* === VIP: vương miện nhún nhảy + badge pop === */
-.modal-eyebrow .crown {
-  display: inline-block; font-size: 1.15em;
-  animation: crownBob 0.55s ease-in-out infinite alternate;
-}
-@keyframes crownBob {
-  from { transform: translateY(0) scale(1); }
-  to   { transform: translateY(-6px) scale(1.15); }
-}
-.winner-badge-circle { animation: badgePop 0.6s cubic-bezier(.18,.9,.32,1.28); }
-@keyframes badgePop {
-  0% { transform: scale(0) rotate(-180deg); opacity: 0; }
-  100% { transform: scale(1) rotate(0); opacity: 1; }
 }
 
   /* ===== Dải ô cuộn ngang: 3 ô hiện cùng lúc, ô giữa phóng to ===== */
@@ -6563,7 +6532,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
   /* Khi chưa toàn màn hình: hệ thống quay nằm dưới vùng quay */
   .main-grid { display: flex !important; flex-direction: column; gap: 12px; }
   .main-grid > .control-panel { position: static !important; width: 100%; display: grid !important; grid-template-columns: 1fr 1fr 1fr; gap: 12px; align-items: start; }
-  .matrix-frame { height: calc(100vh - 430px); min-height: 260px; }
+  .matrix-frame { height: calc(100vh - 380px); min-height: 300px; }
   /* Toàn màn hình: giữ bố cục cũ, hệ thống quay ở bên phải */
   body.is-fullscreen .main-grid { display: block !important; }
   body.is-fullscreen .main-grid > .control-panel { position: absolute !important; top: 0; right: 0; width: 200px; display: block !important; }
@@ -6576,7 +6545,6 @@ body.is-fullscreen .control-panel { gap: 12px; }
     -webkit-mask-composite: xor; mask-composite: exclude;
     opacity: 0; transition: opacity .4s; animation: none; }
   .matrix-frame.led::before { opacity: 1; animation: ledHue 2.4s linear infinite; }
-  #winnerModal:not(.open) .crown { animation: none; }
   @keyframes ledHue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
 </style>
 </head>
@@ -6662,18 +6630,6 @@ body.is-fullscreen .control-panel { gap: 12px; }
   </main>
 </div>
 
-<div id="winnerModal" class="modal-backdrop" role="dialog" aria-modal="true">
-  <div class="modal-card">
-    <div class="modal-eyebrow"><span class="crown">👑</span> ★ NGƯỜI TRỜI CHỌN ★ <span class="crown">👑</span></div>
-    <div id="winnerBadge" class="winner-badge-circle">A</div>
-    <div id="winnerName" class="winner-name"></div>
-    <div id="winnerStats" class="winner-stats"></div>
-    <div class="modal-actions">
-      <button id="btnCloseModal" class="btn-secondary">Đóng</button>
-      <button id="btnSpinAgain" class="btn-spin">Quay tiếp</button>
-    </div>
-  </div>
-</div>
 
 <script>
 (() => {
@@ -6830,11 +6786,12 @@ let players = withIds(START_PLAYERS);
     const box = $('carousel');
     if (!box) return;
     const w = box.clientWidth, h = box.clientHeight;
-    ciIW = Math.max(60, Math.min(w * 0.3, h * 0.362));   // ảnh giữa ~70% chiều cao khung
+    ciIW = Math.max(60, Math.min(w * 0.3, h * 0.4));   // ảnh giữa ~70% chiều cao khung
     ciR = ciIW * 2.4;
     ciCenter = 1.45;
     box.style.setProperty('--iw', ciIW + 'px');
   }
+  if (window.ResizeObserver) new ResizeObserver(() => { fitCarousel(); paintCarousel(); }).observe($('carousel'));
   addEventListener('resize', () => { fitCarousel(); paintCarousel(); });
 
   function renderMatrix() {
@@ -6946,6 +6903,7 @@ let players = withIds(START_PLAYERS);
 
   function spin() {
     if (spinning) return;
+    if (pendingRemovalId) commitWinnerRemoval();   // loại người trúng lượt trước khi bắt đầu lượt mới
     if (players.length < 2) {
       $('warnBox').classList.add('show');
       $('warnBox').textContent = 'Không đủ người để quay (cần tối thiểu 2). Tắt "Xóa người trúng" hoặc tải lại trang để chơi lại.';
@@ -7044,7 +7002,7 @@ let players = withIds(START_PLAYERS);
   renderHistory();
 
   if (window.parent !== window) window.parent.postMessage({ type: 'lucky-winner', stId: p.stId ?? null, name: p.name, pct: shares.get(p.id) || 0, cell: i + 1 }, '*');
-  setTimeout(() => { setBusy(false); commitWinnerRemoval(); clearHighlights(); document.querySelector('.matrix-frame')?.classList.remove('led'); }, 5000);
+  setTimeout(() => setBusy(false), 5000);
 }
   
   /* Loại người đã trúng khỏi vòng quay, rồi chia lại % của họ cho những người còn lại */
@@ -7072,20 +7030,6 @@ let players = withIds(START_PLAYERS);
     renderList();
     renderMatrix();
     setStatus(`Còn lại ${players.length} người`);
-  }
-
-  function closeWinnerModal() {
-    $('winnerModal').classList.remove('open');
-    commitWinnerRemoval();
-  }
-
-  function showWinner(p, i) {
-    const share = shares.get(p.id) || 0;
-    $('winnerBadge').textContent = p.letter;
-    $('winnerBadge').style.setProperty('--win-color', p.color);
-    $('winnerName').textContent = p.name;
-    $('winnerStats').innerHTML = `Xác suất: <strong>${share}%</strong> (${share}/100 ô) &bull; Ô trúng: <strong>#${i + 1}</strong>`;
-    $('winnerModal').classList.add('open');
   }
 
   function renderHistory() {
@@ -7220,9 +7164,6 @@ let players = withIds(START_PLAYERS);
   });
 
   $('btnSpin').addEventListener('click', () => { ctxAudio(); spin(); });
-  $('btnSpinAgain').addEventListener('click', () => { closeWinnerModal(); ctxAudio(); spin(); });
-  $('btnCloseModal').addEventListener('click', () => closeWinnerModal());
-  $('winnerModal').addEventListener('click', e => { if (e.target === $('winnerModal')) closeWinnerModal(); });
 
   $('btnShuffle').addEventListener('click', () => {
     if (spinning) return;
