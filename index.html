@@ -6220,7 +6220,7 @@ function renderRandomFrame() {
   const src = srcEl ? srcEl.textContent.replace(/<\\\/script/g, '</script') : '';
   if (src.length < 1000) { toast('⚠️ Không đọc được mã ma trận', '#ef4444'); return; }
 
-  const cfg = JSON.stringify({ players, musicUrl: rndGetMusicUrl(), classId: String(currentClass.id || 'default') }).replace(/</g, '\\u003c');
+  const cfg = JSON.stringify({ players, musicUrl: rndGetMusicUrl() }).replace(/</g, '\\u003c');
   const html = src.replace('<body>', () => '<body><script>window.MATRIX_CONFIG=' + cfg + ';<\/script>');
 
   if (frame._blobUrl) URL.revokeObjectURL(frame._blobUrl);
@@ -6356,13 +6356,6 @@ function clearRandomHistory() {
   .name-input { flex: 1; min-width: 0; background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,.12); color: var(--text-main); font-family: inherit; font-size: .84rem; font-weight: 600; padding: 1px 2px; outline: none; }
   .name-input:focus { border-bottom-color: var(--cyan); }
   .cell-count-hint { font-size: .7rem; color: var(--text-muted); }
-  .player-photo-row { display:flex; align-items:center; gap:6px; min-height:27px; margin-top:3px; }
-  .photo-pick { width:27px; height:27px; flex:0 0 27px; padding:0; border-radius:7px; border:1px dashed rgba(0,240,255,.65); background:rgba(0,240,255,.08); color:var(--cyan); display:grid; place-items:center; overflow:hidden; cursor:pointer; font-size:14px; }
-  .photo-pick img { display:block; width:100%; height:100%; object-fit:cover; }
-  .photo-pick:disabled { opacity:.35; cursor:not-allowed; }
-  .photo-file-input { display:none !important; }
-  .photo-remove { border:0; background:transparent; color:#ff8ca5; cursor:pointer; font-size:11px; padding:3px; }
-  .photo-remove:hover { color:#fff; }
   .pct-wrap { position: relative; display: flex; align-items: center; }
   .pct-input { width: 100%; background: rgba(0,240,255,.07); border: 1px solid rgba(0,240,255,.25); border-radius: 7px; color: #fff; font-family: 'Orbitron', sans-serif; font-size: .82rem; font-weight: 700; padding: 5px 16px 5px 5px; text-align: right; outline: none; }
   .pct-input:focus { border-color: var(--gold); box-shadow: 0 0 8px rgba(255,212,71,.35); }
@@ -6381,7 +6374,7 @@ function clearRandomHistory() {
   .btn-secondary { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(0,240,255,.45); background: rgba(0,240,255,.1); color: var(--cyan); font-family: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; transition: all .18s; }
   .btn-secondary:hover:not(:disabled) { background: rgba(0,240,255,.22); box-shadow: 0 0 14px rgba(0,240,255,.35); }
   .btn-secondary:disabled { opacity: .45; cursor: not-allowed; }
-  .btn-spin { position: relative; z-index: 1002; pointer-events: auto; width: 100%; padding: 15px 14px; border-radius: 12px; border: 2px solid #ffe27a; background: linear-gradient(180deg, #ffde6a 0%, #ff9d00 100%); color: #1c1000; font-family: 'Orbitron', sans-serif; font-size: 1.05rem; font-weight: 900; letter-spacing: .08em; cursor: pointer; box-shadow: 0 0 24px rgba(255,187,0,.55), inset 0 2px 6px rgba(255,255,255,.75); transition: transform .15s, box-shadow .2s, filter .2s; text-transform: uppercase; }
+  .btn-spin { width: 100%; padding: 15px 14px; border-radius: 12px; border: 2px solid #ffe27a; background: linear-gradient(180deg, #ffde6a 0%, #ff9d00 100%); color: #1c1000; font-family: 'Orbitron', sans-serif; font-size: 1.05rem; font-weight: 900; letter-spacing: .08em; cursor: pointer; box-shadow: 0 0 24px rgba(255,187,0,.55), inset 0 2px 6px rgba(255,255,255,.75); transition: transform .15s, box-shadow .2s, filter .2s; text-transform: uppercase; }
   .btn-spin:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 34px rgba(255,212,71,.85), inset 0 2px 8px rgba(255,255,255,.9); filter: brightness(1.06); }
   .btn-spin:disabled { opacity: .55; cursor: not-allowed; filter: grayscale(.2); }
 
@@ -6396,8 +6389,6 @@ function clearRandomHistory() {
 
   /* Bảng điều khiển */
   .control-panel { display: flex; flex-direction: column; gap: 14px; }
-  .main-grid > .control-panel { position: relative; z-index: 1000; }
-  .control-panel button { position: relative; z-index: 1001; }
   .status-box { background: rgba(4,12,28,.78); border: 1px solid rgba(0,240,255,.25); border-radius: 12px; padding: 12px; text-align: center; }
   .status-label { font-size: .74rem; letter-spacing: .14em; color: var(--cyan); text-transform: uppercase; margin-bottom: 6px; }
   .side-btn { width: 100%; }
@@ -6482,18 +6473,13 @@ body.is-fullscreen .control-panel { gap: 12px; }
   /* ===== Dải ô cuộn ngang: 3 ô hiện cùng lúc, ô giữa phóng to ===== */
   .carousel { position: absolute; inset: 0; overflow: visible; perspective: 900px; }
   .ci { position: absolute; left: 50%; top: 50%; width: var(--iw, 120px); aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; will-change: transform, opacity; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; will-change: transform, opacity;
     background: linear-gradient(160deg, color-mix(in srgb, var(--c, #2f6bd6) 55%, #0a1226), #050a18);
     border: 2px solid var(--c, #5b9bff); color: #fff; }
-  .ci .ci-photo { display:none; width:48%; aspect-ratio:1; max-height:44%; object-fit:cover; border-radius:50%; border:2px solid var(--c, #5b9bff); box-shadow:0 0 12px color-mix(in srgb, var(--c, #5b9bff) 70%, transparent); margin-bottom:2px; }
-  .ci.has-photo .ci-photo { display:block; }
   .ci .lt { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: calc(var(--iw, 120px) * .42); line-height: 1;
     text-shadow: 0 0 8px var(--c, #5b9bff); }
-  .ci.has-photo .lt { font-size: calc(var(--iw, 120px) * .22); }
   .ci .pc { font-size: calc(var(--iw, 120px) * .13); font-weight: 800; color: #fff; }
-  .ci.has-photo .pc { font-size: calc(var(--iw, 120px) * .105); }
   .ci .nm { font-size: calc(var(--iw, 120px) * .09); color: #e2e8f0; max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ci.has-photo .nm { font-size: calc(var(--iw, 120px) * .085); }
   /* Thẻ người trúng: viền vàng sáng và chữ nhấp nhô nhẹ */
   .ci.win {
     overflow: visible;
@@ -6508,8 +6494,6 @@ body.is-fullscreen .control-panel { gap: 12px; }
     animation: winnerTextBob 1.1s ease-in-out infinite;
   }
   .ci.win .lt { text-shadow: 0 0 10px #fff, 0 0 22px #ffd447, 0 0 34px #ffae00; }
-  .ci.win .ci-photo { width:60%; border:3px solid #ffd447; box-shadow:0 0 14px rgba(255,245,180,.95), 0 0 28px rgba(255,190,0,.85); animation:winnerPhotoPulse 1.35s ease-in-out infinite; }
-  @keyframes winnerPhotoPulse { 0%,100% { filter:brightness(1); transform:scale(1); } 50% { filter:brightness(1.15); transform:scale(1.045); } }
   .ci.win .nm { color: #fff7cf; text-shadow: 0 0 8px rgba(255,212,71,.9); }
   @keyframes winnerCardGlow {
     0%, 100% { box-shadow: 0 0 8px rgba(255,212,71,.75), 0 0 20px rgba(255,190,0,.55), inset 0 0 12px rgba(255,212,71,.12); }
@@ -6582,7 +6566,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
   .matrix-frame { height: calc(100vh - 380px); min-height: 300px; }
   /* Toàn màn hình: giữ bố cục cũ, hệ thống quay ở bên phải */
   body.is-fullscreen .main-grid { display: block !important; }
-  body.is-fullscreen .main-grid > .control-panel { position: absolute !important; top: 0; right: 0; width: 200px; display: block !important; z-index: 1000; }
+  body.is-fullscreen .main-grid > .control-panel { position: absolute !important; top: 0; right: 0; width: 200px; display: block !important; }
   body.is-fullscreen .matrix-frame { height: calc(100vh - 40px); min-height: 0; }
 
   /* Viền đèn LED RGB chạy vòng khi quay và chúc mừng */
@@ -6593,76 +6577,6 @@ body.is-fullscreen .control-panel { gap: 12px; }
     opacity: 0; transition: opacity .4s; animation: none; }
   .matrix-frame.led::before { opacity: 1; animation: ledHue 2.4s linear infinite; }
   @keyframes ledHue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
-
-  /* === ẢNH HỌC SINH ƯU TIÊN TỐI ĐA: ảnh lớn, họ tên đầy đủ bên dưới === */
-  .ci.has-photo {
-    box-sizing: border-box;
-    padding: 7px;
-    gap: 5px;
-    justify-content: space-between;
-  }
-  .ci.has-photo .ci-photo {
-    display: block;
-    box-sizing: border-box;
-    flex: 1 1 0;
-    width: 100%;
-    height: 1px;
-    min-height: 0;
-    max-height: none;
-    aspect-ratio: auto;
-    object-fit: cover;
-    object-position: center;
-    border-radius: 6px;
-    border: 1px solid color-mix(in srgb, var(--c, #5b9bff) 80%, white);
-    margin: 0;
-    box-shadow: 0 0 12px color-mix(in srgb, var(--c, #5b9bff) 65%, transparent);
-  }
-  /* Có ảnh thì chỉ giữ ảnh và tên, không chèn chữ cái/tỷ lệ lên ảnh */
-  .ci.has-photo .lt,
-  .ci.has-photo .pc {
-    display: none !important;
-  }
-  .ci.has-photo .nm {
-    box-sizing: border-box;
-    display: flex;
-    flex: 0 0 16%;
-    width: 100%;
-    max-width: 100%;
-    min-height: 16%;
-    max-height: 16%;
-    align-items: center;
-    justify-content: center;
-    padding: 1px 2px;
-    background: rgba(3, 9, 22, .88);
-    border-top: 1px solid rgba(255,255,255,.16);
-    color: #fff;
-    font-size: clamp(8px, calc(var(--iw, 120px) * .082), 12px);
-    font-weight: 800;
-    line-height: 1.02;
-    text-align: center;
-    white-space: normal;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    text-overflow: clip;
-  }
-  /* Tên luôn nằm trong dải chân thẻ ~1/6 chiều cao; phóng to áp dụng cho toàn thẻ */
-  .ci.win.has-photo .ci-photo {
-    width: 100%;
-    border: 3px solid #ffd447;
-    box-shadow: 0 0 14px rgba(255,245,180,.98), 0 0 28px rgba(255,190,0,.9);
-  }
-  .ci.win.has-photo .nm {
-    flex-basis: 16%;
-    min-height: 16%;
-    max-height: 16%;
-    color: #fff7cf;
-    font-size: clamp(8px, calc(var(--iw, 120px) * .082), 12px);
-    text-shadow: 0 0 8px rgba(255,212,71,.95);
-  }
-  @media (max-width: 700px) {
-    .ci.has-photo { padding: 5px; gap: 3px; }
-    .ci.has-photo .nm { font-size: clamp(7px, calc(var(--iw, 120px) * .078), 10px); }
-  }
 </style>
 </head>
 <body>
@@ -6687,7 +6601,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
         <span>DANH SÁCH TỶ LỆ</span>
         <span id="totalBadge" class="badge-total">100% (100 ô)</span>
       </div>
-      <div class="panel-subtitle">Tên, ký hiệu, màu, tỷ lệ và ảnh đại diện. Bấm 📷 để gán ảnh; ảnh tự nén 256px và lưu trên trình duyệt này.</div>
+      <div class="panel-subtitle">Tên, ký hiệu, màu &amp; % — tổng 100% = 100 ô</div>
       <div id="playerList" class="player-list"></div>
       <div id="warnBox" class="warn-box"></div>
       <div class="list-actions">
@@ -6920,7 +6834,7 @@ let players = withIds(START_PLAYERS);
       for (let m = 0; m < CI_POOL; m++) {
         const el = document.createElement('div');
         el.className = 'ci';
-        el.innerHTML = '<img class="ci-photo" alt="Ảnh học sinh"><span class="lt"></span><span class="pc"></span><span class="nm"></span>';
+        el.innerHTML = '<span class="lt"></span><span class="pc"></span><span class="nm"></span>';
         box.appendChild(el);
         ciItems.push({ el, j: null });
       }
@@ -6947,21 +6861,9 @@ let players = withIds(START_PLAYERS);
         el.querySelector('.lt').textContent = p.letter;
         el.querySelector('.pc').textContent = (shares.get(p.id) || 0) + '%';
         el.querySelector('.nm').textContent = p.name;
-        const photo = el.querySelector('.ci-photo');
-        if (p.photoUrl) {
-          if (photo.src !== p.photoUrl) photo.src = p.photoUrl;
-          photo.alt = 'Ảnh ' + p.name;
-          el.classList.add('has-photo');
-        } else {
-          photo.removeAttribute('src');
-          photo.alt = 'Chưa có ảnh';
-          el.classList.remove('has-photo');
-        }
       }
       const sc = 0.6 + (ciCenter - 0.6) * ciK * Math.pow(Math.max(0, c), 6);   // gần giữa thì to dần
-      // Khi trúng, phóng to TOÀN BỘ THẺ (ảnh + dải tên), không chỉ riêng ảnh.
-      const winnerZoom = el.classList.contains('win') ? 1.48 : 1;
-      el.style.transform = `translate(-50%, -50%) translate3d(${(ciR * s).toFixed(1)}px, 0, ${(ciR * (c - 1)).toFixed(1)}px) rotateY(${(-theta * 57.3).toFixed(1)}deg) scale(${(sc * winnerZoom).toFixed(3)})`;
+      el.style.transform = `translate(-50%, -50%) translate3d(${(ciR * s).toFixed(1)}px, 0, ${(ciR * (c - 1)).toFixed(1)}px) rotateY(${(-theta * 57.3).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
       el.style.opacity = Math.max(0, Math.min(1, (c - 0.35) / 0.65)).toFixed(2);
       el.style.zIndex = Math.round(c * 100);
     }
@@ -6969,23 +6871,7 @@ let players = withIds(START_PLAYERS);
 
   /* ciK: hệ số phóng của ảnh giữa. Khi quay giữ ở mức vừa phải, khi dừng chuyển dần lên mức đầy đủ */
   function stepK() { const tk = ciSpinning ? 0.6 : 1; ciK += (tk - ciK) * 0.1; }
-  let settleFrame = 0;
-  function cancelSettle() {
-    if (settleFrame) cancelAnimationFrame(settleFrame);
-    settleFrame = 0;
-  }
-  function settleK() {
-    cancelSettle();
-    const settleStep = () => {
-      settleFrame = 0;
-      if (ciSpinning) return;
-      stepK();
-      paintCarousel();
-      if (Math.abs(1 - ciK) > 0.002) settleFrame = requestAnimationFrame(settleStep);
-      else { ciK = 1; paintCarousel(); }
-    };
-    settleStep();
-  }
+  function settleK() { stepK(); paintCarousel(); if (Math.abs(1 - ciK) > 0.002) requestAnimationFrame(settleK); }
 
   function paintCells() {
     refreshShares();
@@ -6993,132 +6879,26 @@ let players = withIds(START_PLAYERS);
     paintCarousel();
   }
 
-  /* ============ ẢNH ĐẠI DIỆN HỌC SINH (IndexedDB, lưu riêng theo lớp) ============ */
-  const MATRIX_CLASS_ID = String((window.MATRIX_CONFIG && window.MATRIX_CONFIG.classId) || 'default');
-  const PHOTO_DB_NAME = 'QL_Matrix_StudentPhotos_v1';
-  let photoDbPromise = null;
-  let photoStorageAvailable = true;
-  const photoObjectUrls = new Map();
-  const sessionPhotoBlobs = new Map();
-
-  function photoKey(stId) { return MATRIX_CLASS_ID + '::' + String(stId); }
-  function openPhotoDB() {
-    if (!('indexedDB' in window)) return Promise.reject(new Error('Trình duyệt không hỗ trợ lưu ảnh cục bộ.'));
-    if (!photoDbPromise) {
-      photoDbPromise = new Promise((resolve, reject) => {
-        const request = indexedDB.open(PHOTO_DB_NAME, 1);
-        request.onupgradeneeded = () => {
-          const db = request.result;
-          if (!db.objectStoreNames.contains('studentPhotos')) db.createObjectStore('studentPhotos', { keyPath: 'key' });
-        };
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error || new Error('Không mở được kho ảnh.'));
-        request.onblocked = () => reject(new Error('Kho ảnh đang bị khóa bởi tab khác.'));
-      });
-    }
-    return photoDbPromise;
-  }
-  function photoDbGet(stId) {
-    return openPhotoDB().then(db => new Promise((resolve, reject) => {
-      const tx = db.transaction('studentPhotos', 'readonly');
-      const req = tx.objectStore('studentPhotos').get(photoKey(stId));
-      req.onsuccess = () => resolve(req.result?.blob || null);
-      req.onerror = () => reject(req.error || new Error('Không đọc được ảnh.'));
-    }));
-  }
-  function photoDbPut(stId, blob) {
-    return openPhotoDB().then(db => new Promise((resolve, reject) => {
-      const tx = db.transaction('studentPhotos', 'readwrite');
-      tx.objectStore('studentPhotos').put({ key: photoKey(stId), classId: MATRIX_CLASS_ID, stId: String(stId), blob, updatedAt: Date.now() });
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => reject(tx.error || new Error('Không lưu được ảnh.'));
-      tx.onabort = () => reject(tx.error || new Error('Đã hủy lưu ảnh.'));
-    }));
-  }
-  function photoDbDelete(stId) {
-    return openPhotoDB().then(db => new Promise((resolve, reject) => {
-      const tx = db.transaction('studentPhotos', 'readwrite');
-      tx.objectStore('studentPhotos').delete(photoKey(stId));
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => reject(tx.error || new Error('Không xóa được ảnh.'));
-      tx.onabort = () => reject(tx.error || new Error('Đã hủy xóa ảnh.'));
-    }));
-  }
-  async function loadPlayerPhotos() {
-    const eligible = players.filter(p => p.stId !== undefined && p.stId !== null && String(p.stId) !== '');
-    await Promise.all(eligible.map(async p => {
-      try {
-        const blob = await photoDbGet(p.stId);
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        photoObjectUrls.set(photoKey(p.stId), url);
-        p.photoUrl = url;
-      } catch (err) {
-        photoStorageAvailable = false;
-        console.warn('[matrix photo] Không tải được ảnh đã lưu:', err);
-      }
-    }));
-  }
-  function resizeStudentPhoto(file) {
-    return new Promise((resolve, reject) => {
-      const tempUrl = URL.createObjectURL(file);
-      const image = new Image();
-      image.onload = () => {
-        try {
-          const side = Math.min(image.naturalWidth, image.naturalHeight);
-          const sx = Math.max(0, (image.naturalWidth - side) / 2);
-          const sy = Math.max(0, (image.naturalHeight - side) / 2);
-          const canvas = document.createElement('canvas');
-          canvas.width = 256; canvas.height = 256;
-          const ctx = canvas.getContext('2d', { alpha: false });
-          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 256, 256);
-          ctx.drawImage(image, sx, sy, side, side, 0, 0, 256, 256);
-          URL.revokeObjectURL(tempUrl);
-          canvas.toBlob(blob => {
-            if (blob) return resolve(blob);
-            canvas.toBlob(jpeg => jpeg ? resolve(jpeg) : reject(new Error('Không nén được ảnh.')), 'image/jpeg', 0.82);
-          }, 'image/webp', 0.80);
-        } catch (err) {
-          URL.revokeObjectURL(tempUrl);
-          reject(err);
-        }
-      };
-      image.onerror = () => { URL.revokeObjectURL(tempUrl); reject(new Error('Tệp ảnh không đọc được.')); };
-      image.src = tempUrl;
-    });
-  }
-
   /* ============ 4. DANH SÁCH & TỔNG % ============ */
   function renderList() {
-    $('playerList').innerHTML = players.map(p => {
-      const canAssignPhoto = p.stId !== undefined && p.stId !== null && String(p.stId) !== '';
-      const photoButton = p.photoUrl
-        ? `<button class="photo-pick" type="button" data-photo-trigger title="Thay ảnh ${esc(p.name)}"><img src="${esc(p.photoUrl)}" alt="Ảnh ${esc(p.name)}"></button>`
-        : `<button class="photo-pick" type="button" data-photo-trigger title="Chọn ảnh ${esc(p.name)}">📷</button>`;
-      return `
-      <div class="player-item" data-id="${esc(p.id)}" style="--item-color:${esc(p.color)}">
-        <label class="color-chip" title="Đổi màu" style="background:${esc(p.color)};box-shadow:0 0 10px ${esc(p.color)}">
-          <input type="color" value="${esc(p.color)}" data-field="color" />
+    $('playerList').innerHTML = players.map(p => `
+      <div class="player-item" data-id="${p.id}" style="--item-color:${p.color}">
+        <label class="color-chip" title="Đổi màu" style="background:${p.color};box-shadow:0 0 10px ${p.color}">
+          <input type="color" value="${p.color}" data-field="color" />
         </label>
         <div class="player-meta">
           <div class="player-name-row">
-            <input class="letter-input" maxlength="2" value="${esc(p.letter)}" data-field="letter" style="color:${esc(p.color)}" title="Ký hiệu trên ô" />
+            <input class="letter-input" maxlength="2" value="${esc(p.letter)}" data-field="letter" style="color:${p.color}" title="Ký hiệu trên ô" />
             <input class="name-input" value="${esc(p.name)}" data-field="name" placeholder="Tên người chơi" />
           </div>
-          <div class="player-photo-row">
-            ${photoButton}
-            <input class="photo-file-input" type="file" accept="image/*" data-photo-upload ${canAssignPhoto ? '' : 'disabled'} />
-            ${p.photoUrl ? '<button class="photo-remove" type="button" data-photo-remove title="Gỡ ảnh">Gỡ ảnh</button>' : ''}
-            <span class="cell-count-hint"></span>
-          </div>
+          <span class="cell-count-hint"></span>
         </div>
         <div class="pct-wrap">
           <input type="number" min="0" max="100" class="pct-input" value="${p.pct}" data-field="pct" />
           <span class="pct-symbol">%</span>
         </div>
         <button class="btn-del" data-del title="Xóa">×</button>
-      </div>`;
-    }).join('');
+      </div>`).join('');
     updateTotal();
   }
 
@@ -7145,13 +6925,13 @@ let players = withIds(START_PLAYERS);
   function setStatus(t) { $('statusText').textContent = t; }
 
   function setBusy(b) {
-    // Chỉ khóa nút quay trong lúc animation đang chạy; trạng thái chúc mừng không khóa quay tiếp.
-    const spinButton = $('btnSpin');
-    spinButton.disabled = !!b;
-    spinButton.textContent = b ? 'ĐANG QUAY...' : (celebrating ? 'QUAY TIẾP' : 'BẮT ĐẦU QUAY');
-    ['btnShuffle','btnAddPlayer','btnNormalize'].forEach(id => $(id).disabled = !!b || celebrating);
+    // Nút quay chỉ bị khóa trong lúc ma trận đang chạy.
+    $('btnSpin').disabled = b;
+    // Giữ các thao tác thay đổi ma trận khóa trong lúc chúc mừng để
+    // thẻ người trúng và các hiệu ứng tiếp tục nguyên vẹn cho tới lượt quay mới.
+    ['btnShuffle','btnAddPlayer','btnNormalize'].forEach(id => $(id).disabled = b || celebrating);
     document.querySelectorAll('#playerList input, #playerList button').forEach(el => {
-      el.disabled = !!b || celebrating;
+      el.disabled = celebrating;
     });
   }
 
@@ -7159,17 +6939,14 @@ let players = withIds(START_PLAYERS);
     if (celebrationTimer) clearInterval(celebrationTimer);
     celebrationTimer = null;
     celebrating = false;
-    const spinButton = $('btnSpin');
-    if (spinButton && !spinning) spinButton.textContent = 'BẮT ĐẦU QUAY';
   }
 
   function startCelebration(el, color) {
-    if (celebrationTimer) clearInterval(celebrationTimer);
-    celebrationTimer = null;
+    stopCelebration();
     celebrating = true;
     // Một pháo hoa nhỏ bắn từ chính thẻ người trúng sau mỗi ~1,1 giây.
     celebrationTimer = setInterval(() => {
-      if (!el || !el.isConnected || !celebrating) return;
+      if (!el || !el.isConnected) return;
       const r = el.getBoundingClientRect();
       launchParticles(r.left + r.width / 2, r.top + r.height / 2, color, true);
     }, 1100);
@@ -7182,8 +6959,7 @@ let players = withIds(START_PLAYERS);
 
   function spin() {
     if (spinning) return;
-    // Dừng các animation lắng cũ; cho phép quay tiếp ngay cả khi thẻ vẫn đang chúc mừng.
-    cancelSettle();
+    // Bấm quay tiếp là kết thúc ngay trạng thái chúc mừng của lượt trước.
     stopCelebration();
     clearHighlights();
     setBusy(false);
@@ -7191,8 +6967,6 @@ let players = withIds(START_PLAYERS);
     if (players.length < 2) {
       $('warnBox').classList.add('show');
       $('warnBox').textContent = 'Không đủ người để quay (cần tối thiểu 2). Tắt "Xóa người trúng" hoặc tải lại trang để chơi lại.';
-      $('btnSpin').disabled = false;
-      $('btnSpin').textContent = 'QUAY TIẾP';
       return;
     }
     if (!cells.length) return;
@@ -7291,10 +7065,9 @@ let players = withIds(START_PLAYERS);
   renderHistory();
 
   if (window.parent !== window) window.parent.postMessage({ type: 'lucky-winner', stId: p.stId ?? null, name: p.name, pct: shares.get(p.id) || 0, cell: i + 1 }, '*');
-  // Mở nút QUAY TIẾP ngay khi có kết quả; hiệu ứng chúc mừng vẫn tiếp tục.
+  // Mở nút quay ngay khi có kết quả; không chờ 5 giây.
+  // Các nút chỉnh sửa vẫn được giữ khóa cho tới khi bắt đầu lượt quay mới.
   setBusy(false);
-  $('btnSpin').disabled = false;
-  $('btnSpin').textContent = 'QUAY TIẾP';
 }
   
   /* Loại người đã trúng khỏi vòng quay, rồi chia lại % của họ cho những người còn lại */
@@ -7404,85 +7177,6 @@ let players = withIds(START_PLAYERS);
     const applied = Math.abs(delta) - remaining;
     target.pct = delta > 0 ? oldValue + applied : oldValue - applied;
   }
-
-  $('playerList').addEventListener('click', async e => {
-    const trigger = e.target.closest('[data-photo-trigger]');
-    if (trigger) {
-      if (spinning || celebrating) return;
-      const input = trigger.closest('.player-item')?.querySelector('[data-photo-upload]');
-      if (input && !input.disabled) input.click();
-      else setStatus('Ảnh chỉ gán được cho học sinh trong danh sách lớp.');
-      return;
-    }
-    const removeButton = e.target.closest('[data-photo-remove]');
-    if (removeButton) {
-      if (spinning || celebrating) return;
-      const row = removeButton.closest('.player-item');
-      const p = row && players.find(x => x.id === row.dataset.id);
-      if (!p || p.stId === undefined || p.stId === null) return;
-      const key = photoKey(p.stId);
-      let deleted = true;
-      try { await photoDbDelete(p.stId); }
-      catch (err) { deleted = false; photoStorageAvailable = false; console.warn('[matrix photo] Không xóa được ảnh trong kho:', err); }
-      const oldUrl = photoObjectUrls.get(key);
-      if (oldUrl) URL.revokeObjectURL(oldUrl);
-      photoObjectUrls.delete(key);
-      sessionPhotoBlobs.delete(key);
-      p.photoUrl = '';
-      renderList();
-      renderMatrix();
-      setStatus(deleted ? 'Đã gỡ ảnh của ' + p.name : 'Đã ẩn ảnh của ' + p.name + ' trong phiên này; chưa xóa được ảnh đã lưu.');
-    }
-  });
-
-  $('playerList').addEventListener('change', async e => {
-    const input = e.target.closest('[data-photo-upload]');
-    if (!input) return;
-    const file = input.files && input.files[0];
-    input.value = '';
-    if (!file) return;
-    if (spinning || celebrating) return;
-    const row = input.closest('.player-item');
-    const p = row && players.find(x => x.id === row.dataset.id);
-    if (!p || p.stId === undefined || p.stId === null || String(p.stId) === '') {
-      setStatus('Không xác định được học sinh để gán ảnh.');
-      return;
-    }
-    if (!file.type || !file.type.startsWith('image/')) {
-      setStatus('Vui lòng chọn tệp hình ảnh (JPG, PNG hoặc WEBP).');
-      return;
-    }
-    if (file.size > 12 * 1024 * 1024) {
-      setStatus('Ảnh gốc quá lớn. Vui lòng chọn ảnh dưới 12 MB.');
-      return;
-    }
-    setStatus('Đang nén và lưu ảnh của ' + p.name + '...');
-    try {
-      const blob = await resizeStudentPhoto(file);
-      const key = photoKey(p.stId);
-      let stored = true;
-      try { await photoDbPut(p.stId, blob); }
-      catch (err) {
-        stored = false;
-        photoStorageAvailable = false;
-        sessionPhotoBlobs.set(key, blob);
-        console.warn('[matrix photo] Chỉ lưu ảnh trong phiên hiện tại:', err);
-      }
-      const oldUrl = photoObjectUrls.get(key);
-      if (oldUrl) URL.revokeObjectURL(oldUrl);
-      const url = URL.createObjectURL(blob);
-      photoObjectUrls.set(key, url);
-      p.photoUrl = url;
-      renderList();
-      renderMatrix();
-      setStatus(stored
-        ? 'Đã lưu ảnh ' + p.name + ' (ảnh đã được nén nhẹ).'
-        : 'Đã thêm ảnh ' + p.name + ' trong phiên này; trình duyệt không cho lưu lâu dài.');
-    } catch (err) {
-      console.error('[matrix photo] Lỗi xử lý ảnh:', err);
-      setStatus('Không xử lý được ảnh: ' + (err.message || 'Lỗi không xác định.'));
-    }
-  });
 
   $('playerList').addEventListener('input', e => {
     if (spinning || celebrating) return;
@@ -7606,14 +7300,8 @@ document.addEventListener('fullscreenchange', () => {
   });
 
   /* ============ 8. KHỞI ĐỘNG ============ */
-  (async () => {
-    await loadPlayerPhotos();
-    renderList();
-    renderMatrix();
-    if (!photoStorageAvailable) {
-      setStatus('Có thể gán ảnh; nếu trình duyệt chặn kho cục bộ, ảnh chỉ còn trong phiên hiện tại.');
-    }
-  })();
+  renderList();
+  renderMatrix();
 })();
 <\/script>
 </body>
