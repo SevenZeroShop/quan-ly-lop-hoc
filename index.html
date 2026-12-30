@@ -6381,7 +6381,7 @@ function clearRandomHistory() {
   .btn-secondary { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(0,240,255,.45); background: rgba(0,240,255,.1); color: var(--cyan); font-family: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; transition: all .18s; }
   .btn-secondary:hover:not(:disabled) { background: rgba(0,240,255,.22); box-shadow: 0 0 14px rgba(0,240,255,.35); }
   .btn-secondary:disabled { opacity: .45; cursor: not-allowed; }
-  .btn-spin { width: 100%; padding: 15px 14px; border-radius: 12px; border: 2px solid #ffe27a; background: linear-gradient(180deg, #ffde6a 0%, #ff9d00 100%); color: #1c1000; font-family: 'Orbitron', sans-serif; font-size: 1.05rem; font-weight: 900; letter-spacing: .08em; cursor: pointer; box-shadow: 0 0 24px rgba(255,187,0,.55), inset 0 2px 6px rgba(255,255,255,.75); transition: transform .15s, box-shadow .2s, filter .2s; text-transform: uppercase; }
+  .btn-spin { position: relative; z-index: 1002; pointer-events: auto; width: 100%; padding: 15px 14px; border-radius: 12px; border: 2px solid #ffe27a; background: linear-gradient(180deg, #ffde6a 0%, #ff9d00 100%); color: #1c1000; font-family: 'Orbitron', sans-serif; font-size: 1.05rem; font-weight: 900; letter-spacing: .08em; cursor: pointer; box-shadow: 0 0 24px rgba(255,187,0,.55), inset 0 2px 6px rgba(255,255,255,.75); transition: transform .15s, box-shadow .2s, filter .2s; text-transform: uppercase; }
   .btn-spin:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 34px rgba(255,212,71,.85), inset 0 2px 8px rgba(255,255,255,.9); filter: brightness(1.06); }
   .btn-spin:disabled { opacity: .55; cursor: not-allowed; filter: grayscale(.2); }
 
@@ -6396,6 +6396,8 @@ function clearRandomHistory() {
 
   /* Bảng điều khiển */
   .control-panel { display: flex; flex-direction: column; gap: 14px; }
+  .main-grid > .control-panel { position: relative; z-index: 1000; }
+  .control-panel button { position: relative; z-index: 1001; }
   .status-box { background: rgba(4,12,28,.78); border: 1px solid rgba(0,240,255,.25); border-radius: 12px; padding: 12px; text-align: center; }
   .status-label { font-size: .74rem; letter-spacing: .14em; color: var(--cyan); text-transform: uppercase; margin-bottom: 6px; }
   .side-btn { width: 100%; }
@@ -6480,7 +6482,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
   /* ===== Dải ô cuộn ngang: 3 ô hiện cùng lúc, ô giữa phóng to ===== */
   .carousel { position: absolute; inset: 0; overflow: visible; perspective: 900px; }
   .ci { position: absolute; left: 50%; top: 50%; width: var(--iw, 120px); aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; will-change: transform, opacity;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; will-change: transform, opacity; pointer-events: none;
     background: linear-gradient(160deg, color-mix(in srgb, var(--c, #2f6bd6) 55%, #0a1226), #050a18);
     border: 2px solid var(--c, #5b9bff); color: #fff; }
   .ci .ci-photo { display:none; width:48%; aspect-ratio:1; max-height:44%; object-fit:cover; border-radius:50%; border:2px solid var(--c, #5b9bff); box-shadow:0 0 12px color-mix(in srgb, var(--c, #5b9bff) 70%, transparent); margin-bottom:2px; }
@@ -6580,7 +6582,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
   .matrix-frame { height: calc(100vh - 380px); min-height: 300px; }
   /* Toàn màn hình: giữ bố cục cũ, hệ thống quay ở bên phải */
   body.is-fullscreen .main-grid { display: block !important; }
-  body.is-fullscreen .main-grid > .control-panel { position: absolute !important; top: 0; right: 0; width: 200px; display: block !important; }
+  body.is-fullscreen .main-grid > .control-panel { position: absolute !important; top: 0; right: 0; width: 200px; display: block !important; z-index: 1000; }
   body.is-fullscreen .matrix-frame { height: calc(100vh - 40px); min-height: 0; }
 
   /* Viền đèn LED RGB chạy vòng khi quay và chúc mừng */
@@ -6622,38 +6624,44 @@ body.is-fullscreen .control-panel { gap: 12px; }
   }
   .ci.has-photo .nm {
     box-sizing: border-box;
-    display: block;
-    flex: 0 0 auto;
+    display: flex;
+    flex: 0 0 16%;
     width: 100%;
     max-width: 100%;
-    min-height: 0;
-    max-height: none;
-    padding: 1px 2px 0;
+    min-height: 16%;
+    max-height: 16%;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 2px;
+    background: rgba(3, 9, 22, .88);
+    border-top: 1px solid rgba(255,255,255,.16);
     color: #fff;
-    font-size: clamp(8px, calc(var(--iw, 120px) * .095), 14px);
+    font-size: clamp(8px, calc(var(--iw, 120px) * .082), 12px);
     font-weight: 800;
-    line-height: 1.06;
+    line-height: 1.02;
     text-align: center;
     white-space: normal;
-    overflow: visible;
+    overflow: hidden;
     overflow-wrap: anywhere;
     text-overflow: clip;
-    display: block;
   }
-  /* Khi trúng, ảnh gần phủ toàn bộ thẻ; họ tên vẫn nằm ở chân ảnh */
+  /* Tên luôn nằm trong dải chân thẻ ~1/6 chiều cao; phóng to áp dụng cho toàn thẻ */
   .ci.win.has-photo .ci-photo {
     width: 100%;
     border: 3px solid #ffd447;
     box-shadow: 0 0 14px rgba(255,245,180,.98), 0 0 28px rgba(255,190,0,.9);
   }
   .ci.win.has-photo .nm {
+    flex-basis: 16%;
+    min-height: 16%;
+    max-height: 16%;
     color: #fff7cf;
-    font-size: clamp(10px, calc(var(--iw, 120px) * .115), 16px);
+    font-size: clamp(8px, calc(var(--iw, 120px) * .082), 12px);
     text-shadow: 0 0 8px rgba(255,212,71,.95);
   }
   @media (max-width: 700px) {
     .ci.has-photo { padding: 5px; gap: 3px; }
-    .ci.has-photo .nm { font-size: clamp(8px, calc(var(--iw, 120px) * .10), 12px); }
+    .ci.has-photo .nm { font-size: clamp(7px, calc(var(--iw, 120px) * .078), 10px); }
   }
 </style>
 </head>
@@ -6951,7 +6959,9 @@ let players = withIds(START_PLAYERS);
         }
       }
       const sc = 0.6 + (ciCenter - 0.6) * ciK * Math.pow(Math.max(0, c), 6);   // gần giữa thì to dần
-      el.style.transform = `translate(-50%, -50%) translate3d(${(ciR * s).toFixed(1)}px, 0, ${(ciR * (c - 1)).toFixed(1)}px) rotateY(${(-theta * 57.3).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      // Khi trúng, phóng to TOÀN BỘ THẺ (ảnh + dải tên), không chỉ riêng ảnh.
+      const winnerZoom = el.classList.contains('win') ? 1.48 : 1;
+      el.style.transform = `translate(-50%, -50%) translate3d(${(ciR * s).toFixed(1)}px, 0, ${(ciR * (c - 1)).toFixed(1)}px) rotateY(${(-theta * 57.3).toFixed(1)}deg) scale(${(sc * winnerZoom).toFixed(3)})`;
       el.style.opacity = Math.max(0, Math.min(1, (c - 0.35) / 0.65)).toFixed(2);
       el.style.zIndex = Math.round(c * 100);
     }
@@ -6959,7 +6969,23 @@ let players = withIds(START_PLAYERS);
 
   /* ciK: hệ số phóng của ảnh giữa. Khi quay giữ ở mức vừa phải, khi dừng chuyển dần lên mức đầy đủ */
   function stepK() { const tk = ciSpinning ? 0.6 : 1; ciK += (tk - ciK) * 0.1; }
-  function settleK() { stepK(); paintCarousel(); if (Math.abs(1 - ciK) > 0.002) requestAnimationFrame(settleK); }
+  let settleFrame = 0;
+  function cancelSettle() {
+    if (settleFrame) cancelAnimationFrame(settleFrame);
+    settleFrame = 0;
+  }
+  function settleK() {
+    cancelSettle();
+    const settleStep = () => {
+      settleFrame = 0;
+      if (ciSpinning) return;
+      stepK();
+      paintCarousel();
+      if (Math.abs(1 - ciK) > 0.002) settleFrame = requestAnimationFrame(settleStep);
+      else { ciK = 1; paintCarousel(); }
+    };
+    settleStep();
+  }
 
   function paintCells() {
     refreshShares();
@@ -7119,13 +7145,13 @@ let players = withIds(START_PLAYERS);
   function setStatus(t) { $('statusText').textContent = t; }
 
   function setBusy(b) {
-    // Nút quay chỉ bị khóa trong lúc ma trận đang chạy.
-    $('btnSpin').disabled = b;
-    // Giữ các thao tác thay đổi ma trận khóa trong lúc chúc mừng để
-    // thẻ người trúng và các hiệu ứng tiếp tục nguyên vẹn cho tới lượt quay mới.
-    ['btnShuffle','btnAddPlayer','btnNormalize'].forEach(id => $(id).disabled = b || celebrating);
+    // Chỉ khóa nút quay trong lúc animation đang chạy; trạng thái chúc mừng không khóa quay tiếp.
+    const spinButton = $('btnSpin');
+    spinButton.disabled = !!b;
+    spinButton.textContent = b ? 'ĐANG QUAY...' : (celebrating ? 'QUAY TIẾP' : 'BẮT ĐẦU QUAY');
+    ['btnShuffle','btnAddPlayer','btnNormalize'].forEach(id => $(id).disabled = !!b || celebrating);
     document.querySelectorAll('#playerList input, #playerList button').forEach(el => {
-      el.disabled = celebrating;
+      el.disabled = !!b || celebrating;
     });
   }
 
@@ -7133,14 +7159,17 @@ let players = withIds(START_PLAYERS);
     if (celebrationTimer) clearInterval(celebrationTimer);
     celebrationTimer = null;
     celebrating = false;
+    const spinButton = $('btnSpin');
+    if (spinButton && !spinning) spinButton.textContent = 'BẮT ĐẦU QUAY';
   }
 
   function startCelebration(el, color) {
-    stopCelebration();
+    if (celebrationTimer) clearInterval(celebrationTimer);
+    celebrationTimer = null;
     celebrating = true;
     // Một pháo hoa nhỏ bắn từ chính thẻ người trúng sau mỗi ~1,1 giây.
     celebrationTimer = setInterval(() => {
-      if (!el || !el.isConnected) return;
+      if (!el || !el.isConnected || !celebrating) return;
       const r = el.getBoundingClientRect();
       launchParticles(r.left + r.width / 2, r.top + r.height / 2, color, true);
     }, 1100);
@@ -7153,7 +7182,8 @@ let players = withIds(START_PLAYERS);
 
   function spin() {
     if (spinning) return;
-    // Bấm quay tiếp là kết thúc ngay trạng thái chúc mừng của lượt trước.
+    // Dừng các animation lắng cũ; cho phép quay tiếp ngay cả khi thẻ vẫn đang chúc mừng.
+    cancelSettle();
     stopCelebration();
     clearHighlights();
     setBusy(false);
@@ -7161,6 +7191,8 @@ let players = withIds(START_PLAYERS);
     if (players.length < 2) {
       $('warnBox').classList.add('show');
       $('warnBox').textContent = 'Không đủ người để quay (cần tối thiểu 2). Tắt "Xóa người trúng" hoặc tải lại trang để chơi lại.';
+      $('btnSpin').disabled = false;
+      $('btnSpin').textContent = 'QUAY TIẾP';
       return;
     }
     if (!cells.length) return;
@@ -7259,9 +7291,10 @@ let players = withIds(START_PLAYERS);
   renderHistory();
 
   if (window.parent !== window) window.parent.postMessage({ type: 'lucky-winner', stId: p.stId ?? null, name: p.name, pct: shares.get(p.id) || 0, cell: i + 1 }, '*');
-  // Mở nút quay ngay khi có kết quả; không chờ 5 giây.
-  // Các nút chỉnh sửa vẫn được giữ khóa cho tới khi bắt đầu lượt quay mới.
+  // Mở nút QUAY TIẾP ngay khi có kết quả; hiệu ứng chúc mừng vẫn tiếp tục.
   setBusy(false);
+  $('btnSpin').disabled = false;
+  $('btnSpin').textContent = 'QUAY TIẾP';
 }
   
   /* Loại người đã trúng khỏi vòng quay, rồi chia lại % của họ cho những người còn lại */
