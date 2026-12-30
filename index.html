@@ -6591,6 +6591,70 @@ body.is-fullscreen .control-panel { gap: 12px; }
     opacity: 0; transition: opacity .4s; animation: none; }
   .matrix-frame.led::before { opacity: 1; animation: ledHue 2.4s linear infinite; }
   @keyframes ledHue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+
+  /* === ẢNH HỌC SINH ƯU TIÊN TỐI ĐA: ảnh lớn, họ tên đầy đủ bên dưới === */
+  .ci.has-photo {
+    box-sizing: border-box;
+    padding: 7px;
+    gap: 5px;
+    justify-content: space-between;
+  }
+  .ci.has-photo .ci-photo {
+    display: block;
+    box-sizing: border-box;
+    flex: 1 1 0;
+    width: 100%;
+    height: 1px;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 6px;
+    border: 1px solid color-mix(in srgb, var(--c, #5b9bff) 80%, white);
+    margin: 0;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--c, #5b9bff) 65%, transparent);
+  }
+  /* Có ảnh thì chỉ giữ ảnh và tên, không chèn chữ cái/tỷ lệ lên ảnh */
+  .ci.has-photo .lt,
+  .ci.has-photo .pc {
+    display: none !important;
+  }
+  .ci.has-photo .nm {
+    box-sizing: border-box;
+    display: block;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    max-height: none;
+    padding: 1px 2px 0;
+    color: #fff;
+    font-size: clamp(8px, calc(var(--iw, 120px) * .095), 14px);
+    font-weight: 800;
+    line-height: 1.06;
+    text-align: center;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    display: block;
+  }
+  /* Khi trúng, ảnh gần phủ toàn bộ thẻ; họ tên vẫn nằm ở chân ảnh */
+  .ci.win.has-photo .ci-photo {
+    width: 100%;
+    border: 3px solid #ffd447;
+    box-shadow: 0 0 14px rgba(255,245,180,.98), 0 0 28px rgba(255,190,0,.9);
+  }
+  .ci.win.has-photo .nm {
+    color: #fff7cf;
+    font-size: clamp(10px, calc(var(--iw, 120px) * .115), 16px);
+    text-shadow: 0 0 8px rgba(255,212,71,.95);
+  }
+  @media (max-width: 700px) {
+    .ci.has-photo { padding: 5px; gap: 3px; }
+    .ci.has-photo .nm { font-size: clamp(8px, calc(var(--iw, 120px) * .10), 12px); }
+  }
 </style>
 </head>
 <body>
