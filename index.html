@@ -357,6 +357,7 @@ body.dark .oi-grand{background:linear-gradient(135deg,#1e293b,#0f172a);border-co
     <div id="setupMsg" class="auth-msg"></div>
     <div style="display:flex;gap:8px;margin-bottom:14px;">
       <button id="tabCreate" onclick="switchSetupTab('create')" class="btn-act" style="flex:1;padding:12px;background:#10b981;">➕ Tạo lớp mới</button>
+      <button id="tabJoin" onclick="switchSetupTab('join')" class="btn-act" style="flex:1;padding:12px;background:#f59e0b;">🔗 Tham gia lớp</button>
     </div>
     <div id="setupCreatePanel" style="text-align:left;">
       <div class="form-group"><label>Tên lớp *</label><input type="text" id="setupClassName" placeholder="VD: Lớp 10A1"></div>
@@ -364,6 +365,13 @@ body.dark .oi-grand{background:linear-gradient(135deg,#1e293b,#0f172a);border-co
       <div class="form-group"><label>GVCN</label><input type="text" id="setupTeacher" placeholder="VD: Nguyễn Văn A"></div>
       <div class="form-group"><label>Năm học</label><input type="text" id="setupYear" placeholder="2025-2026"></div>
       <button class="btn-auth" onclick="createNewClassSetup()" style="background:linear-gradient(135deg,#10b981,#059669);">🚀 TẠO LỚP MỚI</button>
+    </div>
+    <div id="setupJoinPanel" style="display:none;text-align:left;">
+      <div class="form-group"><label>Mã lớp</label>
+        <input type="text" id="setupJoinClassId" placeholder="VD: LOPABC123" style="text-transform:uppercase;letter-spacing:2px;text-align:center;font-weight:bold;">
+      </div>
+      <p style="font-size:12px;color:#64748b;text-align:center;margin-bottom:10px;">Nhập mã lớp do chủ lớp cung cấp</p>
+      <button class="btn-auth" onclick="joinExistingClass()" style="background:linear-gradient(135deg,#f59e0b,#d97706);">🔗 THAM GIA LỚP</button>
     </div>
     <button class="btn-act btn-danger" style="width:100%;margin-top:16px;padding:12px;" onclick="logout()">🚪 Đăng xuất</button>
   </div>
@@ -1589,13 +1597,6 @@ auth.onAuthStateChanged(async user => {
 
   const classId = userProfile.classId || userProfile.pendingClassId || userProfile.currentClassId;
   if (!classId) {
-    if (!isSuperAdminUser()) {
-      showAuthMsg('⚠️ Tài khoản chưa được cấp lớp. Liên hệ admin.', 'error');
-      document.getElementById('authScreen').style.display = 'flex';
-      document.getElementById('userBar').style.display = 'none';
-      document.getElementById('syncBadge').style.display = 'none';
-      await auth.signOut(); return;
-    }
     document.getElementById('setupScreen').style.display = 'flex';
     switchSetupTab('create');
     return;
@@ -1604,7 +1605,8 @@ auth.onAuthStateChanged(async user => {
   const ok = await loadClassFromCloud(classId);
   if (!ok) {
     document.getElementById('setupScreen').style.display = 'flex';
-    showSetupMsg('⚠️ Không tải được lớp. Liên hệ admin để kiểm tra quyền truy cập.', 'error');
+    switchSetupTab('join');
+    showSetupMsg('⚠️ Không tải được lớp "' + classId + '". Tạo lớp mới hoặc tham gia lớp khác.', 'error');
     return;
   }
   document.getElementById('setupScreen').style.display = 'none';
@@ -1613,9 +1615,17 @@ auth.onAuthStateChanged(async user => {
 });
 
 /* ═══════════ SETUP: TẠO / THAM GIA LỚP ═══════════ */
-function switchSetupTab() {
-  const cp = document.getElementById('setupCreatePanel');
-  if (cp) cp.style.display = 'block';
+function switchSetupTab(tab) {
+  document.getElementById('setupCreatePanel').style.display = tab === 'create' ? 'block' : 'none';
+  document.getElementById('setupJoinPanel').style.display = tab === 'join' ? 'block' : 'none';
+  const tc = document.getElementById('tabCreate'), tj = document.getElementById('tabJoin');
+  if (tab === 'create') {
+    tc.style.background = 'linear-gradient(135deg,#10b981,#059669)'; tc.style.color = '#fff';
+    tj.style.background = 'linear-gradient(135deg,#f8fafc,#e2e8f0)'; tj.style.color = '#475569';
+  } else {
+    tj.style.background = 'linear-gradient(135deg,#f59e0b,#d97706)'; tj.style.color = '#fff';
+    tc.style.background = 'linear-gradient(135deg,#f8fafc,#e2e8f0)'; tc.style.color = '#475569';
+  }
 }
 function showSetupMsg(text, type) {
   const el = document.getElementById('setupMsg');
@@ -1663,6 +1673,30 @@ async function createNewClassSetup() {
   }
 }
 
+async function joinExistingClass() {
+  const classId = document.getElementById('setupJoinClassId').value.trim().toUpperCase();
+  if (!classId) { showSetupMsg('❌ Nhập mã lớp!', 'error'); return; }
+  try {
+    showSetupMsg('⏳ Đang tham gia...', 'success');
+    const doc = await db.collection('classes').doc(classId).get();
+    if (!doc.exists) { showSetupMsg('❌ Mã lớp "' + classId + '" không tồn tại!', 'error'); return; }
+
+    const myUid = currentUser.uid;
+    await db.collection('users').doc(myUid).set({
+      email: currentUser.email, role: 'viewer', status: 'approved', classId: classId
+    }, { merge: true });
+
+    userProfile = { email: currentUser.email, role: 'viewer', status: 'approved', classId: classId };
+    const ok = await loadClassFromCloud(classId);
+    if (!ok) { showSetupMsg('❌ Không tải được lớp!', 'error'); return; }
+    document.getElementById('setupScreen').style.display = 'none';
+    renderAllUI();
+    toast('🔗 Đã tham gia lớp ' + classId + '!', '#10b981');
+  } catch (err) {
+    console.error('Join class error:', err);
+    showSetupMsg('❌ Lỗi: ' + (err.message || err.code || 'Không tham gia được'), 'error');
+  }
+}
 
 /* ═══════════ RENDER ALL ═══════════ */
 function renderAllUI() {
@@ -6243,7 +6277,7 @@ function clearRandomHistory() {
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MA TRẬN QUAY SỐ MAY MẮN</title>
+<title>Người trời chọn</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -6352,83 +6386,21 @@ function clearRandomHistory() {
     background: linear-gradient(145deg, rgba(8,22,46,.85), rgba(4,11,24,.92)); border: 1.5px solid rgba(0,240,255,.4);
     box-shadow: 0 28px 65px rgba(0,0,0,.75), 0 0 40px rgba(0,195,255,.16), inset 0 0 28px rgba(0,240,255,.08);
   }
-  
-  .matrix-grid { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(10,1fr); grid-template-rows: repeat(10,1fr); gap: 6px; z-index: 2; }
-  #trailSvg { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); pointer-events: none; z-index: 8; overflow: visible; }
-
-  .m-cell {
-    position: relative; transform: translateY(var(--y, 0px)); border-radius: 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none;
-    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 38%, #071327), color-mix(in srgb, var(--c) 18%, #040914));
-    border: 1.5px solid color-mix(in srgb, var(--c) 82%, white);
-    box-shadow: inset 0 0 10px color-mix(in srgb, var(--c) 35%, transparent), 0 0 8px color-mix(in srgb, var(--c) 28%, transparent);
-    transition: transform .12s ease;
-  }
   .c-letter { font-family: 'Orbitron', sans-serif; font-size: clamp(.75rem,1.5vw,1.28rem); font-weight: 800; color: #fff; text-shadow: 0 0 8px var(--c), 0 1px 2px rgba(0,0,0,.9); line-height: 1; }
   .c-pct { font-size: clamp(.46rem,.7vw,.62rem); font-weight: 600; color: rgba(255,255,255,.85); margin-top: 2px; line-height: 1; }
-  .m-cell.trail-1 { border-color: #ffd447; }
-  .m-cell.trail-2 { border-color: #ffe27a; transform: scale(1.04) translateY(var(--y, 0px)); }
-  .m-cell.active { z-index: 10; border-color: #fff7c2; background: linear-gradient(145deg,#fff19c,#ffb700); transform: scale(1.16) translateY(var(--y, 0px)); }
-  .m-cell.active .c-letter, .m-cell.active .c-pct, .m-cell.winner .c-letter, .m-cell.winner .c-pct { color: #1a1000; text-shadow: none; }
-  /* Chữ của ô đang chọn phát sáng nhấp nháy; ô vừa qua có chữ sáng mờ */
-  
-  .m-cell.active .c-letter { color: #2a1400; text-shadow: 0 0 6px #fff7a0, 0 0 12px #ffd447; }
-  .m-cell.trail-2 .c-letter { text-shadow: 0 0 8px #ffd447, 0 0 16px rgba(255,157,0,.6); }
-  .m-cell.winner { z-index: 20; border-color: #fff; background: linear-gradient(145deg,#fff 0%,#ffe66d 35%,#ff9900 100%); transform: scale(1.36); }
-  /* ===== Hiệu ứng mới (nhẹ): độ sáng theo sóng, quét sáng khi quay, viền cầu vồng ô đang chọn ===== */
-  .m-cell { opacity: var(--o, 1); }
-  .m-cell.active, .m-cell.winner { opacity: 1; }
-  .m-cell.active::before { content: ''; position: absolute; inset: -4px; border-radius: 10px; z-index: -1; pointer-events: none;
-    background: conic-gradient(#ff4d94, #ffd447, #00f0ff, #7cff6b, #ff4d94); animation: ringSpin 1.2s linear infinite; }
-  @keyframes ringSpin { to { transform: rotate(360deg); } }
-  .sweep { position: absolute; inset: 0; border-radius: 18px; pointer-events: none; z-index: 30; display: none;
-    background: linear-gradient(90deg, transparent 40%, rgba(255,247,194,.22) 50%, transparent 60%) no-repeat;
-    background-size: 250% 100%; }
-  .matrix-frame.spinning .sweep { display: block; animation: sweepBg 1.1s linear infinite; }
-  @keyframes sweepBg { from { background-position: 150% 0; } to { background-position: -150% 0; } }
-    .crosshair-overlay { position: absolute; inset: -6px; pointer-events: none; z-index: 14; display: none; }
-  .crosshair-overlay.show { display: block; }
-  .crosshair-overlay::before, .crosshair-overlay::after { content: ''; position: absolute; inset: 0; border: 2px solid #fff5b8; border-radius: 9px; box-shadow: 0 0 16px #ffd447; animation: crosshairPulse .45s ease-in-out infinite alternate; }
-  .crosshair-overlay::after { inset: -4px; border: 1.5px dashed rgba(0,240,255,.9); box-shadow: none; }
-  @keyframes crosshairPulse { from { transform: scale(1); opacity: .95; } to { transform: scale(1.08); opacity: .55; } }
 
   /* Bảng điều khiển */
   .control-panel { display: flex; flex-direction: column; gap: 14px; }
   .status-box { background: rgba(4,12,28,.78); border: 1px solid rgba(0,240,255,.25); border-radius: 12px; padding: 12px; text-align: center; }
   .status-label { font-size: .74rem; letter-spacing: .14em; color: var(--cyan); text-transform: uppercase; margin-bottom: 6px; }
   .side-btn { width: 100%; }
-  .fx-select { background: rgba(0,240,255,.08); color: var(--cyan); border: 1px solid rgba(0,240,255,.4); border-radius: 8px; padding: 5px 8px; font-family: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
-  .fx-select option { background: #0b1b36; color: #fff; }
   /* Khối trụ: mặt bên dưới mỗi ô, độ cao lấy từ --z */
   /* Khối trụ vuông thật: 4 mặt bên nằm vuông góc với mặt ô, cao đúng bằng --z */
-  .m-cell .sd, .m-cell .beam, .m-cell .btag, .crosshair-overlay, #trailSvg, #equalizer, .equalizer { display: none !important; }
-  .m-cell .sd { position: absolute; display: block; pointer-events: none; }
-  .m-cell .sf, .m-cell .sb { left: 0; width: 100%; height: 84px; transform-origin: 50% 0; transform: rotateX(-90deg) scaleY(var(--k, 0)); }
-  .m-cell .sf { top: 100%; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 50%, #000), color-mix(in srgb, var(--c) 22%, #000)); }
-  .m-cell .sb { top: 0; background: color-mix(in srgb, var(--c) 14%, #000); }
-  .m-cell .sl, .m-cell .sr { top: 0; height: 100%; width: 84px; transform-origin: 0 50%; transform: rotateY(90deg) scaleX(var(--k, 0)); }
-  .m-cell .sl { left: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 38%, #000), color-mix(in srgb, var(--c) 26%, #000)); }
-  .m-cell .sr { left: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 30%, #000), color-mix(in srgb, var(--c) 18%, #000)); }
   /* Tia sáng đi lên từ ô đang chọn; ô vừa qua giữ tia mờ dần làm đuôi */
-  .m-cell .beam { position: absolute; display: block; pointer-events: none; opacity: 0; transition: opacity .18s; background: linear-gradient(180deg, rgba(255,250,200,0) 0%, rgba(255,250,200,.95) 22%, rgba(255,214,90,.5) 55%, rgba(255,190,40,0) 100%); box-shadow: 0 0 10px rgba(255,220,100,.6); }
-  .m-cell .b1 { top: 50%; left: 30%; width: 40%; height: 160px; transform-origin: 50% 0; transform: rotateX(90deg); }
-  .m-cell .b2 { left: 50%; top: 30%; height: 40%; width: 160px; transform-origin: 0 50%; transform: rotateY(-90deg); }
-  .m-cell.trail-1 .beam { opacity: .3; }
-  .m-cell.trail-2 .beam { opacity: .6; }
-  .m-cell.active .beam, .m-cell.winner .beam { opacity: 1; }
-  .m-cell .btag { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) translateZ(175px); padding: 2px 7px; border-radius: 6px; font-family: 'Orbitron', sans-serif; font-size: clamp(.7rem,1.3vw,1.05rem); font-weight: 900; color: #1a1000; background: linear-gradient(145deg,#fff7c2,#ffb700); border: 1.5px solid #fff; box-shadow: 0 0 14px #ffd447, 0 0 28px rgba(255,170,0,.7); opacity: 0; transition: opacity .18s; pointer-events: none; white-space: nowrap; }
-  .m-cell.active .btag, .m-cell.winner .btag { opacity: 1; }
   .remain-count { font-family: 'Orbitron', sans-serif; font-size: .8rem; font-weight: 700; color: var(--gold); margin-top: 4px; }
   .status-text { font-family: 'Orbitron', sans-serif; font-size: .92rem; font-weight: 700; color: #fff; min-height: 22px; }
   .timer-row { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 12px; }
   .timer-display { font-family: 'Orbitron', sans-serif; font-size: 1.45rem; font-weight: 800; color: var(--gold); text-shadow: 0 0 12px rgba(255,212,71,.5); min-width: 78px; }
-  .equalizer { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 30px; margin-top: 10px; }
-  .eq-bar { width: 5px; height: 7px; border-radius: 99px; background: linear-gradient(180deg,#ffd447,#00f0ff); box-shadow: 0 0 8px rgba(0,240,255,.5); }
-  .equalizer.active .eq-bar { animation: eqBounce .45s ease-in-out infinite alternate; }
-  .equalizer.active .eq-bar:nth-child(2n) { animation-duration: .36s; }
-  .equalizer.active .eq-bar:nth-child(3n) { animation-duration: .55s; }
-  .equalizer.active .eq-bar:nth-child(4n) { animation-duration: .29s; }
-  .equalizer.active .eq-bar:nth-child(5n) { animation-duration: .48s; }
-  @keyframes eqBounce { from { height: 6px; } to { height: 28px; } }
   .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); font-size: .85rem; }
   .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
   .switch input { opacity: 0; width: 0; height: 0; }
@@ -6465,7 +6437,6 @@ function clearRandomHistory() {
     .main-grid { grid-template-columns: 1fr; }
     .matrix-frame { max-width: 520px; padding: 10px; }
     .matrix-grid { gap: 4px; }
-    #trailSvg { inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); }
     .control-panel { grid-template-columns: 1fr; }
   }
   /* TOÀN MÀN HÌNH CHO MA TRẬN */
@@ -6515,7 +6486,6 @@ body.is-fullscreen .control-panel { gap: 12px; }
   90% { transform: translate(-1px,0); }
 }
 
-
 /* === VIP: vương miện nhún nhảy + badge pop === */
 .modal-eyebrow .crown {
   display: inline-block; font-size: 1.15em;
@@ -6530,6 +6500,23 @@ body.is-fullscreen .control-panel { gap: 12px; }
   0% { transform: scale(0) rotate(-180deg); opacity: 0; }
   100% { transform: scale(1) rotate(0); opacity: 1; }
 }
+
+  /* ===== Dải ô cuộn ngang: 3 ô hiện cùng lúc, ô giữa phóng to ===== */
+  .carousel { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; perspective: 900px; }
+  .ci { position: absolute; left: 50%; top: 50%; width: var(--iw, 120px); aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; will-change: transform, opacity;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c, #2f6bd6) 55%, #0a1226), #050a18);
+    border: 2px solid var(--c, #5b9bff); color: #fff; }
+  .ci .lt { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: calc(var(--iw, 120px) * .42); line-height: 1;
+    text-shadow: 0 0 8px var(--c, #5b9bff); }
+  .ci .pc { font-size: calc(var(--iw, 120px) * .13); font-weight: 800; color: #fff; }
+  .ci .nm { font-size: calc(var(--iw, 120px) * .09); color: #e2e8f0; max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ci.win { border-color: #fff; box-shadow: 0 0 22px #ffd447; }
+  .carousel .fade { position: absolute; inset: 0; pointer-events: none; z-index: 50;
+    background: linear-gradient(90deg, rgba(5,10,24,.9), transparent 30%, transparent 70%, rgba(5,10,24,.9)); }
+  .carousel .frame-c { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 60;
+    width: calc(var(--iw, 120px) * 1.45 + 14px); height: calc(var(--iw, 120px) * 4 / 3 * 1.45 + 14px);
+    border-top: 2px solid #ffd447; border-bottom: 2px solid #ffd447; border-radius: 6px; }
 </style>
 </head>
 <body>
@@ -6542,8 +6529,8 @@ body.is-fullscreen .control-panel { gap: 12px; }
   <header class="header">
     <div class="tech-wing"></div>
     <div class="title-wrap">
-      <h1 class="main-title">MA TRẬN QUAY SỐ MAY MẮN</h1>
-      <div class="sub-title">Lucky Matrix Randomizer • 100 ô</div>
+      <h1 class="main-title">NGƯỜI TRỜI CHỌN</h1>
+      <div class="sub-title">Người trời chọn • 100 ô</div>
     </div>
     <div class="tech-wing right"></div>
   </header>
@@ -6564,9 +6551,8 @@ body.is-fullscreen .control-panel { gap: 12px; }
     </section>
 
     <section class="matrix-stage" id="matrixStage">
-      <div class="matrix-frame"><div class="sweep"></div>
-        <svg id="trailSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
-        <div id="matrixGrid" class="matrix-grid"></div>
+      <div class="matrix-frame">
+        <div id="carousel" class="carousel"><div class="fade"></div><div class="frame-c"></div></div>
       </div>
     </section>
 
@@ -6581,11 +6567,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
           <div class="timer-row">
             <span id="timerDisplay" class="timer-display">00.0s</span>
           </div>
-          <div id="equalizer" class="equalizer" aria-hidden="true">
-            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
-            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
-            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
-          </div>
+          
         </div>
       </div>
 
@@ -6655,9 +6637,10 @@ body.is-fullscreen .control-panel { gap: 12px; }
 const START_PLAYERS = (window.MATRIX_CONFIG && Array.isArray(window.MATRIX_CONFIG.players) && window.MATRIX_CONFIG.players.length >= 2) ? window.MATRIX_CONFIG.players : DEFAULT_PLAYERS;
 let players = withIds(START_PLAYERS);
   let cells = [];          // 100 phần tử, mỗi phần tử là object người chơi
-  let cellEls = [];        // DOM của 100 ô
+  let ciItems = [];                 // 7 ô DOM dùng lại trên dải cuộn
+  let ciOffset = 0, ciLastTick = 0; // vị trí dải (đơn vị: số ô) và mốc đã phát tiếng
   let shares = new Map();  // id -> số ô (cũng là % thực tế)
-  let spinning = false, timer = null, t0 = 0, trail = [], history = [];
+  let spinning = false, timer = null, t0 = 0, history = [];
   let pendingRemovalId = null; // người vừa trúng, sẽ bị loại khi đóng bảng kết quả
 
   /* Chuyển % nhập vào thành đúng 100 ô (phương pháp phần dư lớn nhất) */
@@ -6685,8 +6668,9 @@ let players = withIds(START_PLAYERS);
     if (!$('soundToggle').checked) return null;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    audio = audio || new AC();
-    if (audio.state === 'suspended') audio.resume().catch(() => {});
+    if (!audio || audio.state === 'closed') audio = new AC();
+    // TV có thể tạm dừng âm thanh khi chỉnh âm lượng; resume() phải gọi trong cử chỉ bấm
+    if (audio.state !== 'running') audio.resume().catch(() => {});
     return audio;
   }
   function tone(freq, delay, dur, type, vol, endFreq) {
@@ -6774,34 +6758,66 @@ let players = withIds(START_PLAYERS);
     return arr;
   }
 
+  /* ============ 3. HIỂN THỊ: DẢI Ô CUỘN NGANG (3 ô hiện cùng lúc, ô giữa phóng to) ============ */
+  const CI_POOL = 7, CI_STEP = 0.55, CI_CENTER = 1.45;
+  let ciIW = 120, ciR = 290;
+  function fitCarousel() {
+    const box = $('carousel');
+    if (!box) return;
+    const w = box.clientWidth, h = box.clientHeight;
+    ciIW = Math.max(60, Math.min(w * 0.24, h * 0.32));
+    ciR = ciIW * 2.4;
+    box.style.setProperty('--iw', ciIW + 'px');
+  }
+  addEventListener('resize', () => { fitCarousel(); paintCarousel(); });
+
   function renderMatrix() {
     refreshShares();
     cells = buildCells();
-    const grid = $('matrixGrid');
-    grid.innerHTML = '';
-    $('trailSvg').innerHTML = '';
-    cellEls = cells.map((p, i) => {
-      const el = document.createElement('div');
-      el.className = 'm-cell';
-      el.innerHTML = `<span class="c-letter"></span><span class="c-pct"></span><div class="crosshair-overlay"></div><span class="sd sf"></span><span class="sd sb"></span><span class="sd sl"></span><span class="sd sr"></span><span class="beam b1"></span><span class="beam b2"></span><span class="btag"></span>`;
-      grid.appendChild(el);
-      return el;
-    });
+    const box = $('carousel');
+    if (!ciItems.length) {
+      for (let m = 0; m < CI_POOL; m++) {
+        const el = document.createElement('div');
+        el.className = 'ci';
+        el.innerHTML = '<span class="lt"></span><span class="pc"></span><span class="nm"></span>';
+        box.insertBefore(el, box.querySelector('.frame-c'));
+        ciItems.push({ el, j: null });
+      }
+    }
+    ciItems.forEach(it => { it.j = null; it.el.classList.remove('win'); });
+    fitCarousel();
     paintCells();
     updateTotal();
   }
 
-  /* Cập nhật chữ/màu/% của ô mà không xáo lại ma trận */
+  /* Vẽ lại 7 ô quanh vị trí hiện tại của dải, không dựng lại DOM */
+  function paintCarousel() {
+    if (!cells.length || !ciItems.length) return;
+    const N = cells.length, base = Math.round(ciOffset);
+    for (let m = 0; m < CI_POOL; m++) {
+      const it = ciItems[m], el = it.el;
+      const j = base - 3 + m;
+      const theta = (j - ciOffset) * CI_STEP;
+      const c = Math.cos(theta), s = Math.sin(theta);
+      if (it.j !== j) {
+        it.j = j;
+        const p = cells[((j % N) + N) % N];
+        el.style.setProperty('--c', p.color);
+        el.querySelector('.lt').textContent = p.letter;
+        el.querySelector('.pc').textContent = (shares.get(p.id) || 0) + '%';
+        el.querySelector('.nm').textContent = p.name;
+      }
+      const sc = 0.6 + (CI_CENTER - 0.6) * Math.pow(Math.max(0, c), 6);   // gần giữa thì to dần
+      el.style.transform = `translate(-50%, -50%) translate3d(${(ciR * s).toFixed(1)}px, 0, ${(ciR * (c - 1)).toFixed(1)}px) rotateY(${(-theta * 57.3).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      el.style.opacity = Math.max(0, Math.min(1, (c - 0.35) / 0.65)).toFixed(2);
+      el.style.zIndex = Math.round(c * 100);
+    }
+  }
+
   function paintCells() {
     refreshShares();
-    cells.forEach((p, i) => {
-      const el = cellEls[i];
-      el.style.setProperty('--c', p.color);
-      el.title = `Ô #${i + 1}: ${p.name}`;
-      el.querySelector('.c-letter').textContent = p.letter;
-      el.querySelector('.btag').textContent = p.letter;
-      el.querySelector('.c-pct').textContent = (shares.get(p.id) || 0) + '%';
-    });
+    ciItems.forEach(it => { it.j = null; });
+    paintCarousel();
   }
 
   /* ============ 4. DANH SÁCH & TỔNG % ============ */
@@ -6855,32 +6871,7 @@ let players = withIds(START_PLAYERS);
 
   /* ============ 5. QUAY ============ */
   function clearHighlights() {
-    cellEls.forEach(el => {
-      el.classList.remove('active', 'winner', 'trail-1', 'trail-2');
-      el.querySelector('.crosshair-overlay').classList.remove('show');
-    });
-    trail = [];
-    $('trailSvg').innerHTML = '';
-  }
-
-  function drawTrail(indices) {
-    const svg = $('trailSvg');
-    if (indices.length < 2) { svg.innerHTML = ''; return; }
-    const d = 'M ' + indices.map(i => `${(i % 10) * 100 + 50},${Math.floor(i / 10) * 100 + 50}`).join(' L ');
-    svg.innerHTML = `
-      <defs>
-        <linearGradient id="goldTrail" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#00f0ff" stop-opacity=".1"/>
-          <stop offset="55%" stop-color="#ffd447" stop-opacity=".65"/>
-          <stop offset="100%" stop-color="#fff" stop-opacity="1"/>
-        </linearGradient>
-        <filter id="glowLine" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="8" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-      </defs>
-      <path d="${d}" fill="none" stroke="url(#goldTrail)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowLine)" opacity=".7"/>
-      <path d="${d}" fill="none" stroke="#fff7c2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`;
+    ciItems.forEach(it => it.el.classList.remove('win'));
   }
 
   function spin() {
@@ -6898,93 +6889,58 @@ let players = withIds(START_PLAYERS);
     clearHighlights();
     setStatus('ĐANG QUAY TỐC ĐỘ CAO...');
     musicStart();
-    $('equalizer').classList.add('active');
+    
     t0 = performance.now();
     $('timerDisplay').textContent = '00.0s';
     timer = setInterval(() => {
       $('timerDisplay').textContent = ((performance.now() - t0) / 1000).toFixed(1).padStart(4, '0') + 's';
     }, 100);
 
-    // Kết quả được chọn trước; hoạt ảnh chỉ dẫn tới đúng ô đã chọn.
-    const target = Math.floor(Math.random() * cells.length);
-    const steps = 65;
-    const path = [];
-    let cur = Math.floor(Math.random() * cells.length);
+    // Kết quả chọn trước theo tỉ lệ ô (cells đã tính theo %); dải cuộn dừng đúng ô đó ở giữa.
+    const NC = cells.length;
+    const target = Math.floor(Math.random() * NC);
+    const base = Math.round(ciOffset);
+    const land0 = base + 14 + Math.floor(Math.random() * 6);          // số ô đi thêm trước khi dừng
+    const landing = land0 + ((((target - land0) % NC) + NC) % NC);
+    const from = ciOffset;
 
-    for (let i = 0; i < steps - 1; i++) {
-      if (Math.random() < 0.65) {
-        const r = Math.floor(cur / 10), c = cur % 10;
-        const nr = Math.min(9, Math.max(0, r + Math.floor(Math.random() * 5) - 2));
-        const nc = Math.min(9, Math.max(0, c + Math.floor(Math.random() * 5) - 2));
-        cur = nr * 10 + nc;
-      } else {
-        cur = Math.floor(Math.random() * cells.length);
-      }
-      path.push(cur);
-    }
-    path.push(target);
-
-    // Tổng thời gian chuyển bước được chọn ngẫu nhiên từ 10 đến 15 giây.
+    // Tổng thời gian ngẫu nhiên 10–15 giây, giảm tốc dần như trước
     const totalDuration = 10000 + Math.random() * 5000;
-    const intervals = path.length - 1;
-    const delayWeights = Array.from({ length: intervals }, (_, i) => {
-      const progress = (i + 1) / intervals;
-      return 0.45 + Math.pow(progress, 4.5) * 2.6;
-    });
-    const weightTotal = delayWeights.reduce((a, b) => a + b, 0);
-    const stepDelays = delayWeights.map(w => w / weightTotal * totalDuration);
+    const start = performance.now();
+    const easeOut = t => 1 - Math.pow(1 - t, 3);
+    ciLastTick = Math.round(ciOffset);
 
-    let s = 0;
-    const step = () => {
-      const idx = path[s];
-      const progress = s / (path.length - 1);
-      musicSetRate(progress);
-
-      cellEls.forEach(el => {
-        el.classList.remove('active', 'trail-1', 'trail-2');
-        el.querySelector('.crosshair-overlay').classList.remove('show');
-      });
-      trail.push(idx);
-      if (trail.length > 7) trail.shift();
-      trail.forEach((ci, k) => {
-        const el = cellEls[ci];
-        if (k === trail.length - 1) {
-          el.classList.add('active');
-          el.querySelector('.crosshair-overlay').classList.add('show');
-        } else {
-          el.classList.add(k >= trail.length - 3 ? 'trail-2' : 'trail-1');
-        }
-      });
-      drawTrail(trail);
-      tickSound(progress);
-
-     if (progress < 0.25) setStatus('⚡ ĐANG QUAY CỰC NHANH ⚡');
-     else if (progress < 0.55) setStatus('🌀 ĐANG GIẢM TỐC 🌀');
-     else if (progress < 0.78) setStatus('🔒 ĐANG KHÓA MỤC TIÊU 🔒');
-     else setStatus('🎯 SẮP CÓ KẾT QUẢ 🎯');
-
-      s++;
-      if (s < path.length) {
-        setTimeout(step, stepDelays[s - 1]);
-      } else {
-        finish(target);
-      }
+    const tickFrame = now => {
+      const t = Math.min(1, (now - start) / totalDuration);
+      ciOffset = from + (landing - from) * easeOut(t);
+      paintCarousel();
+      musicSetRate(t);
+      const passed = Math.floor(ciOffset);
+      if (passed !== ciLastTick) { ciLastTick = passed; tickSound(t); }
+      if (t < 0.25) setStatus('⚡ ĐANG QUAY CỰC NHANH ⚡');
+      else if (t < 0.55) setStatus('🌀 ĐANG GIẢM TỐC 🌀');
+      else if (t < 0.78) setStatus('🔒 ĐANG KHÓA MỤC TIÊU 🔒');
+      else setStatus('🎯 SẮP CÓ KẾT QUẢ 🎯');
+      if (t < 1) return requestAnimationFrame(tickFrame);
+      ciOffset = landing;
+      paintCarousel();
+      finish(target);
     };
-    step();
+    requestAnimationFrame(tickFrame);
   }
 
   function finish(i) {
   clearInterval(timer);
-  $('equalizer').classList.remove('active');
+  
   spinning = false;
   setBusy(false);
   document.querySelector('.matrix-frame')?.classList.remove('spinning');
 
-  const p = cells[i], el = cellEls[i];
+  const p = cells[i];
+  const cIt = ciItems.find(it => it.j === Math.round(ciOffset));
+  const el = cIt ? cIt.el : $('carousel');
   pendingRemovalId = removeWinnerOn() ? p.id : null;
-  el.classList.remove('active', 'trail-1', 'trail-2');
-  el.querySelector('.crosshair-overlay').classList.remove('show');
-  el.classList.add('winner');
+  el.classList.add('win');
   setStatus(`🏆 Đã chọn: ${p.name}`);
   winSound();
 
@@ -7077,7 +7033,7 @@ let players = withIds(START_PLAYERS);
 
   function launchParticles(cx, cy, accent) {
     const colors = ['#ffd447', '#fff5b8', '#00f0ff', accent || '#ffae00', '#fff'];
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 110; i++) {
       const a = Math.random() * Math.PI * 2, sp = 2.5 + Math.random() * 9.5;
       particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2.5,
         size: 3 + Math.random() * 5, color: colors[Math.floor(Math.random() * colors.length)],
@@ -7191,8 +7147,8 @@ let players = withIds(START_PLAYERS);
     setStatus('Đã chuyển tỷ lệ của người bị xóa cho một người ngẫu nhiên');
   });
 
-  $('btnSpin').addEventListener('click', spin);
-  $('btnSpinAgain').addEventListener('click', () => { closeWinnerModal(); spin(); });
+  $('btnSpin').addEventListener('click', () => { ctxAudio(); spin(); });
+  $('btnSpinAgain').addEventListener('click', () => { closeWinnerModal(); ctxAudio(); spin(); });
   $('btnCloseModal').addEventListener('click', () => closeWinnerModal());
   $('winnerModal').addEventListener('click', e => { if (e.target === $('winnerModal')) closeWinnerModal(); });
 
@@ -7255,25 +7211,6 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 
-  /* ============ SÓNG NGANG (phẳng, không 3D) ============ */
-  const FX_LIFT = 14; // các ô nhô lên tối đa 14px
-  const waveK = (r, c, t) => 0.5 + 0.5 * Math.sin(r * 0.6 + c * 0.6 - t * 3);
-  let fxLast = 0;
-  function fxTick(now) {
-    requestAnimationFrame(fxTick);
-    if (now - fxLast < 33) return; // ~30 khung/giây
-    fxLast = now;
-    const t = now / 1000;
-    cellEls.forEach((el, i) => {
-      const r = Math.floor(i / 10), c = i % 10;
-      const w = waveK(r, c, t);
-      const y = -Math.round(w * FX_LIFT);
-      const o = (0.7 + 0.3 * w).toFixed(2);
-      if (el._y !== y) { el._y = y; el.style.setProperty('--y', y + 'px'); }
-      if (el._o !== o) { el._o = o; el.style.setProperty('--o', o); }
-    });
-  }
-  requestAnimationFrame(fxTick);
 
   /* ============ 8. KHỞI ĐỘNG ============ */
   renderList();
