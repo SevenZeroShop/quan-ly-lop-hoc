@@ -6517,6 +6517,20 @@ body.is-fullscreen .control-panel { gap: 12px; }
   .carousel .frame-c { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 60;
     width: calc(var(--iw, 120px) * 1.45 + 14px); height: calc(var(--iw, 120px) * 4 / 3 * 1.45 + 14px);
     border-top: 2px solid #ffd447; border-bottom: 2px solid #ffd447; border-radius: 6px; }
+
+  /* ===== Bố cục: vùng quay lớn hơn, tùy chọn thu gọn, toàn màn hình chỉ giữ vùng quay ===== */
+  .main-grid { grid-template-columns: 230px minmax(0, 1fr) 220px; }
+  .matrix-frame { max-width: min(100%, 680px, calc(100vh - 190px)); }
+  .opts { border: 1px solid #1e3a5f; border-radius: 10px; padding: 6px 10px; }
+  .opts summary { cursor: pointer; font-weight: 700; color: #cfe3ff; padding: 6px 0; list-style: none; }
+  .opts[open] summary { color: var(--gold); }
+  .opts > *:not(summary) { margin-top: 8px; }
+  body.is-fullscreen .header { display: none !important; }
+  body.is-fullscreen .main-grid > .gold-accent { display: none !important; }
+  body.is-fullscreen .main-grid { grid-template-columns: minmax(0, 1fr) 200px !important; gap: 12px; }
+  body.is-fullscreen .matrix-frame { max-width: min(100%, calc(100vh - 60px)); }
+  body.is-fullscreen .history-box { display: none !important; }
+  body.is-fullscreen .opts { display: none !important; }
 </style>
 </head>
 <body>
@@ -6573,6 +6587,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
 
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button id="btnSpin" class="btn-spin">BẮT ĐẦU QUAY</button>
+<details class="opts"><summary>⚙ Tùy chọn</summary>
         <button id="btnShuffle" class="btn-secondary">Xáo trộn lại ma trận</button>
         <div class="toggle-row">
           <span>Âm thanh</span>
@@ -6586,6 +6601,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
     <span>🗑 Xóa người trúng khỏi vòng quay</span>
     <label class="switch"><input type="checkbox" id="removeWinnerToggle" checked /><span class="slider"></span></label>
   </div>
+</details>
   <button id="btnFullScreen" class="btn-mini gold side-btn">⛶ TOÀN MÀN HÌNH</button>
   
       </div>
