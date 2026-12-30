@@ -6559,6 +6559,25 @@ body.is-fullscreen .control-panel { gap: 12px; }
   .main-grid > .gold-accent { position: absolute; left: 0; top: 0; width: 230px; }
   .main-grid.show-list .matrix-stage { padding-left: 240px; padding-right: 240px; }
   body.is-fullscreen .main-grid.show-list .matrix-stage { padding-left: 230px; padding-right: 220px; }
+
+  /* Khi chưa toàn màn hình: hệ thống quay nằm dưới vùng quay */
+  .main-grid { display: flex !important; flex-direction: column; gap: 12px; }
+  .main-grid > .control-panel { position: static !important; width: 100%; display: grid !important; grid-template-columns: 1fr 1fr 1fr; gap: 12px; align-items: start; }
+  .matrix-frame { height: calc(100vh - 430px); min-height: 260px; }
+  /* Toàn màn hình: giữ bố cục cũ, hệ thống quay ở bên phải */
+  body.is-fullscreen .main-grid { display: block !important; }
+  body.is-fullscreen .main-grid > .control-panel { position: absolute !important; top: 0; right: 0; width: 200px; display: block !important; }
+  body.is-fullscreen .matrix-frame { height: calc(100vh - 40px); min-height: 0; }
+
+  /* Viền đèn LED RGB chạy vòng khi quay và chúc mừng */
+  .matrix-frame::before { content: ''; position: absolute; inset: -5px; border-radius: 20px; padding: 3px; pointer-events: none; z-index: 70;
+    background: conic-gradient(#ff0040, #ffd400, #00ff66, #00d8ff, #6a00ff, #ff00c8, #ff0040);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    opacity: 0; transition: opacity .4s; animation: none; }
+  .matrix-frame.led::before { opacity: 1; animation: ledHue 2.4s linear infinite; }
+  #winnerModal:not(.open) .crown { animation: none; }
+  @keyframes ledHue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -6937,7 +6956,7 @@ let players = withIds(START_PLAYERS);
     spinning = true;
     setBusy(true);
     ciSpinning = true;
-    document.querySelector('.matrix-frame')?.classList.add('spinning');
+    document.querySelector('.matrix-frame')?.classList.add('spinning', 'led');
     clearHighlights();
     setStatus('ĐANG QUAY TỐC ĐỘ CAO...');
     musicStart();
@@ -7025,7 +7044,7 @@ let players = withIds(START_PLAYERS);
   renderHistory();
 
   if (window.parent !== window) window.parent.postMessage({ type: 'lucky-winner', stId: p.stId ?? null, name: p.name, pct: shares.get(p.id) || 0, cell: i + 1 }, '*');
-  setTimeout(() => { setBusy(false); commitWinnerRemoval(); clearHighlights(); }, 3500);
+  setTimeout(() => { setBusy(false); commitWinnerRemoval(); clearHighlights(); document.querySelector('.matrix-frame')?.classList.remove('led'); }, 5000);
 }
   
   /* Loại người đã trúng khỏi vòng quay, rồi chia lại % của họ cho những người còn lại */
