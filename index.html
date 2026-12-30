@@ -6512,9 +6512,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
   .ci .pc { font-size: calc(var(--iw, 120px) * .13); font-weight: 800; color: #fff; }
   .ci .nm { font-size: calc(var(--iw, 120px) * .09); color: #e2e8f0; max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ci.win { border-color: #fff; box-shadow: 0 0 22px #ffd447; }
-  .carousel .fade { position: absolute; inset: 0; pointer-events: none; z-index: 50;
-    background: linear-gradient(90deg, rgba(5,10,24,.9), transparent 30%, transparent 70%, rgba(5,10,24,.9)); }
-  
+    
   /* ===== Bố cục: vùng quay lớn hơn, tùy chọn thu gọn, toàn màn hình chỉ giữ vùng quay ===== */
   .main-grid { grid-template-columns: 230px minmax(0, 1fr) 220px; }
   .matrix-frame { max-width: min(100%, 680px, calc(100vh - 190px)); }
@@ -6552,6 +6550,15 @@ body.is-fullscreen .control-panel { gap: 12px; }
     pointer-events: none; animation: winRing 1.1s ease-out infinite; }
   @keyframes winRing { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.22); } }
   .ci.win { overflow: visible; }
+
+  /* Vùng quay căn giữa màn hình; cột điều khiển và danh sách là lớp phủ hai bên */
+  .main-grid { display: block !important; position: relative; grid-template-columns: none !important; }
+  .matrix-stage { width: 100%; }
+  .main-grid > .control-panel { position: absolute; top: 0; right: 0; width: 220px; }
+  body.is-fullscreen .main-grid > .control-panel { width: 200px; }
+  .main-grid > .gold-accent { position: absolute; left: 0; top: 0; width: 230px; }
+  .main-grid.show-list .matrix-stage { padding-left: 240px; padding-right: 240px; }
+  body.is-fullscreen .main-grid.show-list .matrix-stage { padding-left: 230px; padding-right: 220px; }
 </style>
 </head>
 <body>
@@ -6587,7 +6594,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
 
     <section class="matrix-stage" id="matrixStage">
       <div class="matrix-frame">
-        <div id="carousel" class="carousel"><div class="fade"></div></div>
+        <div id="carousel" class="carousel"></div>
       </div>
     </section>
 
