@@ -6534,6 +6534,16 @@ body.is-fullscreen .control-panel { gap: 12px; }
     padding: 0; background: none; border: none; box-shadow: none; }
   body.is-fullscreen .matrix-frame { max-width: none !important; height: calc(100vh - 40px); min-height: 0; }
   .matrix-stage { justify-content: center; align-items: center; }
+
+  /* Danh sách tỉ lệ: ẩn mặc định, bật bằng nút */
+  .main-grid > .gold-accent { display: none; }
+  .main-grid.show-list > .gold-accent { display: block; }
+  .main-grid { grid-template-columns: minmax(0, 1fr) 220px; }
+  .main-grid.show-list { grid-template-columns: 230px minmax(0, 1fr) 220px; }
+  body.is-fullscreen .main-grid { grid-template-columns: minmax(0, 1fr) 200px !important; }
+  body.is-fullscreen .main-grid.show-list { grid-template-columns: 230px minmax(0, 1fr) 200px !important; }
+  body.is-fullscreen .main-grid > .gold-accent { display: none !important; }
+  body.is-fullscreen .main-grid.show-list > .gold-accent { display: block !important; }
 </style>
 </head>
 <body>
@@ -6590,6 +6600,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
 
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button id="btnSpin" class="btn-spin">BẮT ĐẦU QUAY</button>
+        <button id="btnList" class="btn-secondary">📋 Danh sách tỉ lệ</button>
 <details class="opts"><summary>⚙ Tùy chọn</summary>
         <button id="btnShuffle" class="btn-secondary">Xáo trộn lại ma trận</button>
         <div class="toggle-row">
@@ -6778,7 +6789,8 @@ let players = withIds(START_PLAYERS);
   }
 
   /* ============ 3. HIỂN THỊ: DẢI Ô CUỘN NGANG (3 ô hiện cùng lúc, ô giữa phóng to) ============ */
-  const CI_POOL = 7, CI_STEP = 0.55, CI_CENTER = 1.45;
+  const CI_POOL = 7, CI_STEP = 0.55;
+  let ciCenter = 1.45, ciK = 1, ciSpinning = false;
   let ciIW = 120, ciR = 290;
   function fitCarousel() {
     const box = $('carousel');
@@ -6786,6 +6798,7 @@ let players = withIds(START_PLAYERS);
     const w = box.clientWidth, h = box.clientHeight;
     ciIW = Math.max(60, Math.min(w * 0.3, h * 0.44));
     ciR = ciIW * 2.4;
+    ciCenter = Math.max(1.2, Math.min(2.4, (h * 0.95) / (ciIW * 4 / 3)));   // ảnh giữa chiếm ~95% chiều cao
     box.style.setProperty('--iw', ciIW + 'px');
   }
   addEventListener('resize', () => { fitCarousel(); paintCarousel(); });
@@ -6826,12 +6839,16 @@ let players = withIds(START_PLAYERS);
         el.querySelector('.pc').textContent = (shares.get(p.id) || 0) + '%';
         el.querySelector('.nm').textContent = p.name;
       }
-      const sc = 0.6 + (CI_CENTER - 0.6) * Math.pow(Math.max(0, c), 6);   // gần giữa thì to dần
+      const sc = 0.6 + (ciCenter - 0.6) * ciK * Math.pow(Math.max(0, c), 6);   // gần giữa thì to dần
       el.style.transform = `translate(-50%, -50%) translate3d(${(ciR * s).toFixed(1)}px, 0, ${(ciR * (c - 1)).toFixed(1)}px) rotateY(${(-theta * 57.3).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
       el.style.opacity = Math.max(0, Math.min(1, (c - 0.35) / 0.65)).toFixed(2);
       el.style.zIndex = Math.round(c * 100);
     }
   }
+
+  /* ciK: hệ số phóng của ảnh giữa. Khi quay giữ ở mức vừa phải, khi dừng chuyển dần lên mức đầy đủ */
+  function stepK() { const tk = ciSpinning ? 0.6 : 1; ciK += (tk - ciK) * 0.1; }
+  function settleK() { stepK(); paintCarousel(); if (Math.abs(1 - ciK) > 0.002) requestAnimationFrame(settleK); }
 
   function paintCells() {
     refreshShares();
@@ -6904,6 +6921,7 @@ let players = withIds(START_PLAYERS);
 
     spinning = true;
     setBusy(true);
+    ciSpinning = true;
     document.querySelector('.matrix-frame')?.classList.add('spinning');
     clearHighlights();
     setStatus('ĐANG QUAY TỐC ĐỘ CAO...');
@@ -6932,6 +6950,7 @@ let players = withIds(START_PLAYERS);
     const tickFrame = now => {
       const t = Math.min(1, (now - start) / totalDuration);
       ciOffset = from + (landing - from) * easeOut(t);
+      stepK();
       paintCarousel();
       musicSetRate(t);
       const passed = Math.floor(ciOffset);
@@ -6949,6 +6968,7 @@ let players = withIds(START_PLAYERS);
   }
 
   function finish(i) {
+  ciSpinning = false; settleK();
   clearInterval(timer);
   
   spinning = false;
@@ -7230,6 +7250,11 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 
+
+  $('btnList').addEventListener('click', () => {
+    document.querySelector('.main-grid').classList.toggle('show-list');
+    requestAnimationFrame(() => { fitCarousel(); paintCarousel(); });
+  });
 
   /* ============ 8. KHỞI ĐỘNG ============ */
   renderList();
