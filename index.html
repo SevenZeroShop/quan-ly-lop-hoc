@@ -6566,7 +6566,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
   .ci .info { flex: 1 1 auto; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 4px; background: rgba(2,6,18,.92); border-top: 1px solid rgba(255,255,255,.12); }
   .ci .nm { font-size: calc(var(--iw, 120px) * .09); color: #e2e8f0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* Người trúng: phóng to cả thẻ (ảnh + tên) 1,48 lần */
-  .ci.win { scale: 1.48; transition: scale .35s ease; }
+  .ci.win { scale: var(--win-scale, 1.48); transition: scale .35s ease; }
   /* Thẻ người trúng: viền vàng sáng và chữ nhấp nhô nhẹ */
   .ci.win {
     overflow: visible;
@@ -7126,6 +7126,13 @@ let players = withIds(START_PLAYERS);
   const el = cIt ? cIt.el : $('carousel');
   pendingRemovalId = removeWinnerOn() ? p.id : null;
   el.classList.add('win');
+  // Phóng thẻ trúng tối đa 1,48 lần nhưng không vượt khung: chừa lề trong viền LED để in đẹp
+  {
+    const br = $('carousel').getBoundingClientRect();
+    const m = 18;
+    const fit = Math.min((br.width - 2 * m) / el.offsetWidth, (br.height - 2 * m) / el.offsetHeight);
+    el.style.setProperty('--win-scale', Math.max(1, Math.min(1.48, fit)).toFixed(3));
+  }
   celebrating = true;
   setStatus(`🏆 Đã chọn: ${p.name}`);
   winSound();
