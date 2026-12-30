@@ -926,6 +926,19 @@ body.dark .oi-grand{background:linear-gradient(135deg,#1e293b,#0f172a);border-co
 <!-- NGƯỜI ĐƯỢC CHỌN -->
 <div id="sec-random" class="section-pane">
   <div class="card">
+    <style>
+      .rnd-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:300px;overflow-y:auto;padding:4px}
+      .rnd-photo-item{border:1px solid #e2e8f0;border-radius:8px;padding:6px;text-align:center;background:#fff;font-size:11px}
+      .rnd-photo-thumb{width:100%;aspect-ratio:3/4;border-radius:6px;background:linear-gradient(160deg,#dbeafe,#e0e7ff);display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:bold;font-size:22px;color:#1e3a8a}
+      .rnd-photo-thumb img{width:100%;height:100%;object-fit:cover}
+      .rnd-photo-name{margin:5px 0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .rnd-photo-btns{display:flex;gap:4px;justify-content:center}
+    </style>
+    <h3>🖼️ ẢNH THẺ QUAY (chibi / icon)</h3>
+    <p style="font-size:12px;color:#64748b;margin-bottom:8px;">Tải ảnh một lần cho mỗi học sinh. Ảnh được lưu cùng dữ liệu lớp nên đồng bộ tự động. Không có ảnh thì thẻ hiện chữ cái đầu.</p>
+    <div id="rndPhotoList" class="rnd-photo-grid"></div>
+  </div>
+  <div class="card">
     <h3>👥 BẢNG CHỌN NGƯỜI THAM GIA</h3>
     <div class="grid-2">
       <div class="form-group" style="margin-bottom:0;">
@@ -6067,7 +6080,73 @@ function rndPickerChanged() {
   rndUpdatePickerSummary();
 }
 
+function rndResizeImage(file) {
+  // Cắt giữa theo tỉ lệ 3:4 và nén còn 150x200 để dữ liệu lớp không quá nặng
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const W = 150, H = 200;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const g = c.getContext('2d');
+      const s = Math.max(W / img.width, H / img.height);
+      const dw = img.width * s, dh = img.height * s;
+      g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.75));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src = url;
+  });
+}
+
+function renderRandomPhotos() {
+  const box = document.getElementById('rndPhotoList');
+  if (!box) return;
+  box.innerHTML = getStudents().map(st => {
+    const id = esc(st.id);
+    const fallback = esc((String(st.name).trim().split(/\s+/).pop() || '?').charAt(0).toUpperCase());
+    const thumb = st.photo ? `<img src="${st.photo}" alt="">` : fallback;
+    return `<div class="rnd-photo-item">
+      <div class="rnd-photo-thumb">${thumb}</div>
+      <div class="rnd-photo-name" title="${esc(st.name)}">${esc(st.name)}</div>
+      <div class="rnd-photo-btns">
+        <label class="btn-act btn-mini btn-purple" style="cursor:pointer;">📷 Chọn<input type="file" accept="image/*" hidden onchange="rndSetPhoto('${id}', this)"></label>
+        ${st.photo ? `<button class="btn-act btn-mini btn-danger" onclick="rndClearPhoto('${id}')">✖</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') || '<span style="color:#94a3b8;font-size:12px;">Chưa có học sinh trong lớp</span>';
+}
+
+async function rndSetPhoto(id, input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  if (!canEdit()) { toast('🔒 Không có quyền sửa', '#ef4444'); return; }
+  try {
+    const data = await rndResizeImage(f);
+    const st = getStudents().find(s => String(s.id) === String(id));
+    if (!st) return;
+    st.photo = data;
+    saveData();
+    renderRandomPhotos();
+    toast('✅ Đã lưu ảnh thẻ');
+  } catch (e) {
+    toast('⚠️ Không đọc được ảnh', '#ef4444');
+  }
+}
+
+function rndClearPhoto(id) {
+  if (!canEdit()) return;
+  const st = getStudents().find(s => String(s.id) === String(id));
+  if (!st) return;
+  delete st.photo;
+  saveData();
+  renderRandomPhotos();
+}
+
 function renderRandomPicker() {
+  renderRandomPhotos();
   const box = document.getElementById('rndPickerList');
   if (!box) return;
   const students = getStudents();
@@ -6153,6 +6232,7 @@ function rndBuildPlayers(ids) {
     pct: 1 + extra[i],
     viol: p.viol,
     stId: p.st.id,
+    photo: p.st.photo || null,
     color: RND_COLORS[i % RND_COLORS.length]
   }));
 }
@@ -6473,13 +6553,20 @@ body.is-fullscreen .control-panel { gap: 12px; }
   /* ===== Dải ô cuộn ngang: 3 ô hiện cùng lúc, ô giữa phóng to ===== */
   .carousel { position: absolute; inset: 0; overflow: visible; perspective: 900px; }
   .ci { position: absolute; left: 50%; top: 50%; width: var(--iw, 120px); aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; will-change: transform, opacity;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; will-change: transform, opacity;
     background: linear-gradient(160deg, color-mix(in srgb, var(--c, #2f6bd6) 55%, #0a1226), #050a18);
     border: 2px solid var(--c, #5b9bff); color: #fff; }
   .ci .lt { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: calc(var(--iw, 120px) * .42); line-height: 1;
     text-shadow: 0 0 8px var(--c, #5b9bff); }
   .ci .pc { font-size: calc(var(--iw, 120px) * .13); font-weight: 800; color: #fff; }
-  .ci .nm { font-size: calc(var(--iw, 120px) * .09); color: #e2e8f0; max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Ảnh chiếm ~84% chiều cao thẻ; tên nằm ở chân thẻ (~16%) trên nền tối */
+  .ci .ph { position: relative; flex: 0 0 84%; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 10px 10px 0 0; }
+  .ci .ph .pimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .ci .ph .pc { position: absolute; top: 6px; right: 8px; text-shadow: 0 0 6px #000, 0 0 2px #000; }
+  .ci .info { flex: 1 1 auto; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 4px; background: rgba(2,6,18,.92); border-top: 1px solid rgba(255,255,255,.12); }
+  .ci .nm { font-size: calc(var(--iw, 120px) * .09); color: #e2e8f0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Người trúng: phóng to cả thẻ (ảnh + tên) 1,48 lần */
+  .ci.win { scale: 1.48; transition: scale .35s ease; }
   /* Thẻ người trúng: viền vàng sáng và chữ nhấp nhô nhẹ */
   .ci.win {
     overflow: visible;
@@ -6834,7 +6921,7 @@ let players = withIds(START_PLAYERS);
       for (let m = 0; m < CI_POOL; m++) {
         const el = document.createElement('div');
         el.className = 'ci';
-        el.innerHTML = '<span class="lt"></span><span class="pc"></span><span class="nm"></span>';
+        el.innerHTML = '<div class="ph"><img class="pimg" alt=""><span class="lt"></span><span class="pc"></span></div><div class="info"><span class="nm"></span></div>';
         box.appendChild(el);
         ciItems.push({ el, j: null });
       }
@@ -6861,6 +6948,13 @@ let players = withIds(START_PLAYERS);
         el.querySelector('.lt').textContent = p.letter;
         el.querySelector('.pc').textContent = (shares.get(p.id) || 0) + '%';
         el.querySelector('.nm').textContent = p.name;
+        const pimg = el.querySelector('.pimg'), plt = el.querySelector('.lt');
+        if (p.photo) {
+          if (pimg.getAttribute('src') !== p.photo) pimg.src = p.photo;
+          pimg.style.display = 'block'; plt.style.display = 'none';
+        } else {
+          pimg.removeAttribute('src'); pimg.style.display = 'none'; plt.style.display = '';
+        }
       }
       const sc = 0.6 + (ciCenter - 0.6) * ciK * Math.pow(Math.max(0, c), 6);   // gần giữa thì to dần
       el.style.transform = `translate(-50%, -50%) translate3d(${(ciR * s).toFixed(1)}px, 0, ${(ciR * (c - 1)).toFixed(1)}px) rotateY(${(-theta * 57.3).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
