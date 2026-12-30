@@ -6502,7 +6502,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
 }
 
   /* ===== Dải ô cuộn ngang: 3 ô hiện cùng lúc, ô giữa phóng to ===== */
-  .carousel { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; perspective: 900px; }
+  .carousel { position: absolute; inset: 0; overflow: visible; perspective: 900px; }
   .ci { position: absolute; left: 50%; top: 50%; width: var(--iw, 120px); aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; will-change: transform, opacity;
     background: linear-gradient(160deg, color-mix(in srgb, var(--c, #2f6bd6) 55%, #0a1226), #050a18);
@@ -6514,10 +6514,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
   .ci.win { border-color: #fff; box-shadow: 0 0 22px #ffd447; }
   .carousel .fade { position: absolute; inset: 0; pointer-events: none; z-index: 50;
     background: linear-gradient(90deg, rgba(5,10,24,.9), transparent 30%, transparent 70%, rgba(5,10,24,.9)); }
-  .carousel .frame-c { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 60;
-    width: calc(var(--iw, 120px) * 1.45 + 14px); height: calc(var(--iw, 120px) * 4 / 3 * 1.45 + 14px);
-    border-top: 2px solid #ffd447; border-bottom: 2px solid #ffd447; border-radius: 6px; }
-
+  
   /* ===== Bố cục: vùng quay lớn hơn, tùy chọn thu gọn, toàn màn hình chỉ giữ vùng quay ===== */
   .main-grid { grid-template-columns: 230px minmax(0, 1fr) 220px; }
   .matrix-frame { max-width: min(100%, 680px, calc(100vh - 190px)); }
@@ -6531,6 +6528,12 @@ body.is-fullscreen .control-panel { gap: 12px; }
   body.is-fullscreen .matrix-frame { max-width: min(100%, calc(100vh - 60px)); }
   body.is-fullscreen .history-box { display: none !important; }
   body.is-fullscreen .opts { display: none !important; }
+
+  /* Bỏ khung vuông giới hạn: vùng quay chiếm trọn khu vực và căn giữa */
+  .matrix-frame { max-width: none !important; width: 100%; aspect-ratio: auto; height: calc(100vh - 170px); min-height: 380px;
+    padding: 0; background: none; border: none; box-shadow: none; }
+  body.is-fullscreen .matrix-frame { max-width: none !important; height: calc(100vh - 40px); min-height: 0; }
+  .matrix-stage { justify-content: center; align-items: center; }
 </style>
 </head>
 <body>
@@ -6566,7 +6569,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
 
     <section class="matrix-stage" id="matrixStage">
       <div class="matrix-frame">
-        <div id="carousel" class="carousel"><div class="fade"></div><div class="frame-c"></div></div>
+        <div id="carousel" class="carousel"><div class="fade"></div></div>
       </div>
     </section>
 
@@ -6781,7 +6784,7 @@ let players = withIds(START_PLAYERS);
     const box = $('carousel');
     if (!box) return;
     const w = box.clientWidth, h = box.clientHeight;
-    ciIW = Math.max(60, Math.min(w * 0.24, h * 0.32));
+    ciIW = Math.max(60, Math.min(w * 0.3, h * 0.44));
     ciR = ciIW * 2.4;
     box.style.setProperty('--iw', ciIW + 'px');
   }
@@ -6796,7 +6799,7 @@ let players = withIds(START_PLAYERS);
         const el = document.createElement('div');
         el.className = 'ci';
         el.innerHTML = '<span class="lt"></span><span class="pc"></span><span class="nm"></span>';
-        box.insertBefore(el, box.querySelector('.frame-c'));
+        box.appendChild(el);
         ciItems.push({ el, j: null });
       }
     }
