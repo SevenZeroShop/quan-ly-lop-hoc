@@ -6101,19 +6101,41 @@ function rndResizeImage(file) {
   });
 }
 
+// Khôi phục ảnh đã lưu ở bản trước (collection classes/{lớp}/photos). Chỉ dùng để hiển thị, không ghi lại vào dữ liệu lớp.
+let rndPhotoCache = {};
+let rndPhotoClassId = null;
+
+async function rndLoadPhotos() {
+  if (!currentUser || !currentClass) return;
+  const classId = currentClass.id;
+  if (rndPhotoClassId === classId) return;
+  rndPhotoClassId = classId;
+  try {
+    const snap = await db.collection('classes').doc(classId).collection('photos').get();
+    if (currentClass?.id !== classId) return;
+    const cache = {};
+    snap.forEach(d => { const v = d.data().d; if (v) cache[d.id] = v; });
+    rndPhotoCache = cache;
+    renderRandomPhotos();
+  } catch (e) {
+    console.warn('Không đọc được ảnh cũ:', e);
+  }
+}
+
 function renderRandomPhotos() {
   const box = document.getElementById('rndPhotoList');
   if (!box) return;
   box.innerHTML = getStudents().map(st => {
     const id = esc(st.id);
     const fallback = esc((String(st.name).trim().split(/\s+/).pop() || '?').charAt(0).toUpperCase());
-    const thumb = st.photo ? `<img src="${st.photo}" alt="">` : fallback;
+    const photo = st.photo || rndPhotoCache[String(st.id)];
+    const thumb = photo ? `<img src="${photo}" alt="">` : fallback;
     return `<div class="rnd-photo-item">
       <div class="rnd-photo-thumb">${thumb}</div>
       <div class="rnd-photo-name" title="${esc(st.name)}">${esc(st.name)}</div>
       <div class="rnd-photo-btns">
         <label class="btn-act btn-mini btn-purple" style="cursor:pointer;">📷 Chọn<input type="file" accept="image/*" hidden onchange="rndSetPhoto('${id}', this)"></label>
-        ${st.photo ? `<button class="btn-act btn-mini btn-danger" onclick="rndClearPhoto('${id}')">✖</button>` : ''}
+        ${photo ? `<button class="btn-act btn-mini btn-danger" onclick="rndClearPhoto('${id}')">✖</button>` : ''}
       </div>
     </div>`;
   }).join('') || '<span style="color:#94a3b8;font-size:12px;">Chưa có học sinh trong lớp</span>';
@@ -6147,6 +6169,7 @@ function rndClearPhoto(id) {
 
 function renderRandomPicker() {
   renderRandomPhotos();
+  rndLoadPhotos();
   const box = document.getElementById('rndPickerList');
   if (!box) return;
   const students = getStudents();
@@ -6232,7 +6255,7 @@ function rndBuildPlayers(ids) {
     pct: 1 + extra[i],
     viol: p.viol,
     stId: p.st.id,
-    photo: p.st.photo || null,
+    photo: p.st.photo || rndPhotoCache[String(p.st.id)] || null,
     color: RND_COLORS[i % RND_COLORS.length]
   }));
 }
