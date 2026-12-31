@@ -6081,12 +6081,12 @@ function rndPickerChanged() {
 }
 
 function rndResizeImage(file) {
-  // Cắt giữa theo tỉ lệ 3:4 và nén còn 150x200 để dữ liệu lớp không quá nặng
+  // Cắt giữa theo tỉ lệ 3:4 và nén còn 300x400 (đủ nét, mỗi ảnh vài chục KB)
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const W = 150, H = 200;
+      const W = 300, H = 400;
       const c = document.createElement('canvas');
       c.width = W; c.height = H;
       const g = c.getContext('2d');
@@ -6094,11 +6094,32 @@ function rndResizeImage(file) {
       const dw = img.width * s, dh = img.height * s;
       g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
       URL.revokeObjectURL(url);
-      resolve(c.toDataURL('image/jpeg', 0.75));
+      resolve(c.toDataURL('image/jpeg', 0.8));
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
     img.src = url;
   });
+}
+
+// Ảnh học sinh lưu riêng: classes/{lớp}/photos/{học sinh}, mỗi tài liệu một ảnh
+let rndPhotoCache = {};
+let rndPhotoClassId = null;
+
+async function rndLoadPhotos() {
+  if (!currentUser || !currentClass) return;
+  const classId = currentClass.id;
+  if (rndPhotoClassId === classId) return;
+  rndPhotoClassId = classId;
+  try {
+    const snap = await db.collection('classes').doc(classId).collection('photos').get();
+    if (currentClass?.id !== classId) return;
+    const cache = {};
+    snap.forEach(d => { cache[d.id] = d.data().d; });
+    rndPhotoCache = cache;
+    renderRandomPhotos();
+  } catch (e) {
+    console.warn('Không tải được ảnh thẻ:', e);
+  }
 }
 
 function renderRandomPhotos() {
@@ -6106,14 +6127,15 @@ function renderRandomPhotos() {
   if (!box) return;
   box.innerHTML = getStudents().map(st => {
     const id = esc(st.id);
+    const photo = rndPhotoCache[String(st.id)];
     const fallback = esc((String(st.name).trim().split(/\s+/).pop() || '?').charAt(0).toUpperCase());
-    const thumb = st.photo ? `<img src="${st.photo}" alt="">` : fallback;
+    const thumb = photo ? `<img src="${photo}" alt="">` : fallback;
     return `<div class="rnd-photo-item">
       <div class="rnd-photo-thumb">${thumb}</div>
       <div class="rnd-photo-name" title="${esc(st.name)}">${esc(st.name)}</div>
       <div class="rnd-photo-btns">
         <label class="btn-act btn-mini btn-purple" style="cursor:pointer;">📷 Chọn<input type="file" accept="image/*" hidden onchange="rndSetPhoto('${id}', this)"></label>
-        ${st.photo ? `<button class="btn-act btn-mini btn-danger" onclick="rndClearPhoto('${id}')">✖</button>` : ''}
+        ${photo ? `<button class="btn-act btn-mini btn-danger" onclick="rndClearPhoto('${id}')">✖</button>` : ''}
       </div>
     </div>`;
   }).join('') || '<span style="color:#94a3b8;font-size:12px;">Chưa có học sinh trong lớp</span>';
@@ -6125,28 +6147,31 @@ async function rndSetPhoto(id, input) {
   if (!canEdit()) { toast('🔒 Không có quyền sửa', '#ef4444'); return; }
   try {
     const data = await rndResizeImage(f);
-    const st = getStudents().find(s => String(s.id) === String(id));
-    if (!st) return;
-    st.photo = data;
-    saveData();
+    await db.collection('classes').doc(currentClass.id).collection('photos').doc(String(id)).set({ d: data });
+    rndPhotoCache[String(id)] = data;
     renderRandomPhotos();
     toast('✅ Đã lưu ảnh thẻ');
   } catch (e) {
-    toast('⚠️ Không đọc được ảnh', '#ef4444');
+    console.error(e);
+    toast('⚠️ Không lưu được ảnh (kiểm tra quyền Firestore)', '#ef4444');
   }
 }
 
-function rndClearPhoto(id) {
+async function rndClearPhoto(id) {
   if (!canEdit()) return;
-  const st = getStudents().find(s => String(s.id) === String(id));
-  if (!st) return;
-  delete st.photo;
-  saveData();
-  renderRandomPhotos();
+  try {
+    await db.collection('classes').doc(currentClass.id).collection('photos').doc(String(id)).delete();
+    delete rndPhotoCache[String(id)];
+    renderRandomPhotos();
+  } catch (e) {
+    console.error(e);
+    toast('⚠️ Không xóa được ảnh', '#ef4444');
+  }
 }
 
 function renderRandomPicker() {
   renderRandomPhotos();
+  rndLoadPhotos();
   const box = document.getElementById('rndPickerList');
   if (!box) return;
   const students = getStudents();
@@ -6232,7 +6257,7 @@ function rndBuildPlayers(ids) {
     pct: 1 + extra[i],
     viol: p.viol,
     stId: p.st.id,
-    photo: p.st.photo || null,
+    photo: rndPhotoCache[String(p.st.id)] || null,
     color: RND_COLORS[i % RND_COLORS.length]
   }));
 }
@@ -6564,7 +6589,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
   .ci .ph .pimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
   .ci .ph .pc { position: absolute; top: 6px; right: 8px; text-shadow: 0 0 6px #000, 0 0 2px #000; }
   .ci.win .ph .pc { position: absolute; top: 6px; right: 8px; }
-  .ci .info { flex: 1 1 auto; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 4px; background: rgba(2,6,18,.92); border-top: 1px solid rgba(255,255,255,.12); }
+  .ci .info { flex: 1 1 auto; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 4px; background: rgba(2,6,18,.92); border-top: 1px solid rgba(255,255,255,.12); border-radius: 0 0 10px 10px; }
   .ci .nm { font-size: calc(var(--iw, 120px) * .09); color: #e2e8f0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* Thẻ người trúng: viền vàng sáng và chữ nhấp nhô nhẹ */
   .ci.win {
@@ -6676,7 +6701,7 @@ body.is-fullscreen .control-panel { gap: 12px; }
     <div class="tech-wing"></div>
     <div class="title-wrap">
       <h1 class="main-title">NGƯỜI TRỜI CHỌN</h1>
-      <div class="sub-title">Người trời chọn • 100 ô</div>
+      <div class="sub-title">Trúng thì vui, chưa trúng thì quay tiếp</div>
     </div>
     <div class="tech-wing right"></div>
   </header>
